@@ -200,13 +200,13 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
             debtCost.setVisibility(GONE);
         }
 
-        if (c.isPrize || c.isLandmark || c.isWay || (c.debtCost > 0 && !c.costPotion && c.cost == 0)) {
+        if (c.isPrize || c.isReward || c.isLandmark || c.isWay || c.isAlly || c.isTrait || c.isProphecy || (c.debtCost > 0 && !c.costPotion && c.cost == 0)) {
             cost.setVisibility(GONE);
         } else {
             cost.setVisibility(VISIBLE);
         }
 
-        if (c.isEvent || c.isProject || c.isLandmark || c.isWay) {
+        if (c.isEvent || c.isProject || c.isLandmark || c.isWay || c.isAlly || c.isTrait || c.isProphecy) {
             hideCountLeft = true;
             countLeft.setVisibility(GONE);
         }
@@ -378,7 +378,7 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
             return R.style.CardView_Project;
         } else if (c.isLandmark) {
             return R.style.CardView_Landmark;
-        } else if (c.isWay) {
+        } else if (c.isWay || c.isAlly || c.isTrait || c.isProphecy) {
             return R.style.CardView_Way;
         } else {
             return R.style.CardView;
@@ -668,7 +668,7 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
             String urlImageMd5 = md5(urlImageName);
             String urlImageDir = urlImageMd5.charAt(0) + "/" + urlImageMd5.substring(0, 2) + "/";
 
-            int cardImgWidth = (c.isWay || c.isEvent || c.isLandmark || c.isProject) ? 320 : 200;
+            int cardImgWidth = (c.isWay || c.isEvent || c.isLandmark || c.isProject || c.isAlly || c.isTrait || c.isProphecy) ? 320 : 200;
             String imgurl = "http://wiki.dominionstrategy.com/images/thumb/" + urlImageDir + urlImageNameEncoded + "/" + cardImgWidth + "px-" + urlImageNameEncoded;
 
             this.receiver = new BroadcastReceiver() {
@@ -1023,6 +1023,10 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
                 cardType += " - " + context.getString(R.string.type_prize);
             }
 
+            if (c.isReward) {
+                cardType += " - " + context.getString(R.string.type_reward);
+            }
+
             if (c.isTraveller) {
                 cardType += " - " + context.getString(R.string.type_traveller);
             }
@@ -1070,6 +1074,37 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
             if (c.isZombie) {
                 cardType += " - " + context.getString(R.string.type_zombie);
             }
+
+            if (c.isLiaison) {
+                cardType += " - " + context.getString(R.string.type_liaison);
+            }
+            if (c.isAugur) {
+                cardType += " - " + context.getString(R.string.type_augur);
+            }
+            if (c.isClash) {
+                cardType += " - " + context.getString(R.string.type_clash);
+            }
+            if (c.isFort) {
+                cardType += " - " + context.getString(R.string.type_fort);
+            }
+            if (c.isOdyssey) {
+                cardType += " - " + context.getString(R.string.type_odyssey);
+            }
+            if (c.isTownsfolk) {
+                cardType += " - " + context.getString(R.string.type_townsfolk);
+            }
+            if (c.isWizard) {
+                cardType += " - " + context.getString(R.string.type_wizard);
+            }
+            if (c.isLoot) {
+                cardType += " - " + context.getString(R.string.type_loot);
+            }
+            if (c.isOmen) {
+                cardType += " - " + context.getString(R.string.type_omen);
+            }
+            if (c.isShadow) {
+                cardType += " - " + context.getString(R.string.type_shadow);
+            }
         } else if (c.isNight) {
             cardType += context.getString(R.string.type_night);
 
@@ -1091,6 +1126,10 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
         } else if (c.isTreasure) {
             cardType += context.getString(R.string.type_treasure);
 
+            if (c.isDuration) {
+                cardType += " - " + context.getString(R.string.type_duration);
+            }
+
             if (c.isAttack) {
                 cardType += " - " + context.getString(R.string.type_attack);
             }
@@ -1111,6 +1150,10 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
                 cardType += " - " + context.getString(R.string.type_prize);
             }
 
+            if (c.isReward) {
+                cardType += " - " + context.getString(R.string.type_reward);
+            }
+
             if (c.isCastle) {
                 cardType += " - " + context.getString(R.string.type_castle);
             }
@@ -1121,6 +1164,18 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
 
             if (c.isFate) {
                 cardType += " - " + context.getString(R.string.type_fate);
+            }
+
+            if (c.isLiaison) {
+                cardType += " - " + context.getString(R.string.type_liaison);
+            }
+
+            if (c.isOdyssey) {
+                cardType += " - " + context.getString(R.string.type_odyssey);
+            }
+
+            if (c.isLoot) {
+                cardType += " - " + context.getString(R.string.type_loot);
             }
         } else if (c.isVictory) {
             cardType += context.getString(R.string.type_victory);
@@ -1136,6 +1191,10 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
             if (c.isCastle) {
                 cardType += " - " + context.getString(R.string.type_castle);
             }
+
+            if (c.isClash) {
+                cardType += " - " + context.getString(R.string.type_clash);
+            }
         } else if (c.isEvent) {
             cardType += context.getString(R.string.type_event);
         } else if (c.isProject) {
@@ -1144,6 +1203,12 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
             cardType += context.getString(R.string.type_landmark);
         } else if (c.isWay) {
             cardType += context.getString(R.string.type_way);
+        } else if (c.isAlly) {
+            cardType += context.getString(R.string.type_ally);
+        } else if (c.isTrait) {
+            cardType += context.getString(R.string.type_trait);
+        } else if (c.isProphecy) {
+            cardType += context.getString(R.string.type_prophecy);
         } else if (c.isBoon) {
             cardType += context.getString(R.string.type_boon);
         } else if (c.isHex) {

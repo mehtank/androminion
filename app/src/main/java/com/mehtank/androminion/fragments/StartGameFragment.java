@@ -106,6 +106,9 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 	ToggleButton mRandomNocturne;
 	ToggleButton mRandomRenaissance;
 	ToggleButton mRandomMenagerie;
+	ToggleButton mRandomAllies;
+	ToggleButton mRandomPlunder;
+	ToggleButton mRandomRisingSun;
 	Map<Expansion, ToggleButton> completeSets;
 	ToggleButton mRandomPromo;
 	Spinner mRandomLimitExpansionsSpinner;
@@ -123,17 +126,18 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 	Spinner mPlayer6;
 
 	Button mStartGame;
+	TextView mMultiplayerHostInfo;
 
 	// Options & Co
 	SharedPreferences mPrefs;
-	boolean mMultiplayer = false;
+	boolean mMultiplayer = true;
 	String[] mLastCards;
 	String[] mDruidBoons;
 	String[] mCardsPassOnStartup;
 
 	// TODO: find a better solution for these
 	static final String HUMANPLAYER = "Human Player";
-	static final String[] PLAYERTYPES = { HUMANPLAYER, "Drew (AI)", "Earl (AI)", "Mary (AI)", "Chuck (AI)", "Sarah (AI)", "Patrick (AI)", Player.RANDOM_AI, };
+	static final String[] PLAYERTYPES = { HUMANPLAYER, "Grandmaster (AI)", "Drew (AI)", "Earl (AI)", "Mary (AI)", "Chuck (AI)", "Sarah (AI)", "Patrick (AI)", Player.RANDOM_AI, };
 
 	enum TypeOptions {
 		RANDOM, PRESET, LAST, SPECIFIED
@@ -226,18 +230,21 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 		completeSets = new HashMap<Expansion, ToggleButton>();
 		completeSets.put(getBaseEdition(), mRandomBase = (ToggleButton) mView.findViewById(R.id.toggleButtonBaseSet));
 		completeSets.put(getIntrigueEdition(), mRandomIntrigue = (ToggleButton) mView.findViewById(R.id.toggleButtonIntrigue));
-		completeSets.put(Expansion.Seaside, mRandomSeaside = (ToggleButton) mView.findViewById(R.id.toggleButtonSeaside));
+		completeSets.put(getSeasideEdition(), mRandomSeaside = (ToggleButton) mView.findViewById(R.id.toggleButtonSeaside));
 		completeSets.put(Expansion.Alchemy, mRandomAlchemy = (ToggleButton) mView.findViewById(R.id.toggleButtonAlchemy));
-		completeSets.put(Expansion.Prosperity, mRandomProsperity = (ToggleButton) mView.findViewById(R.id.toggleButtonProsperity));
-		completeSets.put(Expansion.Cornucopia, mRandomCornucopia = (ToggleButton) mView.findViewById(R.id.toggleButtonCornucopia));
-		completeSets.put(Expansion.Hinterlands, mRandomHinterlands = (ToggleButton) mView.findViewById(R.id.toggleButtonHinterlands));
+		completeSets.put(getProsperityEdition(), mRandomProsperity = (ToggleButton) mView.findViewById(R.id.toggleButtonProsperity));
+		completeSets.put(getCornucopiaEdition(), mRandomCornucopia = (ToggleButton) mView.findViewById(R.id.toggleButtonCornucopia));
+		completeSets.put(getHinterlandsEdition(), mRandomHinterlands = (ToggleButton) mView.findViewById(R.id.toggleButtonHinterlands));
 		completeSets.put(Expansion.DarkAges, mRandomDarkAges = (ToggleButton) mView.findViewById(R.id.toggleButtonDarkAges));
-		completeSets.put(Expansion.Guilds, mRandomGuilds = (ToggleButton) mView.findViewById(R.id.toggleButtonGuilds));
+		completeSets.put(getGuildsEdition(), mRandomGuilds = (ToggleButton) mView.findViewById(R.id.toggleButtonGuilds));
 		completeSets.put(Expansion.Adventures, mRandomAdventures = (ToggleButton) mView.findViewById(R.id.toggleButtonAdventures));
 		completeSets.put(Expansion.Empires, mRandomEmpires = (ToggleButton) mView.findViewById(R.id.toggleButtonEmpires));
 		completeSets.put(Expansion.Nocturne, mRandomNocturne = (ToggleButton) mView.findViewById(R.id.toggleButtonNocturne));
 		completeSets.put(Expansion.Renaissance, mRandomRenaissance = (ToggleButton) mView.findViewById(R.id.toggleButtonRenaissance));
 		completeSets.put(Expansion.Menagerie, mRandomMenagerie = (ToggleButton) mView.findViewById(R.id.toggleButtonMenagerie));
+		completeSets.put(Expansion.Allies, mRandomAllies = (ToggleButton) mView.findViewById(R.id.toggleButtonAllies));
+		completeSets.put(Expansion.Plunder, mRandomPlunder = (ToggleButton) mView.findViewById(R.id.toggleButtonPlunder));
+		completeSets.put(Expansion.RisingSun, mRandomRisingSun = (ToggleButton) mView.findViewById(R.id.toggleButtonRisingSun));
 		mRandomPromo = (ToggleButton) mView.findViewById(R.id.toggleButtonPromo);
 
 		mPlayer2 = (Spinner) mView.findViewById(R.id.spPlayer2);
@@ -308,6 +315,56 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 			break;
 		case Intrigue2E:
 			blackListedExpansions.add(Expansion.Intrigue);
+			break;
+		default:
+			break;
+		}
+		switch (getSeasideEdition()) {
+		case Seaside:
+			blackListedExpansions.add(Expansion.Seaside2E);
+			break;
+		case Seaside2E:
+			blackListedExpansions.add(Expansion.Seaside);
+			break;
+		default:
+			break;
+		}
+		switch (getProsperityEdition()) {
+		case Prosperity:
+			blackListedExpansions.add(Expansion.Prosperity2E);
+			break;
+		case Prosperity2E:
+			blackListedExpansions.add(Expansion.Prosperity);
+			break;
+		default:
+			break;
+		}
+		switch (getCornucopiaEdition()) {
+		case Cornucopia:
+			blackListedExpansions.add(Expansion.Cornucopia2E);
+			break;
+		case Cornucopia2E:
+			blackListedExpansions.add(Expansion.Cornucopia);
+			break;
+		default:
+			break;
+		}
+		switch (getHinterlandsEdition()) {
+		case Hinterlands:
+			blackListedExpansions.add(Expansion.Hinterlands2E);
+			break;
+		case Hinterlands2E:
+			blackListedExpansions.add(Expansion.Hinterlands);
+			break;
+		default:
+			break;
+		}
+		switch (getGuildsEdition()) {
+		case Guilds:
+			blackListedExpansions.add(Expansion.Guilds2E);
+			break;
+		case Guilds2E:
+			blackListedExpansions.add(Expansion.Guilds);
 			break;
 		default:
 			break;
@@ -531,6 +588,8 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 		initListeners();
 
 		// Fill player spinners
+		mMultiplayer = mPrefs.getBoolean("enable_multiplayer", true);
+		mMultiplayerHostInfo = (TextView) mView.findViewById(R.id.txtMultiplayerHostInfo);
 		ArrayList<String> players = new ArrayList<String>(PLAYERTYPES.length + 1);
 		for (String s : PLAYERTYPES) {
 			players.add(s);
@@ -572,18 +631,74 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 		mPlayer6.setAdapter(adapter);
 		mPlayer6.setSelection(adapter.getPosition(mPrefs.getString("gamePref6", getString(R.string.none_game_start))));
 
+		OnItemSelectedListener mpBannerListener = new OnItemSelectedListener() {
+			@Override
+			public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+				updateMultiplayerBanner();
+			}
+			@Override
+			public void onNothingSelected(AdapterView<?> parent) {
+				updateMultiplayerBanner();
+			}
+		};
+		mPlayer2.setOnItemSelectedListener(mpBannerListener);
+		mPlayer3.setOnItemSelectedListener(mpBannerListener);
+		mPlayer4.setOnItemSelectedListener(mpBannerListener);
+		mPlayer5.setOnItemSelectedListener(mpBannerListener);
+		mPlayer6.setOnItemSelectedListener(mpBannerListener);
+
 		updateVisibility();
 		updatePlayersVisibility();
+		updateMultiplayerBanner();
 
 		return mView;
 	}
 
+	private void updateMultiplayerBanner() {
+		if (mMultiplayerHostInfo == null || getContext() == null) return;
+		boolean hasRemoteHuman = !mRandomPlayersCheckbox.isChecked() && (
+				HUMANPLAYER.equals(mPlayer2.getSelectedItem())
+				|| HUMANPLAYER.equals(mPlayer3.getSelectedItem())
+				|| HUMANPLAYER.equals(mPlayer4.getSelectedItem())
+				|| HUMANPLAYER.equals(mPlayer5.getSelectedItem())
+				|| HUMANPLAYER.equals(mPlayer6.getSelectedItem()));
+		if (mMultiplayer && hasRemoteHuman) {
+			String ip = com.mehtank.androminion.server.DominionServer.getLocalIpAddressStatic();
+			if (ip == null) ip = "localhost";
+			int port = com.mehtank.androminion.server.DominionServer.getConfiguredPort(getContext());
+			mMultiplayerHostInfo.setText(getString(R.string.server_host_banner, ip, port));
+			mMultiplayerHostInfo.setVisibility(View.VISIBLE);
+		} else {
+			mMultiplayerHostInfo.setVisibility(View.GONE);
+		}
+	}
+
 	private Expansion getBaseEdition() {
-		return Expansion.valueOf(mPrefs.getString("base_set_edition", "Base2E"));
+		return Expansion.valueOf(mPrefs.getString("base_set_edition", "BaseAll"));
 	}
 
 	private Expansion getIntrigueEdition() {
-		return Expansion.valueOf(mPrefs.getString("intrigue_edition", "Intrigue2E"));
+		return Expansion.valueOf(mPrefs.getString("intrigue_edition", "IntrigueAll"));
+	}
+
+	private Expansion getSeasideEdition() {
+		return Expansion.valueOf(mPrefs.getString("seaside_edition", "SeasideAll"));
+	}
+
+	private Expansion getProsperityEdition() {
+		return Expansion.valueOf(mPrefs.getString("prosperity_edition", "ProsperityAll"));
+	}
+
+	private Expansion getCornucopiaEdition() {
+		return Expansion.valueOf(mPrefs.getString("cornucopia_edition", "CornucopiaAll"));
+	}
+
+	private Expansion getHinterlandsEdition() {
+		return Expansion.valueOf(mPrefs.getString("hinterlands_edition", "HinterlandsAll"));
+	}
+
+	private Expansion getGuildsEdition() {
+		return Expansion.valueOf(mPrefs.getString("guilds_edition", "GuildsAll"));
 	}
 
 	private void initListeners() {
@@ -797,6 +912,41 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 					exclusions += "-" + Expansion.Intrigue + "-" + Expansion.IntrigueAll;
 				} else {
 					exclusions += "-" + Expansion.Intrigue + "-" + Expansion.Intrigue2E;
+				}
+				if (getSeasideEdition() == Expansion.Seaside) {
+					exclusions += "-" + Expansion.Seaside2E + "-" + Expansion.SeasideAll;
+				} else if (getSeasideEdition() == Expansion.Seaside2E) {
+					exclusions += "-" + Expansion.Seaside + "-" + Expansion.SeasideAll;
+				} else {
+					exclusions += "-" + Expansion.Seaside + "-" + Expansion.Seaside2E;
+				}
+				if (getProsperityEdition() == Expansion.Prosperity) {
+					exclusions += "-" + Expansion.Prosperity2E + "-" + Expansion.ProsperityAll;
+				} else if (getProsperityEdition() == Expansion.Prosperity2E) {
+					exclusions += "-" + Expansion.Prosperity + "-" + Expansion.ProsperityAll;
+				} else {
+					exclusions += "-" + Expansion.Prosperity + "-" + Expansion.Prosperity2E;
+				}
+				if (getCornucopiaEdition() == Expansion.Cornucopia) {
+					exclusions += "-" + Expansion.Cornucopia2E + "-" + Expansion.CornucopiaAll;
+				} else if (getCornucopiaEdition() == Expansion.Cornucopia2E) {
+					exclusions += "-" + Expansion.Cornucopia + "-" + Expansion.CornucopiaAll;
+				} else {
+					exclusions += "-" + Expansion.Cornucopia + "-" + Expansion.Cornucopia2E;
+				}
+				if (getHinterlandsEdition() == Expansion.Hinterlands) {
+					exclusions += "-" + Expansion.Hinterlands2E + "-" + Expansion.HinterlandsAll;
+				} else if (getHinterlandsEdition() == Expansion.Hinterlands2E) {
+					exclusions += "-" + Expansion.Hinterlands + "-" + Expansion.HinterlandsAll;
+				} else {
+					exclusions += "-" + Expansion.Hinterlands + "-" + Expansion.Hinterlands2E;
+				}
+				if (getGuildsEdition() == Expansion.Guilds) {
+					exclusions += "-" + Expansion.Guilds2E + "-" + Expansion.GuildsAll;
+				} else if (getGuildsEdition() == Expansion.Guilds2E) {
+					exclusions += "-" + Expansion.Guilds + "-" + Expansion.GuildsAll;
+				} else {
+					exclusions += "-" + Expansion.Guilds + "-" + Expansion.Guilds2E;
 				}
 				if (exclusions.length() > 0) {
 					strs.add("-randomexcludes" + exclusions);

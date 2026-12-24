@@ -29,6 +29,7 @@ public class DeckView extends RelativeLayout implements OnLongClickListener {
 	private TextView debtTokens;
 	private TextView guildsCoinTokens;
 	private TextView villagerTokens;
+	private TextView favorTokens;
 	private TextView journeyToken;
 	private TextView minusOneCoinToken;
 	private TextView minusOneCardToken;
@@ -62,6 +63,7 @@ public class DeckView extends RelativeLayout implements OnLongClickListener {
 	private int numDebtTokens;
 	private int numCoinTokens;
 	private int numVillagerTokens;
+	private int numFavorTokens;
 	private boolean hasMinusOneCardToken;
 	private boolean hasMinusOneCoinToken;
 	private JourneyTokenState journeyTokenState;
@@ -99,6 +101,7 @@ public class DeckView extends RelativeLayout implements OnLongClickListener {
 		debtTokens = (TextView) findViewById(R.id.debtTokens);
 		guildsCoinTokens = (TextView) findViewById(R.id.guildsCoinTokens);
 		villagerTokens = (TextView) findViewById(R.id.villagerTokens);
+		favorTokens = (TextView) findViewById(R.id.favorTokens);
 		journeyToken = (TextView) findViewById(R.id.journeyToken);
 		minusOneCoinToken = (TextView) findViewById(R.id.minusOneCoinToken);
 		minusOneCardToken = (TextView) findViewById(R.id.minusOneCardToken);
@@ -138,7 +141,7 @@ public class DeckView extends RelativeLayout implements OnLongClickListener {
 	}
 
 	public void set(String nameStr, int turns, int deckSize, boolean stashOnDeck, int handSize, int stashesInHand, int numCards, int vp, 
-			int pt, int vt, int dt, int gct, int villagers,
+			int pt, int vt, int dt, int gct, int villagers, int favors,
 			boolean minusOneCoinTokenOn, boolean minusOneCardTokenOn, JourneyTokenState journeyTokenState, 
 			boolean hasDeluded, boolean hasEnvious, boolean hasLostInTheWoods, boolean hasMiserable, boolean hasTwiceMiserable,
 			boolean hasFlag, boolean hasHorn, boolean hasKey, boolean hasLantern, boolean hasTreasureChest,
@@ -169,6 +172,7 @@ public class DeckView extends RelativeLayout implements OnLongClickListener {
 		this.numDebtTokens = dt;
 		this.numCoinTokens = gct;
 		this.numVillagerTokens = villagers;
+		this.numFavorTokens = favors;
 		this.isCurrentTurn = highlight;
 		String txt = nameStr + getContext().getString(R.string.turn_header) + turns;
 		name.setText(txt);
@@ -210,6 +214,14 @@ public class DeckView extends RelativeLayout implements OnLongClickListener {
         } else {
         	debtTokens.setText("");
         	debtTokens.setVisibility(GONE);
+        }
+        
+        if (favors != 0) {
+        	favorTokens.setText(" " + favors + " ");
+        	favorTokens.setVisibility(VISIBLE);
+        } else {
+        	favorTokens.setText("");
+        	favorTokens.setVisibility(GONE);
         }
         
         if (gct != 0) {
@@ -395,6 +407,8 @@ public class DeckView extends RelativeLayout implements OnLongClickListener {
 			sb.append(String.format(c.getString(R.string.status_pirate_tokens), numPirateTokens) + "\n");
 		if (numDebtTokens > 0)
 			sb.append(String.format(c.getString(R.string.status_debt_tokens), numDebtTokens) + "\n");
+		if (numFavorTokens > 0)
+			sb.append(String.format(c.getString(R.string.status_favor_tokens), numFavorTokens) + "\n");
 		if (numVictoryTokens > 0)
 			sb.append(String.format(c.getString(R.string.status_victory_tokens), numVictoryTokens) + "\n");
 		

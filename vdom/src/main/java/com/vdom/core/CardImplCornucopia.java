@@ -8,6 +8,7 @@ import java.util.List;
 import com.vdom.api.Card;
 import com.vdom.api.GameEvent;
 import com.vdom.core.MoveContext.TurnPhase;
+import com.vdom.core.Player.CourserOption;
 import com.vdom.core.Player.JesterOption;
 import com.vdom.core.Player.TournamentOption;
 import com.vdom.core.Player.TrustySteedOption;
@@ -72,6 +73,36 @@ public class CardImplCornucopia extends CardImpl {
             break;
         case YoungWitch:
             youngwitch(game, context, currentPlayer);
+            break;
+        case Carnival:
+            carnival(game, context, currentPlayer);
+            break;
+        case Ferryman:
+            ferryman(context, currentPlayer);
+            break;
+        case Joust:
+            joust(game, context, currentPlayer);
+            break;
+        case Shop:
+            shop(game, context, currentPlayer);
+            break;
+        case Coronet:
+            coronet(game, context, currentPlayer);
+            break;
+        case Courser:
+            courser(game, context, currentPlayer, playContext);
+            break;
+        case Demesne:
+            currentPlayer.gainNewCard(Cards.gold, this, context);
+            break;
+        case Housecarl:
+            housecarl(game, context, currentPlayer, playContext);
+            break;
+        case HugeTurnip:
+            context.addCoins(currentPlayer.getGuildsCoinTokenCount(), this, playContext);
+            break;
+        case Renown:
+            context.cardCostModifier -= 2;
             break;
 		default:
 			break;
@@ -461,6 +492,181 @@ public class CardImplCornucopia extends CardImpl {
                     targetPlayer.gainNewCard(Cards.curse, this, targetContext);
                 }
             }
+        }
+    }
+
+    private void carnival(Game game, MoveContext context, Player currentPlayer) {
+        HashSet<String> seenNames = new HashSet<String>();
+        ArrayList<Card> toDiscard = new ArrayList<Card>();
+        for (int i = 0; i < 4; i++) {
+            Card draw = game.draw(context, Cards.carnival, 4 - i);
+            if (draw != null) {
+                currentPlayer.reveal(draw, this, context);
+                if (seenNames.add(draw.getName())) {
+                    currentPlayer.hand.add(draw);
+                } else {
+                    toDiscard.add(draw);
+                }
+            }
+        }
+        for (Card c : toDiscard) {
+            currentPlayer.discard(c, this, context);
+        }
+    }
+
+    private void ferryman(MoveContext context, Player currentPlayer) {
+        if (currentPlayer.hand.size() == 0) {
+            return;
+        }
+        Card toDiscard = currentPlayer.controlPlayer.ferryman_cardToDiscard(context);
+        if (toDiscard == null || !currentPlayer.hand.contains(toDiscard)) {
+            Util.playerError(currentPlayer, "Ferryman discard error, discarding first card.");
+            toDiscard = currentPlayer.hand.get(0);
+        }
+        Card actual = currentPlayer.hand.remove(currentPlayer.hand.indexOf(toDiscard));
+        currentPlayer.discard(actual, this, context);
+    }
+
+    private void joust(Game game, MoveContext context, Player currentPlayer) {
+        if (!currentPlayer.hand.contains(Cards.province)) {
+            return;
+        }
+        if (!currentPlayer.controlPlayer.joust_shouldSetAsideProvince(context)) {
+            return;
+        }
+        Card province = currentPlayer.hand.remove(currentPlayer.hand.indexOf(Cards.province));
+        currentPlayer.joustProvinces.add(province);
+        GameEvent setAsideEvent = new GameEvent(GameEvent.EventType.CardSetAside, context);
+        setAsideEvent.card = province;
+        setAsideEvent.responsible = this;
+        setAsideEvent.setPlayer(currentPlayer);
+        game.broadcastEvent(setAsideEvent);
+
+        ArrayList<Card> availableRewards = new ArrayList<Card>();
+        for (Card reward : Cards.rewardCards) {
+            if (game.pileSize(reward) > 0) {
+                availableRewards.add(reward);
+            }
+        }
+        if (!availableRewards.isEmpty()) {
+            Card chosen = currentPlayer.controlPlayer.joust_chooseReward(context, availableRewards.toArray(new Card[0]));
+            if (chosen == null || !availableRewards.contains(chosen)) {
+                Util.playerError(currentPlayer, "Joust reward choice error, picking first available.");
+                chosen = availableRewards.get(0);
+            }
+            currentPlayer.gainNewCard(chosen, this, context);
+        }
+    }
+
+    private void shop(Game game, MoveContext context, Player currentPlayer) {
+        ArrayList<Card> playable = new ArrayList<Card>();
+        for (Card c : currentPlayer.hand) {
+            if (c.is(Type.Action, currentPlayer) && !currentPlayer.hasCopyInPlay(c)) {
+                playable.add(c);
+            }
+        }
+        if (playable.isEmpty()) {
+            return;
+        }
+        Card chosen = currentPlayer.controlPlayer.shop_actionToPlay(context, playable.toArray(new Card[0]));
+        if (chosen != null) {
+            if (playable.contains(chosen) && currentPlayer.hand.contains(chosen)) {
+                Card actual = currentPlayer.hand.get(chosen);
+                actual.play(game, context, true);
+            } else {
+                Util.playerError(currentPlayer, "Shop action selection error, ignoring.");
+            }
+        }
+    }
+
+    private void coronet(Game game, MoveContext context, Player currentPlayer) {
+        ArrayList<Card> playableActions = new ArrayList<Card>();
+        for (Card c : currentPlayer.hand) {
+            if (c.is(Type.Action, currentPlayer) && !c.is(Type.Reward)) {
+                playableActions.add(c);
+            }
+        }
+        if (!playableActions.isEmpty()) {
+            Card chosenAction = currentPlayer.controlPlayer.coronet_actionToPlay(context, playableActions.toArray(new Card[0]));
+            if (chosenAction != null) {
+                if (playableActions.contains(chosenAction) && currentPlayer.hand.contains(chosenAction)) {
+                    CardImpl cardToPlay = (CardImpl) currentPlayer.hand.get(chosenAction);
+                    for (int i = 0; i < 2; i++) {
+                        cardToPlay.play(game, context, i == 0, i > 0, i > 0);
+                    }
+                    if (cardToPlay.is(Type.Duration, currentPlayer)) {
+                        this.multiplyCard(cardToPlay);
+                    }
+                } else {
+                    Util.playerError(currentPlayer, "Coronet action selection error, ignoring.");
+                }
+            }
+        }
+
+        ArrayList<Card> playableTreasures = new ArrayList<Card>();
+        for (Card c : currentPlayer.hand) {
+            if (c.is(Type.Treasure, currentPlayer, context) && !c.is(Type.Reward)) {
+                playableTreasures.add(c);
+            }
+        }
+        if (!playableTreasures.isEmpty()) {
+            Card chosenTreasure = currentPlayer.controlPlayer.coronet_treasureToPlay(context, playableTreasures.toArray(new Card[0]));
+            if (chosenTreasure != null) {
+                if (playableTreasures.contains(chosenTreasure) && currentPlayer.hand.contains(chosenTreasure)) {
+                    CardImpl cardToPlay = (CardImpl) currentPlayer.hand.get(chosenTreasure);
+                    for (int i = 0; i < 2; i++) {
+                        cardToPlay.play(game, context, i == 0, i > 0, i > 0);
+                    }
+                    if (cardToPlay.is(Type.Duration, currentPlayer)) {
+                        this.multiplyCard(cardToPlay);
+                    }
+                } else {
+                    Util.playerError(currentPlayer, "Coronet treasure selection error, ignoring.");
+                }
+            }
+        }
+    }
+
+    private void courser(Game game, MoveContext context, Player currentPlayer, PlayContext playContext) {
+        CourserOption[] options = currentPlayer.controlPlayer.courser_chooseOptions(context);
+        if (options == null || options.length != 2 || options[0] == null || options[1] == null || options[0] == options[1]) {
+            Util.playerError(currentPlayer, "Courser option selection error, defaulting to +2 Cards, +$2.");
+            options = new CourserOption[] { CourserOption.AddCards, CourserOption.AddCoins };
+        }
+        // Execute in official card text order: +2 Cards; +2 Actions; +$2; gain 4 Silvers
+        for (CourserOption candidate : new CourserOption[] { CourserOption.AddCards, CourserOption.AddActions, CourserOption.AddCoins, CourserOption.GainSilvers }) {
+            if (options[0] == candidate || options[1] == candidate) {
+                switch (candidate) {
+                    case AddCards:
+                        game.drawToHand(context, this, 2, playContext);
+                        game.drawToHand(context, this, 1, playContext);
+                        break;
+                    case AddActions:
+                        context.addActions(2, this);
+                        break;
+                    case AddCoins:
+                        context.addCoins(2, this, playContext);
+                        break;
+                    case GainSilvers:
+                        for (int i = 0; i < 4; i++) {
+                            currentPlayer.gainNewCard(Cards.silver, this, context);
+                        }
+                        break;
+                }
+            }
+        }
+    }
+
+    private void housecarl(Game game, MoveContext context, Player currentPlayer, PlayContext playContext) {
+        HashSet<String> actionNames = new HashSet<String>();
+        for (Card c : currentPlayer.playedCards) {
+            if (c.is(Type.Action, currentPlayer)) {
+                actionNames.add(c.getName());
+            }
+        }
+        int drawCount = actionNames.size();
+        for (int i = 0; i < drawCount; i++) {
+            game.drawToHand(context, this, drawCount - i, playContext);
         }
     }
 }

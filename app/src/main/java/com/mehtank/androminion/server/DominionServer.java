@@ -1,5 +1,6 @@
 package com.mehtank.androminion.server;
 
+import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.SocketException;
@@ -11,20 +12,55 @@ import com.vdom.core.VDomServer;
 import com.vdom.players.VDomPlayerChuck;
 import com.vdom.players.VDomPlayerDrew;
 import com.vdom.players.VDomPlayerEarl;
+import com.vdom.players.VDomPlayerGrandmaster;
 import com.vdom.players.VDomPlayerMary;
 import com.vdom.players.VDomPlayerPatrick;
 import com.vdom.players.VDomPlayerSarah;
 
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.IBinder;
 import android.util.Log;
+
+import androidx.preference.PreferenceManager;
 
 public class DominionServer extends Service {
     private static final String TAG = "DominionServer";
 
     VDomServer vds;
     private final static String stopped = "Server stopped";
+
+    public static int getConfiguredPort(Context context) {
+        if (context == null) return VDomServer.DEFAULT_PORT;
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        try {
+            int p = Integer.parseInt(prefs.getString("server_port", String.valueOf(VDomServer.DEFAULT_PORT)).trim());
+            if (p >= 1024 && p <= 65535) return p;
+        } catch (NumberFormatException ignored) {
+        }
+        return VDomServer.DEFAULT_PORT;
+    }
+
+    public static int getConfiguredBasePort(Context context) {
+        if (context == null) return 2255;
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        try {
+            int p = Integer.parseInt(prefs.getString("remote_base_port", "2255").trim());
+            if (p >= 1024 && p <= 65535) return p;
+        } catch (NumberFormatException ignored) {
+        }
+        return 2255;
+    }
+
+    public static boolean isServerRunning() {
+        return VDomServer.me != null && VDomServer.me.getPort() > 0;
+    }
+
+    public static int getRunningPort() {
+        return VDomServer.me != null ? VDomServer.me.getPort() : 0;
+    }
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -34,12 +70,38 @@ public class DominionServer extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        if (!test().equals(stopped))
-            return;
-        
-        ThemeSetter.setLanguage(this);
+        startOrRestartVDomServer();
+    }
 
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        int desiredPort = getConfiguredPort(this);
+        if (vds == null || vds.getPort() == 0 || vds.getPort() != desiredPort) {
+            startOrRestartVDomServer();
+        }
+        return START_NOT_STICKY;
+    }
+
+    private void startOrRestartVDomServer() {
+        int configuredPort = getConfiguredPort(this);
+        int configuredBasePort = getConfiguredBasePort(this);
+
+        if (vds != null) {
+            if (vds.getPort() == configuredPort) {
+                return;
+            }
+            try {
+                vds.quit();
+            } catch (Exception ignored) {
+            }
+            vds = null;
+        }
+
+        ThemeSetter.setLanguage(this);
         Strings.initContext(this);
+
+        VDomServer.setServerPort(configuredPort);
+        VDomServer.setRemoteBasePort(configuredBasePort);
         VDomServer.main(new String[]{
                 "Drew (AI)", VDomPlayerDrew.class.getName(),
                 "Earl (AI)", VDomPlayerEarl.class.getName(),
@@ -47,6 +109,7 @@ public class DominionServer extends Service {
                 "Chuck (AI)", VDomPlayerChuck.class.getName(),
                 "Sarah (AI)", VDomPlayerSarah.class.getName(),
                 "Patrick (AI)", VDomPlayerPatrick.class.getName(),
+                "Grandmaster (AI)", VDomPlayerGrandmaster.class.getName(),
                 // "-debug"
         });
         vds = VDomServer.me;
@@ -77,22 +140,36 @@ public class DominionServer extends Service {
     }
 
     public String getLocalIpAddress() {
+        return getLocalIpAddressStatic();
+    }
+
+    public static String getLocalIpAddressStatic() {
+        String fallback = null;
         try {
             for (Enumeration<NetworkInterface> en = NetworkInterface.getNetworkInterfaces();
-                 en.hasMoreElements();) {
+                 en != null && en.hasMoreElements();) {
                 NetworkInterface intf = en.nextElement();
+                if (!intf.isUp() || intf.isLoopback()) continue;
+                String ifName = intf.getName() != null ? intf.getName().toLowerCase() : "";
                 for (Enumeration<InetAddress> enumIpAddr = intf.getInetAddresses();
                      enumIpAddr.hasMoreElements();) {
                     InetAddress inetAddress = enumIpAddr.nextElement();
-                    if (!inetAddress.isLoopbackAddress()) {
-                        return inetAddress.getHostAddress().toString();
+                    if (inetAddress.isLoopbackAddress() || inetAddress.isLinkLocalAddress()) continue;
+                    String addr = inetAddress.getHostAddress();
+                    if (inetAddress instanceof Inet4Address) {
+                        if (ifName.startsWith("wlan") || ifName.startsWith("eth") || ifName.startsWith("ap")) {
+                            return addr;
+                        }
+                        if (fallback == null) {
+                            fallback = addr;
+                        }
                     }
                 }
             }
         } catch (SocketException ex) {
-            Log.e("DroidServer", ex.toString());
+            Log.e(TAG, ex.toString());
         }
-        return null;
+        return fallback;
     }
 
 }

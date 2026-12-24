@@ -68,6 +68,8 @@ public interface Card extends Serializable {
     public int getAddCoffers();
     
     public int getAddVillagers();
+
+    public int getAddFavors();
     
     public boolean takeAnotherTurn();
     

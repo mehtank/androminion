@@ -33,6 +33,7 @@ public class MyCard implements Serializable {
 	public boolean isAttack   = false;
 	public boolean isDuration = false;
 	public boolean isPrize    = false;
+	public boolean isReward   = false;
 	public boolean isPotion   = false;
 	public boolean isBane     = false;
 	public boolean isWayOfTheMouseCard = false;
@@ -60,6 +61,19 @@ public class MyCard implements Serializable {
 	public boolean isZombie    = false;
 	public boolean isCommand   = false;
 	public boolean isWay       = false;
+	public boolean isLiaison   = false;
+	public boolean isAlly      = false;
+	public boolean isAugur     = false;
+	public boolean isClash     = false;
+	public boolean isFort      = false;
+	public boolean isOdyssey   = false;
+	public boolean isTownsfolk = false;
+	public boolean isWizard    = false;
+	public boolean isLoot      = false;
+	public boolean isTrait     = false;
+	public boolean isOmen      = false;
+	public boolean isProphecy  = false;
+	public boolean isShadow    = false;
 	public boolean isBlackMarket = false;
 	public boolean isStash    = false;
 	

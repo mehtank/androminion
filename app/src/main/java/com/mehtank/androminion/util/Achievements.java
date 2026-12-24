@@ -298,7 +298,7 @@ public class Achievements {
     }
 
     public static boolean isHumanPlayer(String s) {
-        if(!s.equals("Mary") && !s.equals("Sarah") && !s.equals("Earl") && !s.equals("Drew") && !s.equals("Chuck") && !s.equals("Patrick")) {
+        if(!s.equals("Mary") && !s.equals("Sarah") && !s.equals("Earl") && !s.equals("Drew") && !s.equals("Chuck") && !s.equals("Patrick") && !s.equals("Grandmaster")) {
             return true;
         }
         return false;

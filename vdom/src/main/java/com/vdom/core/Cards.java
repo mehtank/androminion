@@ -14,12 +14,22 @@ public class Cards {
     public static ArrayList<Card> actionCardsIntrigue2E = new ArrayList<Card>();
     public static ArrayList<Card> actionCardsIntrigueAll = new ArrayList<Card>();
     public static ArrayList<Card> actionCardsSeaside = new ArrayList<Card>();
+    public static ArrayList<Card> actionCardsSeaside2E = new ArrayList<Card>();
+    public static ArrayList<Card> actionCardsSeasideAll = new ArrayList<Card>();
     public static ArrayList<Card> actionCardsAlchemy = new ArrayList<Card>();
     public static ArrayList<Card> actionCardsProsperity = new ArrayList<Card>();
+    public static ArrayList<Card> actionCardsProsperity2E = new ArrayList<Card>();
+    public static ArrayList<Card> actionCardsProsperityAll = new ArrayList<Card>();
     public static ArrayList<Card> actionCardsCornucopia = new ArrayList<Card>();
+    public static ArrayList<Card> actionCardsCornucopia2E = new ArrayList<Card>();
+    public static ArrayList<Card> actionCardsCornucopiaAll = new ArrayList<Card>();
     public static ArrayList<Card> actionCardsHinterlands = new ArrayList<Card>();
+    public static ArrayList<Card> actionCardsHinterlands2E = new ArrayList<Card>();
+    public static ArrayList<Card> actionCardsHinterlandsAll = new ArrayList<Card>();
     public static ArrayList<Card> actionCardsDarkAges = new ArrayList<Card>();
     public static ArrayList<Card> actionCardsGuilds = new ArrayList<Card>();
+    public static ArrayList<Card> actionCardsGuilds2E = new ArrayList<Card>();
+    public static ArrayList<Card> actionCardsGuildsAll = new ArrayList<Card>();
     public static ArrayList<Card> actionCardsAdventures = new ArrayList<Card>();
     public static ArrayList<Card> eventCardsAdventures = new ArrayList<Card>();
     public static ArrayList<Card> actionCardsEmpires = new ArrayList<Card>();
@@ -32,10 +42,20 @@ public class Cards {
     public static ArrayList<Card> actionCardsMenagerie = new ArrayList<Card>();
     public static ArrayList<Card> eventCardsMenagerie = new ArrayList<Card>();
     public static ArrayList<Card> wayCardsMenagerie = new ArrayList<Card>();
+    public static ArrayList<Card> actionCardsAllies = new ArrayList<Card>();
+    public static ArrayList<Card> allyCardsAllies = new ArrayList<Card>();
+    public static ArrayList<Card> actionCardsPlunder = new ArrayList<Card>();
+    public static ArrayList<Card> eventCardsPlunder = new ArrayList<Card>();
+    public static ArrayList<Card> traitCardsPlunder = new ArrayList<Card>();
+    public static ArrayList<Card> lootCards = new ArrayList<Card>();
+    public static ArrayList<Card> actionCardsRisingSun = new ArrayList<Card>();
+    public static ArrayList<Card> eventCardsRisingSun = new ArrayList<Card>();
+    public static ArrayList<Card> prophecyCardsRisingSun = new ArrayList<Card>();
     public static ArrayList<Card> actionCardsPromo = new ArrayList<Card>();
     public static ArrayList<Card> eventCardsPromo = new ArrayList<Card>();
     public static ArrayList<Card> actionCards = new ArrayList<Card>();
     public static ArrayList<Card> prizeCards = new ArrayList<Card>();
+    public static ArrayList<Card> rewardCards = new ArrayList<Card>();
     public static ArrayList<Card> nonSupplyCards = new ArrayList<Card>();
     public static ArrayList<Card> variablePileCards = new ArrayList<Card>();
     public static ArrayList<Card> knightsCards = new ArrayList<Card>();
@@ -48,6 +68,9 @@ public class Cards {
     public static ArrayList<Card> stateCards = new ArrayList<Card>();
     public static ArrayList<Card> projectCards = new ArrayList<Card>();
     public static ArrayList<Card> wayCards = new ArrayList<Card>();
+    public static ArrayList<Card> allyCards = new ArrayList<Card>();
+    public static ArrayList<Card> traitCards = new ArrayList<Card>();
+    public static ArrayList<Card> prophecyCards = new ArrayList<Card>();
     public static ArrayList<Card> blackMarketCards = new ArrayList<Card>();
     public static HashSet<Card> nonKingdomCards = new HashSet<Card>();
 
@@ -81,6 +104,8 @@ public class Cards {
         Outpost, GhostShip, Salvager, PirateShip, NativeVillage, Island, Cutpurse, Bazaar,
         Smugglers, Explorer, PearlDiver, TreasureMap, Navigator, Treasury, Lookout, Ambassador,
         Warehouse, Embargo,
+        // Seaside Second Edition
+        Astrolabe, Blockade, Corsair, Monkey, Pirate, Sailor, SeaChart, SeaWitch, TidePools,
         // Alchemy Expansion
         Alchemist, Apothecary, Apprentice, Familiar, Golem, Herbalist, PhilosophersStone,
         Possession, ScryingPool, Transmute, University, Vineyard,
@@ -88,15 +113,22 @@ public class Cards {
         Bank, Bishop, City, Contraband, CountingHouse, Expand, Forge, Goons, GrandMarket, Hoard,
         KingsCourt, Loan, Mint, Monument, Mountebank, Peddler, Quarry, Rabble, RoyalSeal, Talisman,
         TradeRoute, Vault, Venture, WatchTower, WorkersVillage,
+        // Prosperity Second Edition
+        Anvil, Charlatan, Clerk, Collection, CrystalBall, Investment, Magnate, Tiara, WarChest,
         // Cornucopia Expansion
         HornofPlenty, Fairgrounds, FarmingVillage, FortuneTeller, Hamlet, Harvest, HorseTraders,
         HuntingParty, Jester, Menagerie, Remake, Tournament, YoungWitch, BagofGold, Diadem,
         Followers, Princess, TrustySteed,
+        // Cornucopia Second Edition & Rewards
+        Carnival, Farmhands, Ferryman, Joust, Shop,
+        Coronet, Courser, Demesne, Housecarl, HugeTurnip, Renown,
         // Hinterlands Expansion
         BorderVillage, Cache, Cartographer, Crossroads, Develop, Duchess, Embassy, Farmland,
         FoolsGold, Haggler, Highway, IllGottenGains, Inn, JackofAllTrades, Mandarin, Margrave,
         NobleBrigand, NomadCamp, Oasis, Oracle, Scheme, SilkRoad, SpiceMerchant, Stables, Trader,
         Tunnel,
+        // Hinterlands Second Edition
+        Berserker, Cauldron, GuardDog, Nomads, Souk, Trail, Weaver, Wheelwright, WitchsHut,
         // Dark Ages Expansion
         Altar, Armory, BandOfMisfits, BanditCamp, Beggar, Catacombs, Count, Counterfeit, DeathCart,
         Feodum, Forager, Fortress, Graverobber, HuntingGrounds, Ironmonger, JunkDealer,
@@ -108,6 +140,8 @@ public class Cards {
         VirtualRuins, VirtualKnight,
         // Guilds Expansion
         Advisor, Baker, Butcher, CandlestickMaker, Doctor, Herald, Journeyman, Masterpiece, MerchantGuild, Plaza, StoneMason, Soothsayer, Taxman,
+        // Guilds Second Edition
+        Farrier, Footpad, Infirmary,
 
         // Adventures Expansion
         CoinOfTheRealm, Page, Peasant, Ratcatcher, Raze, Amulet, CaravanGuard, Dungeon, Gear, Guide,
@@ -165,9 +199,43 @@ public class Cards {
         WayOfTheMole, WayOfTheMonkey, WayOfTheMouse, WayOfTheMule, WayOfTheOtter, WayOfTheOwl, WayOfTheOx,
         WayOfThePig, WayOfTheRat, WayOfTheSeal, WayOfTheSheep, WayOfTheSquirrel, WayOfTheTurtle, WayOfTheWorm,
         
+        // Allies Expansion
+        Bauble, Sycophant, Underling, Broker, Carpenter, Courier, Innkeeper,
+        MerchantCamp, Modify, RoyalGalley, Sentinel, Town, Barbarian, CapitalCity,
+        Contract, Emissary, Galleria, Guildmaster, Highwayman, Hunter, Importer,
+        Marquis, Skirmisher, Specialist, Swap,
+        Augurs, HerbGatherer, Acolyte, Sorceress, Sibyl,
+        Clashes, BattlePlan, Archer, Warlord, Territory,
+        Forts, Tent, Garrison, HillFort, Stronghold,
+        Odysseys, OldMap, Voyage, SunkenTreasure, DistantShore,
+        Townsfolk, TownCrier, Blacksmith, Miller, Elder,
+        Wizards, Student, Conjurer, Sorcerer, Lich,
+        ArchitectsGuild, BandOfNomads, CaveDwellers, CircleOfWitches, CityState,
+        CoastalHaven, CraftersGuild, DesertGuides, FamilyOfInventors, FellowshipOfScribes,
+        ForestDwellers, GangOfPickpockets, IslandFolk, LeagueOfBankers, LeagueOfShopkeepers,
+        MarketTowns, MountainFolk, OrderOfAstrologers, OrderOfMasons, PeacefulCult,
+        PlateauShepherds, TrappersLodge, WoodworkersGuild,
+        // Plunder
+        Abundance, BuriedTreasure, CabinBoy, Cage, Crew, Crucible, Cutthroat, Enlarge, Figurine, FirstMate,
+        Flagship, FortuneHunter, Frigate, Gondola, Grotto, HarborVillage, JewelledEgg, KingsCache, LandingParty, Longship,
+        Mapmaker, Maroon, MiningRoad, Pendant, Pickaxe, Pilgrim, Quartermaster, Rope, SackOfLoot, Search,
+        SecludedShrine, Shaman, SilverMine, Siren, Stowaway, SwampShacks, Taskmaster, Tools, Trickster, WealthyVillage,
+        Loot, Amphora, Doubloons, EndlessChalice, Figurehead, Hammer, Insignia, Jewels, Orb, PrizeGoat,
+        PuzzleBox, Sextant, Shield, SpellScroll, Staff, Sword,
+        Cheap, Cursed, Fated, Fawning, Friendly, Hasty, Inherited, Inspiring, Nearby, Patient,
+        Pious, Reckless, Rich, Shy, Tireless,
+        Avoid, Bury, Deliver, Foray, Invasion, Journey, Launch, Looting, Maelstrom, Mirror,
+        Peril, Prepare, Prosper, Rush, Scrounge,
+        // Rising Sun
+        Alley, Aristocrat, Artist, Change, Craftsman, Daimyo, Fishmonger, GoldMine, ImperialEnvoy, Kitsune,
+        Litter, MountainShrine, Ninja, Poet, Rice, RiceBroker, RiverShrine, Riverboat, Ronin, RootCellar,
+        RusticVillage, Samurai, SnakeWitch, Tanuki, TeaHouse,
+        ApproachingArmy, BidingTime, Bureaucracy, DivineWind, Enlightenment, FlourishingTrade, GoodHarvest, GreatLeader, Growth, HarshWinter,
+        KindEmperor, Panic, Progress, RapidExpansion, Sickness,
+        Amass, Asceticism, Continue, Credit, Foresight, Gather, Kintsugi, Practice, ReceiveTribute, SeaTrade,
         // Promo Cards
         Envoy, Governor, WalledVillage, Prince, BlackMarket, Stash, Summon, Sauna, Avanto, Dismantle,
-        SaunaAvanto, Church, Captain,
+        SaunaAvanto, Church, Captain, Marchland,
         // Promo Cards (not yet implemented)
         // Stash
         // Victory token card container
@@ -289,6 +357,16 @@ public class Cards {
     public static final Card ambassador;
     public static final Card warehouse;
     public static final Card embargo;
+    // Seaside second Edition
+    public static final Card astrolabe;
+    public static final Card blockade;
+    public static final Card corsair;
+    public static final Card monkey;
+    public static final Card pirate;
+    public static final Card sailor;
+    public static final Card seaChart;
+    public static final Card seaWitch;
+    public static final Card tidePools;
 
     // Alchemy expansion
     public static final Card alchemist;
@@ -330,6 +408,16 @@ public class Cards {
     public static final Card venture;
     public static final Card watchTower;
     public static final Card workersVillage;
+    // Prosperity second Edition
+    public static final Card anvil;
+    public static final Card charlatan;
+    public static final Card clerk;
+    public static final Card collection;
+    public static final Card crystalBall;
+    public static final Card investment;
+    public static final Card magnate;
+    public static final Card tiara;
+    public static final Card warChest;
 
     // Cornucopia expansion
     public static final Card hornOfPlenty;
@@ -350,6 +438,18 @@ public class Cards {
     public static final Card followers;
     public static final Card princess;
     public static final Card trustySteed;
+    // Cornucopia second Edition & Rewards
+    public static final Card carnival;
+    public static final Card farmhands;
+    public static final Card ferryman;
+    public static final Card joust;
+    public static final Card shop;
+    public static final Card coronet;
+    public static final Card courser;
+    public static final Card demesne;
+    public static final Card housecarl;
+    public static final Card hugeTurnip;
+    public static final Card renown;
 
     // Hinterlands expansion
     public static final Card borderVillage;
@@ -378,6 +478,16 @@ public class Cards {
     public static final Card stables;
     public static final Card trader;
     public static final Card tunnel;
+    // Hinterlands second Edition
+    public static final Card berserker;
+    public static final Card cauldron;
+    public static final Card guardDog;
+    public static final Card nomads;
+    public static final Card souk;
+    public static final Card trail;
+    public static final Card weaver;
+    public static final Card wheelwright;
+    public static final Card witchsHut;
 
     // Dark Ages expansion
     public static final Card altar;
@@ -455,6 +565,10 @@ public class Cards {
     public static final Card soothsayer;
     public static final Card stonemason;
     public static final Card taxman;
+    // Guilds second Edition
+    public static final Card farrier;
+    public static final Card footpad;
+    public static final Card infirmary;
 
     // Adventures expansion
     public static final Card coinOfTheRealm;
@@ -810,7 +924,240 @@ public class Cards {
     public static final Card wayOfTheSquirrel;
     public static final Card wayOfTheTurtle;
     public static final Card wayOfTheWorm;
-        
+
+    // Allies expansion
+    public static final Card bauble;
+    public static final Card sycophant;
+    public static final Card underling;
+    public static final Card broker;
+    public static final Card carpenter;
+    public static final Card courier;
+    public static final Card innkeeper;
+    public static final Card merchantCamp;
+    public static final Card modify;
+    public static final Card royalGalley;
+    public static final Card sentinel;
+    public static final Card town;
+    public static final Card barbarian;
+    public static final Card capitalCity;
+    public static final Card contract;
+    public static final Card emissary;
+    public static final Card galleria;
+    public static final Card guildmaster;
+    public static final Card highwayman;
+    public static final Card hunter;
+    public static final Card importer;
+    public static final Card marquis;
+    public static final Card skirmisher;
+    public static final Card specialist;
+    public static final Card swap;
+
+    public static final Card virtualAugurs;
+    public static final Card herbGatherer;
+    public static final Card acolyte;
+    public static final Card sorceress;
+    public static final Card sibyl;
+
+    public static final Card virtualClashes;
+    public static final Card battlePlan;
+    public static final Card archer;
+    public static final Card warlord;
+    public static final Card territory;
+
+    public static final Card virtualForts;
+    public static final Card tent;
+    public static final Card garrison;
+    public static final Card hillFort;
+    public static final Card stronghold;
+
+    public static final Card virtualOdysseys;
+    public static final Card oldMap;
+    public static final Card voyage;
+    public static final Card sunkenTreasure;
+    public static final Card distantShore;
+
+    public static final Card virtualTownsfolk;
+    public static final Card townCrier;
+    public static final Card blacksmith;
+    public static final Card miller;
+    public static final Card elder;
+
+    public static final Card virtualWizards;
+    public static final Card student;
+    public static final Card conjurer;
+    public static final Card sorcerer;
+    public static final Card lich;
+
+    // Allies landscape cards
+    public static final Card architectsGuild;
+    public static final Card bandOfNomads;
+    public static final Card caveDwellers;
+    public static final Card circleOfWitches;
+    public static final Card cityState;
+    public static final Card coastalHaven;
+    public static final Card craftersGuild;
+    public static final Card desertGuides;
+    public static final Card familyOfInventors;
+    public static final Card fellowshipOfScribes;
+    public static final Card forestDwellers;
+    public static final Card gangOfPickpockets;
+    public static final Card islandFolk;
+    public static final Card leagueOfBankers;
+    public static final Card leagueOfShopkeepers;
+    public static final Card marketTowns;
+    public static final Card mountainFolk;
+    public static final Card orderOfAstrologers;
+    public static final Card orderOfMasons;
+    public static final Card peacefulCult;
+    public static final Card plateauShepherds;
+    public static final Card trappersLodge;
+    public static final Card woodworkersGuild;
+
+    // Plunder Cards
+    public static final Card abundance;
+    public static final Card buriedTreasure;
+    public static final Card cabinBoy;
+    public static final Card cage;
+    public static final Card crew;
+    public static final Card crucible;
+    public static final Card cutthroat;
+    public static final Card enlarge;
+    public static final Card figurine;
+    public static final Card firstMate;
+    public static final Card flagship;
+    public static final Card fortuneHunter;
+    public static final Card frigate;
+    public static final Card gondola;
+    public static final Card grotto;
+    public static final Card harborVillage;
+    public static final Card jewelledEgg;
+    public static final Card kingsCache;
+    public static final Card landingParty;
+    public static final Card longship;
+    public static final Card mapmaker;
+    public static final Card maroon;
+    public static final Card miningRoad;
+    public static final Card pendant;
+    public static final Card pickaxe;
+    public static final Card pilgrim;
+    public static final Card quartermaster;
+    public static final Card rope;
+    public static final Card sackOfLoot;
+    public static final Card search;
+    public static final Card secludedShrine;
+    public static final Card shaman;
+    public static final Card silverMine;
+    public static final Card siren;
+    public static final Card stowaway;
+    public static final Card swampShacks;
+    public static final Card taskmaster;
+    public static final Card tools;
+    public static final Card trickster;
+    public static final Card wealthyVillage;
+    // Plunder Loot
+    public static final Card virtualLoot;
+    public static final Card amphora;
+    public static final Card doubloons;
+    public static final Card endlessChalice;
+    public static final Card figurehead;
+    public static final Card hammer;
+    public static final Card insignia;
+    public static final Card jewels;
+    public static final Card orb;
+    public static final Card prizeGoat;
+    public static final Card puzzleBox;
+    public static final Card sextant;
+    public static final Card shield;
+    public static final Card spellScroll;
+    public static final Card staff;
+    public static final Card sword;
+    // Plunder Traits
+    public static final Card cheap;
+    public static final Card cursed;
+    public static final Card fated;
+    public static final Card fawning;
+    public static final Card friendly;
+    public static final Card hasty;
+    public static final Card inherited;
+    public static final Card inspiring;
+    public static final Card nearby;
+    public static final Card patient;
+    public static final Card pious;
+    public static final Card reckless;
+    public static final Card rich;
+    public static final Card shy;
+    public static final Card tireless;
+    // Plunder Events
+    public static final Card avoid;
+    public static final Card bury;
+    public static final Card deliver;
+    public static final Card foray;
+    public static final Card invasion;
+    public static final Card journey;
+    public static final Card launch;
+    public static final Card looting;
+    public static final Card maelstrom;
+    public static final Card mirror;
+    public static final Card peril;
+    public static final Card prepare;
+    public static final Card prosper;
+    public static final Card rush;
+    public static final Card scrounge;
+
+    // Rising Sun Cards
+    public static final Card alley;
+    public static final Card aristocrat;
+    public static final Card artist;
+    public static final Card change;
+    public static final Card craftsman;
+    public static final Card daimyo;
+    public static final Card fishmonger;
+    public static final Card goldMine;
+    public static final Card imperialEnvoy;
+    public static final Card kitsune;
+    public static final Card litter;
+    public static final Card mountainShrine;
+    public static final Card ninja;
+    public static final Card poet;
+    public static final Card rice;
+    public static final Card riceBroker;
+    public static final Card riverShrine;
+    public static final Card riverboat;
+    public static final Card ronin;
+    public static final Card rootCellar;
+    public static final Card rusticVillage;
+    public static final Card samurai;
+    public static final Card snakeWitch;
+    public static final Card tanuki;
+    public static final Card teaHouse;
+    // Rising Sun Prophecies
+    public static final Card approachingArmy;
+    public static final Card bidingTime;
+    public static final Card bureaucracy;
+    public static final Card divineWind;
+    public static final Card enlightenment;
+    public static final Card flourishingTrade;
+    public static final Card goodHarvest;
+    public static final Card greatLeader;
+    public static final Card growth;
+    public static final Card harshWinter;
+    public static final Card kindEmperor;
+    public static final Card panic;
+    public static final Card progress;
+    public static final Card rapidExpansion;
+    public static final Card sickness;
+    // Rising Sun Events
+    public static final Card amass;
+    public static final Card asceticism;
+    public static final Card continueEvent;
+    public static final Card credit;
+    public static final Card foresight;
+    public static final Card gather;
+    public static final Card kintsugi;
+    public static final Card practice;
+    public static final Card receiveTribute;
+    public static final Card seaTrade;
+
     // Promo Cards
     public static final Card walledVillage;
     public static final Card governor;
@@ -824,6 +1171,7 @@ public class Cards {
     public static final Card dismantle;
     public static final Card church;
     public static final Card captain;
+    public static final Card marchland;
     
     public static final Card virtualSaunaAvanto;
 
@@ -924,33 +1272,49 @@ public class Cards {
         
         actionCardsIntrigueAll.addAll(actionCardsIntrigue);
         
-        // Seaside
-        actionCardsSeaside.add(ambassador = new CardImpl.Builder(Cards.Kind.Ambassador, 3, Type.Action, Type.Attack).trashForced().description("Reveal a card from your hand. Return up to 2 copies of it from your hand to the Supply. Then each other player gains a copy of it.").expansion(Expansion.Seaside).build());
+        // Seaside (shared 1E & 2E)
         actionCardsSeaside.add(bazaar = new CardImpl.Builder(Cards.Kind.Bazaar, 5, Type.Action).addCards(1).addActions(2).addGold(1).expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(caravan = new CardImpl.Builder(Cards.Kind.Caravan, 4, Type.Action, Type.Duration).addCardsNextTurn(1).addCards(1).addActions(1).expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(cutpurse = new CardImpl.Builder(Cards.Kind.Cutpurse, 4, Type.Action, Type.Attack).addGold(2).description("Each other player discards a Copper card (or reveals a hand with no Copper).").expansion(Expansion.Seaside).build());
-        actionCardsSeaside.add(embargo = new CardImpl.Builder(Cards.Kind.Embargo, 2, Type.Action).addGold(2).description("Trash this to add an Embargo token to a Supply pile. (For the rest of the game, when a player buys a card from that pile, they gain a Curse.)").expansion(Expansion.Seaside).build());
-        actionCardsSeaside.add(explorer = new CardImpl.Builder(Cards.Kind.Explorer, 5, Type.Action).description("You may reveal a Province card from your hand. If you do, gain a Gold card, putting it into your hand. Otherwise, gain a Silver card, putting it into your hand.").expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(fishingVillage = new CardImpl.Builder(Cards.Kind.FishingVillage, 3, Type.Action, Type.Duration).addGoldNextTurn(1).addActionsNextTurn(1).addActions(2).addGold(1).expansion(Expansion.Seaside).build());
-        actionCardsSeaside.add(ghostShip = new CardImpl.Builder(Cards.Kind.GhostShip, 5, Type.Action, Type.Attack).addCards(2).description("Each other player with 4 or more cards in hand puts cards from his hand on top of his deck until he has 3 cards in his hand.").expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(haven = new CardImpl.Builder(Cards.Kind.Haven, 2, Type.Action, Type.Duration).addCards(1).addActions(1).description("Set aside a card from your hand face down. At the start of your next turn, put it into your hand.").expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(island = new CardImpl.Builder(Cards.Kind.Island, 4, Type.Action, Type.Victory).vp(2).description("Set aside this and another card from your hand. Return them to your deck at the end of the game.").expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(lighthouse = new CardImpl.Builder(Cards.Kind.Lighthouse, 2, Type.Action, Type.Duration).addGoldNextTurn(1).addActions(1).addGold(1).description("While you have this in play, when another player plays an Attack card, it doesn't affect you.").expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(lookout = new CardImpl.Builder(Cards.Kind.Lookout, 3, Type.Action).addActions(1).description("Look at the top 3 cards of your deck. Trash one of them. Discard one of them. Put the other one on top of your deck.").expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(merchantShip = new CardImpl.Builder(Cards.Kind.MerchantShip, 5, Type.Action, Type.Duration).addGoldNextTurn(2).addGold(2).expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(nativeVillage = new CardImpl.Builder(Cards.Kind.NativeVillage, 2, Type.Action).addActions(2).description("Choose one: Set aside the top card of your deck face down on your Native Village mat; or put all the cards from your mat into your hand.").expansion(Expansion.Seaside).build());
-        actionCardsSeaside.add(navigator = new CardImpl.Builder(Cards.Kind.Navigator, 4, Type.Action).addGold(2).description("Look at the top 5 cards of your deck. Either discard all of them, or put them back on top of your deck in any order.").expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(outpost = new CardImpl.Builder(Cards.Kind.Outpost, 5, Type.Action, Type.Duration).takeAnotherTurn(3).description("You only draw 3 cards (instead of 5) in this turn's Clean-up phase. Take an extra turn after this one. This can't cause you to take more than two consecutive turns.").expansion(Expansion.Seaside).build());
-        actionCardsSeaside.add(pearlDiver = new CardImpl.Builder(Cards.Kind.PearlDiver, 2, Type.Action).addCards(1).addActions(1).description("Look at the bottom card of your deck. You may put it on top.").expansion(Expansion.Seaside).build());
-        actionCardsSeaside.add(pirateShip = new CardImpl.Builder(Cards.Kind.PirateShip, 4, Type.Action, Type.Attack).hasPlusCoin().description("Choose one: Each other player reveals the top 2 cards of his deck, trashes a revealed Treasure that you choose, discards the rest, and if anyone trashed a Treasure you take a Coin token; or, +1 Coin per Coin token you've taken with Pirate Ships this game.").expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(salvager = new CardImpl.Builder(Cards.Kind.Salvager, 4, Type.Action).hasPlusCoin().trashForced().addBuys(1).description("Trash a card from your hand. + Coins equal to its cost.").expansion(Expansion.Seaside).build());
-        actionCardsSeaside.add(seaHag = new CardImpl.Builder(Cards.Kind.SeaHag, 4, Type.Action, Type.Attack).description("Each other player discards the top card of his deck, then gains a Curse card, putting it on top of his deck.").expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(smugglers = new CardImpl.Builder(Cards.Kind.Smugglers, 3, Type.Action).description("Gain a copy of a card costing up to 6 Coins that the player to your right gained on his last turn.").expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(tactician = new CardImpl.Builder(Cards.Kind.Tactician, 5, Type.Action, Type.Duration).description("Discard your hand. If you discarded any cards this way, then at the start of your next turn, +5 Cards, +1 Buy, and +1 Action.").expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(treasureMap = new CardImpl.Builder(Cards.Kind.TreasureMap, 4, Type.Action).description("Trash this and another copy of Treasure Map from your hand. If you do trash two Treasure Maps, gain 4 Gold cards putting them on top of your deck.").expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(treasury = new CardImpl.Builder(Cards.Kind.Treasury, 5, Type.Action).addCards(1).addActions(1).addGold(1).description("When you discard this from play, if you didn't buy a Victory card this turn, you may put this on top of your deck.").expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(warehouse = new CardImpl.Builder(Cards.Kind.Warehouse, 3, Type.Action).addCards(3).addActions(1).description("Discard 3 cards.").expansion(Expansion.Seaside).build());
         actionCardsSeaside.add(wharf = new CardImpl.Builder(Cards.Kind.Wharf, 5, Type.Action, Type.Duration).addCardsNextTurn(2).addBuysNextTurn(1).addCards(2).addBuys(1).expansion(Expansion.Seaside).build());
+
+        // Seaside 2E-only
+        actionCardsSeaside2E.add(astrolabe = new CardImpl.Builder(Cards.Kind.Astrolabe, 3, Type.Treasure, Type.Duration).addGold(1).addBuys(1).addGoldNextTurn(1).addBuysNextTurn(1).description("").expansion(Expansion.Seaside).build());
+        actionCardsSeaside2E.add(blockade = new CardImpl.Builder(Cards.Kind.Blockade, 4, Type.Action, Type.Duration, Type.Attack).description("Gain a card costing up to (4) Coins, setting it aside. At the start of your next turn, put it into your hand. While it's set aside, when another player gains a copy of it on their turn, they gain a Curse.").expansion(Expansion.Seaside).build());
+        actionCardsSeaside2E.add(corsair = new CardImpl.Builder(Cards.Kind.Corsair, 5, Type.Action, Type.Duration, Type.Attack).addGold(2).addCardsNextTurn(1).description("Until the start of your next turn, each other player trashes the first Silver or Gold they play each turn.").expansion(Expansion.Seaside).build());
+        actionCardsSeaside2E.add(monkey = new CardImpl.Builder(Cards.Kind.Monkey, 3, Type.Action, Type.Duration).addCardsNextTurn(1).description("Until your next turn, when the player to your right gains a card, +1 Card.").expansion(Expansion.Seaside).build());
+        actionCardsSeaside2E.add(pirate = new CardImpl.Builder(Cards.Kind.Pirate, 5, Type.Action, Type.Duration, Type.Reaction).description("At the start of your next turn, gain a Treasure costing up to (6) Coins to your hand. — When any player gains a Treasure, you may play this from your hand.").expansion(Expansion.Seaside).build());
+        actionCardsSeaside2E.add(sailor = new CardImpl.Builder(Cards.Kind.Sailor, 4, Type.Action, Type.Duration).addActions(1).addGoldNextTurn(2).description("Once this turn, when you gain a Duration card, you may play it. At the start of your next turn, you may trash a card from your hand.").expansion(Expansion.Seaside).build());
+        actionCardsSeaside2E.add(seaChart = new CardImpl.Builder(Cards.Kind.SeaChart, 3, Type.Action).addCards(1).addActions(1).description("Reveal the top card of your deck. If you have a copy of it in play, put it into your hand.").expansion(Expansion.Seaside).build());
+        actionCardsSeaside2E.add(seaWitch = new CardImpl.Builder(Cards.Kind.SeaWitch, 5, Type.Action, Type.Duration, Type.Attack).addCards(2).addCardsNextTurn(2).description("Each other player gains a Curse. At the start of your next turn, discard 2 cards.").expansion(Expansion.Seaside).build());
+        actionCardsSeaside2E.add(tidePools = new CardImpl.Builder(Cards.Kind.TidePools, 4, Type.Action, Type.Duration).addCards(3).addActions(1).description("At the start of your next turn, discard 2 cards.").expansion(Expansion.Seaside).build());
+        actionCardsSeasideAll.addAll(actionCardsSeaside2E);
+        actionCardsSeaside2E.addAll(actionCardsSeaside);
+
+        // Seaside 1E-only
+        actionCardsSeaside.add(ambassador = new CardImpl.Builder(Cards.Kind.Ambassador, 3, Type.Action, Type.Attack).trashForced().description("Reveal a card from your hand. Return up to 2 copies of it from your hand to the Supply. Then each other player gains a copy of it.").expansion(Expansion.Seaside).build());
+        actionCardsSeaside.add(embargo = new CardImpl.Builder(Cards.Kind.Embargo, 2, Type.Action).addGold(2).description("Trash this to add an Embargo token to a Supply pile. (For the rest of the game, when a player buys a card from that pile, they gain a Curse.)").expansion(Expansion.Seaside).build());
+        actionCardsSeaside.add(explorer = new CardImpl.Builder(Cards.Kind.Explorer, 5, Type.Action).description("You may reveal a Province card from your hand. If you do, gain a Gold card, putting it into your hand. Otherwise, gain a Silver card, putting it into your hand.").expansion(Expansion.Seaside).build());
+        actionCardsSeaside.add(ghostShip = new CardImpl.Builder(Cards.Kind.GhostShip, 5, Type.Action, Type.Attack).addCards(2).description("Each other player with 4 or more cards in hand puts cards from his hand on top of his deck until he has 3 cards in his hand.").expansion(Expansion.Seaside).build());
+        actionCardsSeaside.add(navigator = new CardImpl.Builder(Cards.Kind.Navigator, 4, Type.Action).addGold(2).description("Look at the top 5 cards of your deck. Either discard all of them, or put them back on top of your deck in any order.").expansion(Expansion.Seaside).build());
+        actionCardsSeaside.add(pearlDiver = new CardImpl.Builder(Cards.Kind.PearlDiver, 2, Type.Action).addCards(1).addActions(1).description("Look at the bottom card of your deck. You may put it on top.").expansion(Expansion.Seaside).build());
+        actionCardsSeaside.add(pirateShip = new CardImpl.Builder(Cards.Kind.PirateShip, 4, Type.Action, Type.Attack).hasPlusCoin().description("Choose one: Each other player reveals the top 2 cards of his deck, trashes a revealed Treasure that you choose, discards the rest, and if anyone trashed a Treasure you take a Coin token; or, +1 Coin per Coin token you've taken with Pirate Ships this game.").expansion(Expansion.Seaside).build());
+        actionCardsSeaside.add(seaHag = new CardImpl.Builder(Cards.Kind.SeaHag, 4, Type.Action, Type.Attack).description("Each other player discards the top card of his deck, then gains a Curse card, putting it on top of his deck.").expansion(Expansion.Seaside).build());
+        actionCardsSeasideAll.addAll(actionCardsSeaside);
 
         // Alchemy
         actionCardsAlchemy.add(alchemist = new CardImpl.Builder(Cards.Kind.Alchemist, 3, Type.Action).addActions(1).addCards(2).costPotion().description("When you discard this from play, you may put this on top of your deck if you have a Potion in play.").expansion(Expansion.Alchemy).build());
@@ -966,82 +1330,134 @@ public class Cards {
         actionCardsAlchemy.add(university = new CardImpl.Builder(Cards.Kind.University, 2, Type.Action).addActions(2).costPotion().description("You may gain an Action card costing up to 5.").expansion(Expansion.Alchemy).build());
         actionCardsAlchemy.add(vineyard = new CardImpl.Builder(Cards.Kind.Vineyard, 0, Type.Victory).costPotion().description("Worth 1 Victory Point for every 3 Action cards in your deck (rounded down).").expansion(Expansion.Alchemy).build());
 
-        // Prosperity
+        // Prosperity (shared 1E & 2E)
         actionCardsProsperity.add(bank = new CardImpl.Builder(Cards.Kind.Bank, 7, Type.Treasure).description("+1 Coin per Treasure card you have in play (counting this).").expansion(Expansion.Prosperity).build());
         actionCardsProsperity.add(bishop = new CardImpl.Builder(Cards.Kind.Bishop, 4, Type.Action).trashForced().addGold(1).addVictoryTokens(1).description("Trash a card from your hand.  Gain Victory tokens equal to half its cost in coins, rounded down.  Each other player may trash a card from his hand.").expansion(Expansion.Prosperity).build());
         actionCardsProsperity.add(city = new CardImpl.Builder(Cards.Kind.City, 5, Type.Action).hasPlusCoin().addActions(2).addCards(1).description("If there are one or more empty Supply piles, +1 Card.  If there are two or more, +1 Coin and +1 Buy.").expansion(Expansion.Prosperity).build());
-        actionCardsProsperity.add(contraband = new CardImpl.Builder(Cards.Kind.Contraband, 5, Type.Treasure).addGold(3).addBuys(1).description("The player to your left names a card.  You can't buy that card this turn.").expansion(Expansion.Prosperity).build());
-        actionCardsProsperity.add(countingHouse = new CardImpl.Builder(Cards.Kind.CountingHouse, 5, Type.Action).description("Look through your discard pile, reveal any number of Copper cards from it, and put them into your hand.").expansion(Expansion.Prosperity).build());
         actionCardsProsperity.add(expand = new CardImpl.Builder(Cards.Kind.Expand, 7, Type.Action).trashForced().description("Trash a card from your hand.  Gain a card costing up to 3 coins more than the trashed card.").expansion(Expansion.Prosperity).build());
         actionCardsProsperity.add(forge = new CardImpl.Builder(Cards.Kind.Forge, 7, Type.Action).trashForced().description("Trash any number of cards from your hand.  Gain a card with cost exactly equal to the total cost in coins of the trashed cards.").expansion(Expansion.Prosperity).build());
-        actionCardsProsperity.add(goons = new CardImpl.Builder(Cards.Kind.Goons, 6, Type.Action, Type.Attack).addBuys(1).addGold(2).description("Each other player discards down to 3 cards in hand. While you have this in play, when you buy a card, +1 Victory token.").expansion(Expansion.Prosperity).build());
         actionCardsProsperity.add(grandMarket = new CardImpl.Builder(Cards.Kind.GrandMarket, 6, Type.Action).addCards(1).addActions(1).addBuys(1).addGold(2).description("You can't buy this if you have any Copper in play.").expansion(Expansion.Prosperity).build());
         actionCardsProsperity.add(hoard = new CardImpl.Builder(Cards.Kind.Hoard, 6, Type.Treasure).addGold(2).description("While you have this in play, when you buy a Victory card, gain a Gold.").expansion(Expansion.Prosperity).build());
         actionCardsProsperity.add(kingsCourt = new CardImpl.Builder(Cards.Kind.KingsCourt, 7, Type.Action).description("You may choose an Action card in your hand.  Play it three times.").expansion(Expansion.Prosperity).build());
-        actionCardsProsperity.add(loan = new CardImpl.Builder(Cards.Kind.Loan, 3, Type.Treasure).addGold(1).description("Reveal cards from your deck until you reveal a Treasure. Discard it or trash it. Discard the other cards.").expansion(Expansion.Prosperity).build());
         actionCardsProsperity.add(mint = new CardImpl.Builder(Cards.Kind.Mint, 5, Type.Action).description("You may reveal a Treasure card from your hand.  Gain a copy of it.  When you buy this, trash all Treasures you have in play.").expansion(Expansion.Prosperity).build());
         actionCardsProsperity.add(monument = new CardImpl.Builder(Cards.Kind.Monument, 4, Type.Action).addGold(2).addVictoryTokens(1).expansion(Expansion.Prosperity).build());
-        actionCardsProsperity.add(mountebank = new CardImpl.Builder(Cards.Kind.Mountebank, 5, Type.Action, Type.Attack).addGold(2).description("Each other player may discard a Curse.  If he doesn't, he gains a Curse and a Copper.").expansion(Expansion.Prosperity).build());
         actionCardsProsperity.add(peddler = new CardImpl.Builder(Cards.Kind.Peddler, 8, Type.Action).addActions(1).addCards(1).addGold(1).description("During a player's Buy phase, this costs 2 Coins less per Action card they have in play.").expansion(Expansion.Prosperity).build());
         actionCardsProsperity.add(quarry = new CardImpl.Builder(Cards.Kind.Quarry, 4, Type.Treasure).addGold(1).description("While this is in play, Action cards cost 2 Coins less.").expansion(Expansion.Prosperity).build());
         actionCardsProsperity.add(rabble = new CardImpl.Builder(Cards.Kind.Rabble, 5, Type.Action, Type.Attack).addCards(3).description("Each other player reveals the top 3 cards of his deck, discards the revealed Actions and Treasures, and puts the rest back on top in any order he chooses.").expansion(Expansion.Prosperity).build());
-        actionCardsProsperity.add(royalSeal = new CardImpl.Builder(Cards.Kind.RoyalSeal, 5, Type.Treasure).addGold(2).description("While this is in play, when you gain a card, you may put that card on top of your deck.").expansion(Expansion.Prosperity).build());
-        actionCardsProsperity.add(talisman = new CardImpl.Builder(Cards.Kind.Talisman, 4, Type.Treasure).addGold(1).description("While you have this in play, when you buy a card costing 4 coins or less that is not a Victory card, gain a copy of it.").expansion(Expansion.Prosperity).build());
-        actionCardsProsperity.add(tradeRoute = new CardImpl.Builder(Cards.Kind.TradeRoute, 3, Type.Action).hasPlusCoin().trashForced().addBuys(1).description("+1 Coin per token on the Trade Route mat.  Trash a card from your hand.  Setup: Put a token on each Victory card Supply pile.  When a card is gained from that pile, move the token to the Trade Route mat.").expansion(Expansion.Prosperity).build());
         actionCardsProsperity.add(vault = new CardImpl.Builder(Cards.Kind.Vault, 5, Type.Action).hasPlusCoin().addCards(2).description("Discard any number of cards.  +1 coin per card discarded.  Each other player may discard 2 cards.  If he does, he draws a card.").expansion(Expansion.Prosperity).build());
-        actionCardsProsperity.add(venture = new CardImpl.Builder(Cards.Kind.Venture, 5, Type.Treasure).addGold(1).description("Reveal cards from your deck until you reveal a Treasure.  Discard the other cards.  Play that Treasure.").expansion(Expansion.Prosperity).build());
         actionCardsProsperity.add(watchTower = new CardImpl.Builder(Cards.Kind.WatchTower, 3, Type.Action, Type.Reaction).description("Draw until you have 6 cards in hand.  When you gain a card, you may reveal this from your hand.  If you do, either trash that card, or put it on top of your deck.").expansion(Expansion.Prosperity).build());
         actionCardsProsperity.add(workersVillage = new CardImpl.Builder(Cards.Kind.WorkersVillage, 4, Type.Action).addCards(1).addActions(2).addBuys(1).expansion(Expansion.Prosperity).build());
 
-        // Cornucopia
+        // Prosperity 2E-only
+        actionCardsProsperity2E.add(anvil = new CardImpl.Builder(Cards.Kind.Anvil, 3, Type.Treasure).addGold(1).description("You may discard a Treasure to gain a card costing up to (4) Coins.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperity2E.add(charlatan = new CardImpl.Builder(Cards.Kind.Charlatan, 5, Type.Action, Type.Attack).addGold(3).description("Each other player gains a Curse. — In games using this, Curse is also a Treasure worth (1) Coin.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperity2E.add(clerk = new CardImpl.Builder(Cards.Kind.Clerk, 4, Type.Action, Type.Reaction, Type.Attack).addGold(2).description("Each other player with 5 or more cards in hand puts one onto their deck. — At the start of your turn, you may play this from your hand.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperity2E.add(collection = new CardImpl.Builder(Cards.Kind.Collection, 5, Type.Treasure).addGold(2).addBuys(1).description("This turn, when you gain an Action card, +1 VP.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperity2E.add(crystalBall = new CardImpl.Builder(Cards.Kind.CrystalBall, 5, Type.Treasure).addGold(1).description("Look at the top card of your deck. You may trash it, discard it, or, if it's an Action or Treasure, play it.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperity2E.add(investment = new CardImpl.Builder(Cards.Kind.Investment, 4, Type.Treasure).hasPlusCoin().trashForced().description("Trash a card from your hand. Choose one: +(1) Coin; or trash this to reveal your hand for +1 VP per differently named Treasure there.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperity2E.add(magnate = new CardImpl.Builder(Cards.Kind.Magnate, 5, Type.Action).description("Reveal your hand. +1 Card per Treasure in it.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperity2E.add(tiara = new CardImpl.Builder(Cards.Kind.Tiara, 4, Type.Treasure).addBuys(1).description("This turn, when you gain a card, you may put it onto your deck. You may play a Treasure from your hand twice.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperity2E.add(warChest = new CardImpl.Builder(Cards.Kind.WarChest, 5, Type.Treasure).description("The player to your left names a card. Gain a card costing up to (5) Coins that hasn't been named for War Chests this turn.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperityAll.addAll(actionCardsProsperity2E);
+        actionCardsProsperity2E.addAll(actionCardsProsperity);
+
+        // Prosperity 1E-only
+        actionCardsProsperity.add(contraband = new CardImpl.Builder(Cards.Kind.Contraband, 5, Type.Treasure).addGold(3).addBuys(1).description("The player to your left names a card.  You can't buy that card this turn.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperity.add(countingHouse = new CardImpl.Builder(Cards.Kind.CountingHouse, 5, Type.Action).description("Look through your discard pile, reveal any number of Copper cards from it, and put them into your hand.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperity.add(goons = new CardImpl.Builder(Cards.Kind.Goons, 6, Type.Action, Type.Attack).addBuys(1).addGold(2).description("Each other player discards down to 3 cards in hand. While you have this in play, when you buy a card, +1 Victory token.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperity.add(loan = new CardImpl.Builder(Cards.Kind.Loan, 3, Type.Treasure).addGold(1).description("Reveal cards from your deck until you reveal a Treasure. Discard it or trash it. Discard the other cards.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperity.add(mountebank = new CardImpl.Builder(Cards.Kind.Mountebank, 5, Type.Action, Type.Attack).addGold(2).description("Each other player may discard a Curse.  If he doesn't, he gains a Curse and a Copper.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperity.add(royalSeal = new CardImpl.Builder(Cards.Kind.RoyalSeal, 5, Type.Treasure).addGold(2).description("While this is in play, when you gain a card, you may put that card on top of your deck.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperity.add(talisman = new CardImpl.Builder(Cards.Kind.Talisman, 4, Type.Treasure).addGold(1).description("While you have this in play, when you buy a card costing 4 coins or less that is not a Victory card, gain a copy of it.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperity.add(tradeRoute = new CardImpl.Builder(Cards.Kind.TradeRoute, 3, Type.Action).hasPlusCoin().trashForced().addBuys(1).description("+1 Coin per token on the Trade Route mat.  Trash a card from your hand.  Setup: Put a token on each Victory card Supply pile.  When a card is gained from that pile, move the token to the Trade Route mat.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperity.add(venture = new CardImpl.Builder(Cards.Kind.Venture, 5, Type.Treasure).addGold(1).description("Reveal cards from your deck until you reveal a Treasure.  Discard the other cards.  Play that Treasure.").expansion(Expansion.Prosperity).build());
+        actionCardsProsperityAll.addAll(actionCardsProsperity);
+
+        // Cornucopia (shared 1E & 2E)
         actionCardsCornucopia.add(fairgrounds = new CardImpl.Builder(Cards.Kind.Fairgrounds, 6, Type.Victory).description("Worth 2 points for every 5 differently named cards in your deck (round down).").expansion(Expansion.Cornucopia).build());
-        actionCardsCornucopia.add(farmingVillage = new CardImpl.Builder(Cards.Kind.FarmingVillage, 4, Type.Action).addActions(2).description("Reveal cards from the top of your deck until you reveal an Action or Treasure card.  Put that card into your hand and discard the other cards.").expansion(Expansion.Cornucopia).build());
-        actionCardsCornucopia.add(fortuneTeller = new CardImpl.Builder(Cards.Kind.FortuneTeller, 3, Type.Action, Type.Attack).addGold(2).description("Each other player reveals cards from the top of his deck until he reveals a Victory or Curse card.  He puts it on top and discards the other revealed cards.").expansion(Expansion.Cornucopia).build());
         actionCardsCornucopia.add(hamlet = new CardImpl.Builder(Cards.Kind.Hamlet, 2, Type.Action).addActions(1).addCards(1).description("You may discard a card; if you do +1 Action.  You may discard a card; if you do +1 Buy.").expansion(Expansion.Cornucopia).build());
-        actionCardsCornucopia.add(harvest = new CardImpl.Builder(Cards.Kind.Harvest, 5, Type.Action).hasPlusCoin().description("Reveal the top 4 cards of your deck, then discard them.  +1 coin per differently named card revealed.").expansion(Expansion.Cornucopia).build());
         actionCardsCornucopia.add(hornOfPlenty = new CardImpl.Builder(Cards.Kind.HornofPlenty, 5, Type.Treasure).description("When you play this, gain a card costing up to 1 coin per differently named card you have in play, counting this.  If it's a Victory card, trash this.").expansion(Expansion.Cornucopia).build());
-        actionCardsCornucopia.add(horseTraders = new CardImpl.Builder(Cards.Kind.HorseTraders, 4, Type.Action, Type.Reaction).addBuys(1).addGold(3).description("Discard 2 cards.  When another player plays an Attack card, you may set this aside from your hand.  If you do, then at the start of your next turn, +1 Card and return this to your hand.").expansion(Expansion.Cornucopia).build());
         actionCardsCornucopia.add(huntingParty = new CardImpl.Builder(Cards.Kind.HuntingParty, 5, Type.Action).addActions(1).addCards(1).description("Reveal your hand.  Reveal cards from your deck until you reveal a card that isn't a duplicate of one in your hand.  Put it into your hand and discard the rest.").expansion(Expansion.Cornucopia).build());
         actionCardsCornucopia.add(jester = new CardImpl.Builder(Cards.Kind.Jester, 5, Type.Action, Type.Attack).addGold(2).description("Each other player discards the top card of his deck.  If it's a Victory card, he gains a Curse.  Otherwise either he gains a copy of the discarded card or you do, your choice.").expansion(Expansion.Cornucopia).build());
         actionCardsCornucopia.add(menagerie = new CardImpl.Builder(Cards.Kind.Menagerie, 3, Type.Action).addActions(1).description("Reveal your hand.  If there are no duplicate cards in it, +3 Cards.  Otherwise, +1 Card.").expansion(Expansion.Cornucopia).build());
         actionCardsCornucopia.add(remake = new CardImpl.Builder(Cards.Kind.Remake, 4, Type.Action).trashForced().description("Do this twice.  Trash a card from your hand, then gain a card costing exactly 1 coin more than the trashed card.").expansion(Expansion.Cornucopia).build());
-        actionCardsCornucopia.add(tournament = new CardImpl.Builder(Cards.Kind.Tournament, 4, Type.Action).hasPlusCoin().addActions(1).description("Each player may reveal a Province from his hand.  If you do, discard it and gain a Prize (from the Prize pile) or a Duchy, putting it on top of your deck.  If no one else does, +1 Card, +1 coin.").expansion(Expansion.Cornucopia).build());
         actionCardsCornucopia.add(youngWitch = new CardImpl.Builder(Cards.Kind.YoungWitch, 4, Type.Action, Type.Attack).addCards(2).description("Discard 2 cards.  Each other player may reveal a Bane card from his hand.  If he doesn't, he gains a Curse.  Setup:  Add an extra Kingdom card pile costing 2 or 3 coins to the Supply.  Cards from that pile are Bane cards.").expansion(Expansion.Cornucopia).build());
 
-        // Prizes
+        // Cornucopia 2E-only
+        actionCardsCornucopia2E.add(carnival = new CardImpl.Builder(Cards.Kind.Carnival, 5, Type.Action).description("Reveal the top 4 cards of your deck. Put one of each differently named card into your hand and discard the rest.").expansion(Expansion.Cornucopia).build());
+        actionCardsCornucopia2E.add(farmhands = new CardImpl.Builder(Cards.Kind.Farmhands, 4, Type.Action).addCards(1).addActions(2).description("When you gain this, you may set aside an Action or Treasure from your hand, and play it at the start of your next turn.").expansion(Expansion.Cornucopia).build());
+        actionCardsCornucopia2E.add(ferryman = new CardImpl.Builder(Cards.Kind.Ferryman, 5, Type.Action).addCards(2).addActions(1).description("Discard a card. — Setup: Choose an unused Kingdom card pile costing (3) or (4) Coins. Gain one when you gain a Ferryman.").expansion(Expansion.Cornucopia).build());
+        actionCardsCornucopia2E.add(joust = new CardImpl.Builder(Cards.Kind.Joust, 5, Type.Action).addCards(1).addActions(1).addGold(1).description("You may set aside a Province from your hand to gain any Reward to your hand. Discard the Province in Clean-up.").expansion(Expansion.Cornucopia).build());
+        actionCardsCornucopia2E.add(shop = new CardImpl.Builder(Cards.Kind.Shop, 3, Type.Action).addCards(1).addGold(1).description("You may play an Action card from your hand that you don't have a copy of in play.").expansion(Expansion.Cornucopia).build());
+        actionCardsCornucopiaAll.addAll(actionCardsCornucopia2E);
+        actionCardsCornucopia2E.addAll(actionCardsCornucopia);
+
+        // Cornucopia 1E-only
+        actionCardsCornucopia.add(farmingVillage = new CardImpl.Builder(Cards.Kind.FarmingVillage, 4, Type.Action).addActions(2).description("Reveal cards from the top of your deck until you reveal an Action or Treasure card.  Put that card into your hand and discard the other cards.").expansion(Expansion.Cornucopia).build());
+        actionCardsCornucopia.add(fortuneTeller = new CardImpl.Builder(Cards.Kind.FortuneTeller, 3, Type.Action, Type.Attack).addGold(2).description("Each other player reveals cards from the top of his deck until he reveals a Victory or Curse card.  He puts it on top and discards the other revealed cards.").expansion(Expansion.Cornucopia).build());
+        actionCardsCornucopia.add(harvest = new CardImpl.Builder(Cards.Kind.Harvest, 5, Type.Action).hasPlusCoin().description("Reveal the top 4 cards of your deck, then discard them.  +1 coin per differently named card revealed.").expansion(Expansion.Cornucopia).build());
+        actionCardsCornucopia.add(horseTraders = new CardImpl.Builder(Cards.Kind.HorseTraders, 4, Type.Action, Type.Reaction).addBuys(1).addGold(3).description("Discard 2 cards.  When another player plays an Attack card, you may set this aside from your hand.  If you do, then at the start of your next turn, +1 Card and return this to your hand.").expansion(Expansion.Cornucopia).build());
+        actionCardsCornucopia.add(tournament = new CardImpl.Builder(Cards.Kind.Tournament, 4, Type.Action).hasPlusCoin().addActions(1).description("Each player may reveal a Province from his hand.  If you do, discard it and gain a Prize (from the Prize pile) or a Duchy, putting it on top of your deck.  If no one else does, +1 Card, +1 coin.").expansion(Expansion.Cornucopia).build());
+        actionCardsCornucopiaAll.addAll(actionCardsCornucopia);
+
+        // Prizes (Cornucopia 1E)
         prizeCards.add(bagOfGold   = new CardImpl.Builder(Cards.Kind.BagofGold, 0, Type.Action, Type.Prize).addActions(1).description("Gain a Gold, putting it on top of your deck.  (This is not in the Supply.)").expansion(Expansion.Cornucopia).build());
         prizeCards.add(diadem      = new CardImpl.Builder(Cards.Kind.Diadem, 0, Type.Treasure, Type.Prize).addGold(2).description("When you play this, +1 coin per unused Action you have (Action, not Action card).  (This is not in the Supply.)").expansion(Expansion.Cornucopia).build());
         prizeCards.add(followers   = new CardImpl.Builder(Cards.Kind.Followers, 0, Type.Action, Type.Attack, Type.Prize).addCards(2).description("Gain an Estate.  Each other player gains a Curse and discards down to 3 cards in hand.  (This is not in the Supply.)").expansion(Expansion.Cornucopia).build());
         prizeCards.add(princess    = new CardImpl.Builder(Cards.Kind.Princess, 0, Type.Action, Type.Prize).addBuys(1).description("While this is in play, cards cost 2 coins less, but not less than 0.  (This is not in the Supply.)").expansion(Expansion.Cornucopia).build());
         prizeCards.add(trustySteed = new CardImpl.Builder(Cards.Kind.TrustySteed, 0, Type.Action, Type.Prize).hasPlusCoin().description("Choose two:  +2 Cards; +2 Actions; +2 coins; gain 4 silvers and put your deck into your discard pile.  (The choices must be different.)  (This is not in the Supply.)").expansion(Expansion.Cornucopia).build());
 
-        // Hinterlands
+        // Rewards (Cornucopia 2E)
+        rewardCards.add(coronet    = new CardImpl.Builder(Cards.Kind.Coronet, 0, Type.Action, Type.Treasure, Type.Reward).description("You may play a non-Reward Action from your hand twice. You may play a non-Reward Treasure from your hand twice. (This is not in the Supply.)").expansion(Expansion.Cornucopia).build());
+        rewardCards.add(courser    = new CardImpl.Builder(Cards.Kind.Courser, 0, Type.Action, Type.Reward).hasPlusCoin().description("Choose two different options: +2 Cards; +2 Actions; +(2) Coins; gain 4 Silvers. (This is not in the Supply.)").expansion(Expansion.Cornucopia).build());
+        rewardCards.add(demesne    = new CardImpl.Builder(Cards.Kind.Demesne, 0, Type.Action, Type.Victory, Type.Reward).addActions(2).addBuys(2).description("Gain a Gold. — Worth 1 VP per Gold you have. (This is not in the Supply.)").expansion(Expansion.Cornucopia).build());
+        rewardCards.add(housecarl  = new CardImpl.Builder(Cards.Kind.Housecarl, 0, Type.Action, Type.Reward).description("+1 Card per differently named Action card you have in play. (This is not in the Supply.)").expansion(Expansion.Cornucopia).build());
+        rewardCards.add(hugeTurnip = new CardImpl.Builder(Cards.Kind.HugeTurnip, 0, Type.Treasure, Type.Reward).addCoffers(2).hasPlusCoin().description("+(1) Coin per Coffers you have. (This is not in the Supply.)").expansion(Expansion.Cornucopia).build());
+        rewardCards.add(renown     = new CardImpl.Builder(Cards.Kind.Renown, 0, Type.Action, Type.Reward).addBuys(1).description("This turn, cards cost (2) Coins less. (This is not in the Supply.)").expansion(Expansion.Cornucopia).build());
+
+        // Hinterlands (shared 1E & 2E)
         actionCardsHinterlands.add(borderVillage = new CardImpl.Builder(Cards.Kind.BorderVillage, 6, Type.Action).addCards(1).addActions(2).description("When you gain this, gain a card costing less than this.").expansion(Expansion.Hinterlands).build());
-        actionCardsHinterlands.add(cache = new CardImpl.Builder(Cards.Kind.Cache, 5, Type.Treasure).addGold(3).description("When you gain this, gain two Coppers.").expansion(Expansion.Hinterlands).build());
         actionCardsHinterlands.add(cartographer = new CardImpl.Builder(Cards.Kind.Cartographer, 5, Type.Action).addCards(1).addActions(1).description("Look at the top 4 cards of your deck. Discard any number of them. Put the rest back on top in any order.").expansion(Expansion.Hinterlands).build());
         actionCardsHinterlands.add(crossroads = new CardImpl.Builder(Cards.Kind.Crossroads, 2, Type.Action).description("Reveal your hand. +1 Card per Victory card revealed. If this is the first time you played a Crossroads this turn, +3 Actions.").expansion(Expansion.Hinterlands).build());
         actionCardsHinterlands.add(develop = new CardImpl.Builder(Cards.Kind.Develop, 3, Type.Action).trashForced().description("Trash a card from your hand. Gain a card costing exactly 1 coin more than it and a card costing exactly 1 less than it, in either order, putting them on top of your deck.").expansion(Expansion.Hinterlands).build());
-        actionCardsHinterlands.add(duchess = new CardImpl.Builder(Cards.Kind.Duchess, 2, Type.Action).addGold(2).description("Each player (including you) looks at the top card of his deck, and discards it or puts it back - In games using this, when you gain a Duchy, you may gain a Duchess.").expansion(Expansion.Hinterlands).build());
-        actionCardsHinterlands.add(embassy = new CardImpl.Builder(Cards.Kind.Embassy, 5, Type.Action).addCards(5).description("Discard 3 cards - When you gain this, each other player gains a Silver.").expansion(Expansion.Hinterlands).build());
         actionCardsHinterlands.add(farmland = new CardImpl.Builder(Cards.Kind.Farmland, 6, Type.Victory).vp(2).description("When you buy this, trash a card from your hand. Gain a card costing exactly 2 Coins more than the trashed card.").expansion(Expansion.Hinterlands).build());
         actionCardsHinterlands.add(foolsGold = new CardImpl.Builder(Cards.Kind.FoolsGold, 2, Type.Treasure, Type.Reaction).addGold(1).description("If this is the first time you played a Fool's Gold this turn, +1 Coin, otherwise +4 Coins - When another player gains a Province, you may trash this from your hand to gain a Gold onto your deck.").expansion(Expansion.Hinterlands).build());
         actionCardsHinterlands.add(haggler = new CardImpl.Builder(Cards.Kind.Haggler, 5, Type.Action).addGold(2).description(" — While you have this in play, when you buy a card, gain a cheaper non-Victory card.").expansion(Expansion.Hinterlands).build());
         actionCardsHinterlands.add(highway = new CardImpl.Builder(Cards.Kind.Highway, 5, Type.Action).addCards(1).addActions(1).description("- While this is in play, cards cost 1 Coin less.").expansion(Expansion.Hinterlands).build());
-        actionCardsHinterlands.add(illGottenGains = new CardImpl.Builder(Cards.Kind.IllGottenGains, 5, Type.Treasure).addGold(1).description("You may gain a Copper to your hand. - When you gain this, each other player gains a Curse.").expansion(Expansion.Hinterlands).build());
         actionCardsHinterlands.add(inn = new CardImpl.Builder(Cards.Kind.Inn, 5, Type.Action).addCards(2).addActions(2).description("Discard 2 cards - When you gain this, look through your discard pile (including this), reveal any number of Action cards from it, and shuffle them into your deck.").expansion(Expansion.Hinterlands).build());
         actionCardsHinterlands.add(jackOfAllTrades = new CardImpl.Builder(Cards.Kind.JackofAllTrades, 4, Type.Action).description("Gain a Silver. Look at the top card of your deck; discard it or put it back. Draw until you have 5 cards in hand. You may trash a card from your hand that is not a Treasure.").expansion(Expansion.Hinterlands).build());
-        actionCardsHinterlands.add(mandarin = new CardImpl.Builder(Cards.Kind.Mandarin, 5, Type.Action).addGold(3).description("Put a card from your hand on top of your deck - When you gain this, put all Treasures you have in play on top of your deck in any order.").expansion(Expansion.Hinterlands).build());
         actionCardsHinterlands.add(margrave = new CardImpl.Builder(Cards.Kind.Margrave, 5, Type.Action, Type.Attack).addCards(3).addBuys(1).description("Each other player draws a card, then discards down to 3 cards in hand.").expansion(Expansion.Hinterlands).build());
-        actionCardsHinterlands.add(nobleBrigand = new CardImpl.Builder(Cards.Kind.NobleBrigand, 4, Type.Action, Type.Attack).addGold(1).description("Each other player reveals the top 2 cards of their deck, trashes a revealed Silver or Gold you choose, and discards the rest, and gains a Copper if they didn't reveal a Treasure. You gain the trashed cards. - When you buy this, do its attack.").expansion(Expansion.Hinterlands).build());
-        actionCardsHinterlands.add(nomadCamp = new CardImpl.Builder(Cards.Kind.NomadCamp, 4, Type.Action).addBuys(1).addGold(2).description("This is gained onto your deck (instead of to your discard pile).").expansion(Expansion.Hinterlands).build());
         actionCardsHinterlands.add(oasis = new CardImpl.Builder(Cards.Kind.Oasis, 3, Type.Action).addCards(1).addActions(1).addGold(1).description("Discard a card.").expansion(Expansion.Hinterlands).build());
-        actionCardsHinterlands.add(oracle = new CardImpl.Builder(Cards.Kind.Oracle, 3, Type.Action, Type.Attack).description("Each player (including you) reveals the top 2 cards of their deck, and discards them or puts them back, your choice (they choose the order). Then, +2 Cards.").expansion(Expansion.Hinterlands).build());
         actionCardsHinterlands.add(scheme = new CardImpl.Builder(Cards.Kind.Scheme, 3, Type.Action).addCards(1).addActions(1).description("At the start of Clean-up this turn, you may choose an Action card you have in play. If you discard it from play this turn, put it on your deck.").expansion(Expansion.Hinterlands).build());
-        actionCardsHinterlands.add(silkRoad = new CardImpl.Builder(Cards.Kind.SilkRoad, 4, Type.Victory).description("Worth 1 VP for every 4 Victory cards in your deck (round down).").expansion(Expansion.Hinterlands).build());
         actionCardsHinterlands.add(spiceMerchant = new CardImpl.Builder(Cards.Kind.SpiceMerchant, 4, Type.Action).hasPlusCoin().trashForced().description("You may trash a Treasure from your hand. If you do, choose one: +2 Cards and +1 Action; or +2 Coin and +1 Buy.").expansion(Expansion.Hinterlands).build());
         actionCardsHinterlands.add(stables = new CardImpl.Builder(Cards.Kind.Stables, 5, Type.Action).description("You may discard a Treasure. If you do, +3 Cards and +1 Action.").expansion(Expansion.Hinterlands).build());
         actionCardsHinterlands.add(trader = new CardImpl.Builder(Cards.Kind.Trader, 4, Type.Action, Type.Reaction).trashForced().description("Trash a card from your hand. Gain a Silver per 1 Coin it costs. - When you gain a card, you may reveal this from your hand, to exchange the card for a Silver.").expansion(Expansion.Hinterlands).build());
         actionCardsHinterlands.add(tunnel = new CardImpl.Builder(Cards.Kind.Tunnel, 3, Type.Victory, Type.Reaction).vp(2).description("When you discard this other than during a Clean-up phase, you may reveal it. If you do, gain a Gold.").expansion(Expansion.Hinterlands).build());
+
+        // Hinterlands 2E-only
+        actionCardsHinterlands2E.add(berserker = new CardImpl.Builder(Cards.Kind.Berserker, 5, Type.Action, Type.Attack).description("Gain a card costing less than this. Each other player discards down to 3 cards in hand. — When you gain this, if you have an Action in play, play this.").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlands2E.add(cauldron = new CardImpl.Builder(Cards.Kind.Cauldron, 5, Type.Treasure, Type.Attack).addGold(2).addBuys(1).description("The third time you gain an Action this turn, each other player gains a Curse.").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlands2E.add(guardDog = new CardImpl.Builder(Cards.Kind.GuardDog, 3, Type.Action, Type.Reaction).addCards(2).description("If you have 5 or fewer cards in hand, +2 Cards. — When another player plays an Attack, you may first play this from your hand.").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlands2E.add(nomads = new CardImpl.Builder(Cards.Kind.Nomads, 4, Type.Action).addBuys(1).addGold(2).description("When you gain or trash this, +(2) Coins.").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlands2E.add(souk = new CardImpl.Builder(Cards.Kind.Souk, 5, Type.Action).addBuys(1).hasPlusCoin().description("+(7) Coins. -(1) Coin per card in your hand (you can't go below (0) Coins). — When you gain this, trash up to 2 cards from your hand.").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlands2E.add(trail = new CardImpl.Builder(Cards.Kind.Trail, 4, Type.Action, Type.Reaction).addCards(1).addActions(1).description("When you gain, trash, or discard this other than in Clean-up, you may play it.").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlands2E.add(weaver = new CardImpl.Builder(Cards.Kind.Weaver, 4, Type.Action, Type.Reaction).description("Gain two Silvers or a card costing up to (4) Coins. — When you discard this other than in Clean-up, you may play it.").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlands2E.add(wheelwright = new CardImpl.Builder(Cards.Kind.Wheelwright, 5, Type.Action).addCards(1).addActions(1).description("You may discard a card to gain an Action card costing as much as it or less.").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlands2E.add(witchsHut = new CardImpl.Builder(Cards.Kind.WitchsHut, 5, Type.Action, Type.Attack).addCards(4).description("Discard 2 cards, revealed. If they're both Actions, each other player gains a Curse.").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlandsAll.addAll(actionCardsHinterlands2E);
+        actionCardsHinterlands2E.addAll(actionCardsHinterlands);
+
+        // Hinterlands 1E-only
+        actionCardsHinterlands.add(cache = new CardImpl.Builder(Cards.Kind.Cache, 5, Type.Treasure).addGold(3).description("When you gain this, gain two Coppers.").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlands.add(duchess = new CardImpl.Builder(Cards.Kind.Duchess, 2, Type.Action).addGold(2).description("Each player (including you) looks at the top card of his deck, and discards it or puts it back - In games using this, when you gain a Duchy, you may gain a Duchess.").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlands.add(embassy = new CardImpl.Builder(Cards.Kind.Embassy, 5, Type.Action).addCards(5).description("Discard 3 cards - When you gain this, each other player gains a Silver.").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlands.add(illGottenGains = new CardImpl.Builder(Cards.Kind.IllGottenGains, 5, Type.Treasure).addGold(1).description("You may gain a Copper to your hand. - When you gain this, each other player gains a Curse.").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlands.add(mandarin = new CardImpl.Builder(Cards.Kind.Mandarin, 5, Type.Action).addGold(3).description("Put a card from your hand on top of your deck - When you gain this, put all Treasures you have in play on top of your deck in any order.").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlands.add(nobleBrigand = new CardImpl.Builder(Cards.Kind.NobleBrigand, 4, Type.Action, Type.Attack).addGold(1).description("Each other player reveals the top 2 cards of their deck, trashes a revealed Silver or Gold you choose, and discards the rest, and gains a Copper if they didn't reveal a Treasure. You gain the trashed cards. - When you buy this, do its attack.").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlands.add(nomadCamp = new CardImpl.Builder(Cards.Kind.NomadCamp, 4, Type.Action).addBuys(1).addGold(2).description("This is gained onto your deck (instead of to your discard pile).").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlands.add(oracle = new CardImpl.Builder(Cards.Kind.Oracle, 3, Type.Action, Type.Attack).description("Each player (including you) reveals the top 2 cards of their deck, and discards them or puts them back, your choice (they choose the order). Then, +2 Cards.").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlands.add(silkRoad = new CardImpl.Builder(Cards.Kind.SilkRoad, 4, Type.Victory).description("Worth 1 VP for every 4 Victory cards in your deck (round down).").expansion(Expansion.Hinterlands).build());
+        actionCardsHinterlandsAll.addAll(actionCardsHinterlands);
 
         // Dark Ages
         actionCardsDarkAges.add(altar = new CardImpl.Builder(Cards.Kind.Altar, 6, Type.Action).trashForced().description("Trash a card from your hand. Gain a card costing up to 5 coins.").expansion(Expansion.DarkAges).build());
@@ -1079,10 +1495,9 @@ public class Cards {
         actionCardsDarkAges.add(vagrant = new CardImpl.Builder(Cards.Kind.Vagrant, 2, Type.Action).addCards(1).addActions(1).description("Reveal the top card of your deck. If it's a Curse, Ruins, Shelter, or Victory card, put it into your hand.").expansion(Expansion.DarkAges).build());
         actionCardsDarkAges.add(wanderingMinstrel = new CardImpl.Builder(Cards.Kind.WanderingMinstrel, 4, Type.Action).addCards(1).addActions(2).description("Reveal the top 3 cards of your deck. Put the Actions back on top in any order and discard the rest.").expansion(Expansion.DarkAges).build());
 
-        // Guilds
+        // Guilds (shared 1E & 2E)
         actionCardsGuilds.add(advisor          = new CardImpl.Builder(Cards.Kind.Advisor, 4, Type.Action).addActions(1).description("Reveal the top 3 cards of your deck. The player to your left chooses one of them. Discard that card and put the rest into your hand.").expansion(Expansion.Guilds).build());
         actionCardsGuilds.add(soothsayer       = new CardImpl.Builder(Cards.Kind.Soothsayer, 5, Type.Action, Type.Attack).description("Gain a Gold. Each other player gains a Curse, and if they did, draws a card.").expansion(Expansion.Guilds).build());
-        actionCardsGuilds.add(taxman           = new CardImpl.Builder(Cards.Kind.Taxman, 4, Type.Action, Type.Attack).description("You may trash a Treasure from your hand. Each other player with 5 or more cards in hand discards a copy of it (or reveals they can't). Gain a Treasure card onto your deck costing up to (3) Coins more than it.").expansion(Expansion.Guilds).build());
         actionCardsGuilds.add(plaza            = new CardImpl.Builder(Cards.Kind.Plaza, 4, Type.Action).addCards(1).addActions(2).description("You may discard a Treasure for +1 Coffers.").expansion(Expansion.Guilds).build());
         actionCardsGuilds.add(candlestickMaker = new CardImpl.Builder(Cards.Kind.CandlestickMaker, 2, Type.Action).addActions(1).addBuys(1).addCoffers(1).expansion(Expansion.Guilds).build());
         actionCardsGuilds.add(baker            = new CardImpl.Builder(Cards.Kind.Baker, 5, Type.Action).addCards(1).addActions(1).addCoffers(1).description("Setup: Each player gets +1 Coffers.").expansion(Expansion.Guilds).build());
@@ -1090,9 +1505,20 @@ public class Cards {
         actionCardsGuilds.add(butcher          = new CardImpl.Builder(Cards.Kind.Butcher, 5, Type.Action).addCoffers(2).description("You may trash a card from your hand. If you do, remove any number of tokens from your Coffers and gain a card, costing up to the cost of the trashed card plus (1) Coin per token removed.").expansion(Expansion.Guilds).build());
         actionCardsGuilds.add(journeyman       = new CardImpl.Builder(Cards.Kind.Journeyman, 5, Type.Action).description("Name a card. Reveal cards from your deck until you reveal 3 cards without the name. Put those cards into your hand and discard the rest.").expansion(Expansion.Guilds).build());
         actionCardsGuilds.add(stonemason       = new CardImpl.Builder(Cards.Kind.StoneMason, 2, Type.Action).trashForced().isOverpay().description("Trash a card from your hand. Gain 2 cards each costing less than it. — When you buy this, you may overpay for it. If you do, gain 2 Action cards each costing the amount you overpaid.").expansion(Expansion.Guilds).build());
+        actionCardsGuilds.add(herald           = new CardImpl.Builder(Cards.Kind.Herald, 4, Type.Action).addCards(1).addActions(1).isOverpay().description("Reveal the top card of your deck. If it's an Action, play it. — When you buy this, you may overpay for it. For each (1) Coin you overpaid, look through your discard pile and put a card from it onto your deck.").expansion(Expansion.Guilds).build());
+
+        // Guilds 2E-only
+        actionCardsGuilds2E.add(farrier        = new CardImpl.Builder(Cards.Kind.Farrier, 2, Type.Action).addCards(1).addActions(1).addBuys(1).isOverpay().description("Overpay: +1 Card at the end of this turn per (1) Coin overpaid.").expansion(Expansion.Guilds).build());
+        actionCardsGuilds2E.add(footpad        = new CardImpl.Builder(Cards.Kind.Footpad, 5, Type.Action, Type.Attack).addCoffers(2).description("Each other player discards down to 3 cards in hand. — In games using this, when you gain a card in an Action phase, +1 Card.").expansion(Expansion.Guilds).build());
+        actionCardsGuilds2E.add(infirmary      = new CardImpl.Builder(Cards.Kind.Infirmary, 3, Type.Action).addCards(1).isOverpay().description("You may trash a card from your hand. — Overpay: Play this once per (1) Coin overpaid.").expansion(Expansion.Guilds).build());
+        actionCardsGuildsAll.addAll(actionCardsGuilds2E);
+        actionCardsGuilds2E.addAll(actionCardsGuilds);
+
+        // Guilds 1E-only
+        actionCardsGuilds.add(taxman           = new CardImpl.Builder(Cards.Kind.Taxman, 4, Type.Action, Type.Attack).description("You may trash a Treasure from your hand. Each other player with 5 or more cards in hand discards a copy of it (or reveals they can't). Gain a Treasure card onto your deck costing up to (3) Coins more than it.").expansion(Expansion.Guilds).build());
         actionCardsGuilds.add(masterpiece      = new CardImpl.Builder(Cards.Kind.Masterpiece, 3, Type.Treasure).addGold(1).isOverpay().description("When you buy this, you may overpay for it. For each (1) Coin you overpaid, gain a Silver.").expansion(Expansion.Guilds).build());
         actionCardsGuilds.add(doctor           = new CardImpl.Builder(Cards.Kind.Doctor, 3, Type.Action).isOverpay().description("Name a card. Reveal the top 3 cards of your deck. Trash the matches. Put the rest back in any order. — When you buy this, you may overpay for it. For each (1) Coin you overpaid, look at the top card of your deck; trash it, discard it, or put it back.").expansion(Expansion.Guilds).build());
-        actionCardsGuilds.add(herald           = new CardImpl.Builder(Cards.Kind.Herald, 4, Type.Action).addCards(1).addActions(1).isOverpay().description("Reveal the top card of your deck. If it's an Action, play it. — When you buy this, you may overpay for it. For each (1) Coin you overpaid, look through your discard pile and put a card from it onto your deck.").expansion(Expansion.Guilds).build());
+        actionCardsGuildsAll.addAll(actionCardsGuilds);
 
         // Non-Supply Cards
         nonSupplyCards.add(madman    = new CardImpl.Builder(Cards.Kind.Madman, 0, Type.Action).addActions(2).description("Return this to the Madman pile. If you do, +1 Card per card in your hand. (This is not in the Supply.)").expansion(Expansion.DarkAges).build());
@@ -1496,6 +1922,246 @@ public class Cards {
         wayCardsMenagerie.add(wayOfTheSquirrel = new CardImpl.Builder(Cards.Kind.WayOfTheSquirrel, Type.Way).description("+2 Cards at the end of this turn.").expansion(Expansion.Menagerie).build());
         wayCardsMenagerie.add(wayOfTheTurtle = new CardImpl.Builder(Cards.Kind.WayOfTheTurtle, Type.Way).description("Set this aside. If you did, play it at the start of your next turn.").expansion(Expansion.Menagerie).build());
         wayCardsMenagerie.add(wayOfTheWorm = new CardImpl.Builder(Cards.Kind.WayOfTheWorm, Type.Way).description("Exile an Estate from the Supply.").expansion(Expansion.Menagerie).build());
+
+        // Allies Expansion - Split Pile Cards
+        variablePileCards.add(herbGatherer   = new CardImpl.Builder(Cards.Kind.HerbGatherer, 3, Type.Action, Type.Augur).addBuys(1).description("Put your deck into your discard pile. Look through it and you may play a Treasure from it. You may rotate the Augurs.").expansion(Expansion.Allies).build());
+        variablePileCards.add(acolyte        = new CardImpl.Builder(Cards.Kind.Acolyte, 4, Type.Action, Type.Augur).description("You may trash an Action or Victory card from your hand to gain a Gold. You may trash this to gain an Augur.").expansion(Expansion.Allies).build());
+        variablePileCards.add(sorceress      = new CardImpl.Builder(Cards.Kind.Sorceress, 5, Type.Action, Type.Attack, Type.Augur).addActions(1).description("Name a card. Reveal the top card of your deck and put it into your hand. If it's the named card, each other player gains a Curse.").expansion(Expansion.Allies).build());
+        variablePileCards.add(sibyl          = new CardImpl.Builder(Cards.Kind.Sibyl, 6, Type.Action, Type.Augur).addCards(4).addActions(1).description("Put a card from your hand on top of your deck, and another on the bottom.").expansion(Expansion.Allies).build());
+
+        variablePileCards.add(battlePlan     = new CardImpl.Builder(Cards.Kind.BattlePlan, 3, Type.Action, Type.Clash).addCards(1).addActions(1).description("You may reveal an Attack card from your hand for +1 Card. You may rotate any Supply pile.").expansion(Expansion.Allies).build());
+        variablePileCards.add(archer         = new CardImpl.Builder(Cards.Kind.Archer, 4, Type.Action, Type.Attack, Type.Clash).addGold(2).description("Each other player with 5 or more cards in hand reveals all but one, and discards one of them that you choose.").expansion(Expansion.Allies).build());
+        variablePileCards.add(warlord        = new CardImpl.Builder(Cards.Kind.Warlord, 5, Type.Action, Type.Duration, Type.Attack, Type.Clash).addActions(1).addCardsNextTurn(2).description("At the start of your next turn, +2 Cards. Until then, other players can't play an Action from their hand that they have 2 or more copies of in play.").expansion(Expansion.Allies).build());
+        variablePileCards.add(territory      = new CardImpl.Builder(Cards.Kind.Territory, 6, Type.Victory, Type.Clash).description("Worth 1 VP per differently named Victory card you have. — When you gain this, gain a Gold per empty Supply pile.").expansion(Expansion.Allies).build());
+
+        variablePileCards.add(tent           = new CardImpl.Builder(Cards.Kind.Tent, 3, Type.Action, Type.Fort).addGold(2).description("You may rotate the Forts. — When you discard this from play, you may put it onto your deck.").expansion(Expansion.Allies).build());
+        variablePileCards.add(garrison       = new CardImpl.Builder(Cards.Kind.Garrison, 4, Type.Action, Type.Duration, Type.Fort).addGold(2).description("This turn, when you gain a card, add a token here. At the start of your next turn, remove them for +1 Card each.").expansion(Expansion.Allies).build());
+        variablePileCards.add(hillFort       = new CardImpl.Builder(Cards.Kind.HillFort, 5, Type.Action, Type.Fort).description("Gain a card costing up to (4) Coins. Choose one: Put it into your hand; or +1 Card and +1 Action.").expansion(Expansion.Allies).build());
+        variablePileCards.add(stronghold     = new CardImpl.Builder(Cards.Kind.Stronghold, 6, Type.Action, Type.Victory, Type.Duration, Type.Fort).vp(2).hasPlusCoin().description("Choose one: +(3) Coins; or at the start of your next turn, +3 Cards.").expansion(Expansion.Allies).build());
+
+        variablePileCards.add(oldMap         = new CardImpl.Builder(Cards.Kind.OldMap, 3, Type.Action, Type.Odyssey).addCards(1).addActions(1).description("Discard a card. +1 Card. You may rotate the Odysseys.").expansion(Expansion.Allies).build());
+        variablePileCards.add(voyage         = new CardImpl.Builder(Cards.Kind.Voyage, 4, Type.Action, Type.Duration, Type.Odyssey).addActions(1).description("Take an extra turn after this one (but not a 3rd turn in a row), during which you can only play 3 cards from your hand.").expansion(Expansion.Allies).build());
+        variablePileCards.add(sunkenTreasure = new CardImpl.Builder(Cards.Kind.SunkenTreasure, 5, Type.Treasure, Type.Odyssey).description("Gain an Action card you don't have a copy of in play.").expansion(Expansion.Allies).build());
+        variablePileCards.add(distantShore   = new CardImpl.Builder(Cards.Kind.DistantShore, 6, Type.Action, Type.Victory, Type.Odyssey).addCards(2).addActions(1).vp(2).description("Gain an Estate.").expansion(Expansion.Allies).build());
+
+        variablePileCards.add(townCrier      = new CardImpl.Builder(Cards.Kind.TownCrier, 2, Type.Action, Type.Townsfolk).hasPlusCoin().description("Choose one: +(2) Coins; or gain a Silver; or +1 Card and +1 Action. You may rotate the Townsfolk.").expansion(Expansion.Allies).build());
+        variablePileCards.add(blacksmith     = new CardImpl.Builder(Cards.Kind.Blacksmith, 3, Type.Action, Type.Townsfolk).description("Choose one: Draw until you have 6 cards in hand; or +2 Cards; or +1 Card and +1 Action.").expansion(Expansion.Allies).build());
+        variablePileCards.add(miller         = new CardImpl.Builder(Cards.Kind.Miller, 4, Type.Action, Type.Townsfolk).addActions(1).description("Look at the top 4 cards of your deck. Put one into your hand and discard the rest.").expansion(Expansion.Allies).build());
+        variablePileCards.add(elder          = new CardImpl.Builder(Cards.Kind.Elder, 5, Type.Action, Type.Townsfolk).addGold(2).description("You may play an Action card from your hand. When it gives you a choice of abilities (with \"choose\") this turn, you may choose an extra (different) option.").expansion(Expansion.Allies).build());
+
+        variablePileCards.add(student        = new CardImpl.Builder(Cards.Kind.Student, 3, Type.Action, Type.Wizard, Type.Liaison).addActions(1).trashForced().description("You may rotate the Wizards. Trash a card from your hand. If it's a Treasure, +1 Favor and put this onto your deck.").expansion(Expansion.Allies).build());
+        variablePileCards.add(conjurer       = new CardImpl.Builder(Cards.Kind.Conjurer, 4, Type.Action, Type.Duration, Type.Wizard).description("Gain a card costing up to (4) Coins. At the start of your next turn, put this into your hand.").expansion(Expansion.Allies).build());
+        variablePileCards.add(sorcerer       = new CardImpl.Builder(Cards.Kind.Sorcerer, 5, Type.Action, Type.Attack, Type.Wizard).addCards(1).addActions(1).description("Each other player names a card, then reveals the top card of their deck. If wrong, they gain a Curse.").expansion(Expansion.Allies).build());
+        variablePileCards.add(lich           = new CardImpl.Builder(Cards.Kind.Lich, 6, Type.Action, Type.Wizard).addCards(6).addActions(2).description("Skip a turn. — When you trash this, discard it and gain a cheaper card from the trash.").expansion(Expansion.Allies).build());
+
+        // Allies Expansion - 25 Standard Kingdom Piles + 6 Rotating Split Pile Randomizers
+        actionCardsAllies.add(bauble         = new CardImpl.Builder(Cards.Kind.Bauble, 2, Type.Treasure, Type.Liaison).hasPlusCoin().description("Choose two different options: +1 Buy; +(1) Coin; +1 Favor; this turn, when you gain a card, you may put it onto your deck.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(sycophant      = new CardImpl.Builder(Cards.Kind.Sycophant, 2, Type.Action, Type.Liaison).addActions(1).hasPlusCoin().description("Discard 3 cards. If you discarded at least one, +(3) Coins. — When you gain or trash this, +2 Favors.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(underling      = new CardImpl.Builder(Cards.Kind.Underling, 3, Type.Action, Type.Liaison).addCards(1).addActions(1).addFavors(1).description("").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(broker         = new CardImpl.Builder(Cards.Kind.Broker, 4, Type.Action, Type.Liaison).trashForced().hasPlusCoin().description("Trash a card from your hand and choose one: +1 Card per (1) Coin it costs; or +1 Action per (1) Coin it costs; or +(1) Coin per (1) Coin it costs; or +1 Favor per (1) Coin it costs.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(carpenter      = new CardImpl.Builder(Cards.Kind.Carpenter, 4, Type.Action).description("If no Supply piles are empty, +1 Action and gain a card costing up to (4) Coins. Otherwise, trash a card from your hand and gain a card costing up to (2) Coins more than it.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(courier        = new CardImpl.Builder(Cards.Kind.Courier, 4, Type.Action).addGold(1).description("Discard the top card of your deck. Look through your discard pile; you may play an Action or Treasure from it.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(innkeeper      = new CardImpl.Builder(Cards.Kind.Innkeeper, 4, Type.Action).addActions(1).description("Choose one: +1 Card; or +3 Cards, then discard 3 cards; or +5 Cards, then discard 6 cards.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(merchantCamp   = new CardImpl.Builder(Cards.Kind.MerchantCamp, 3, Type.Action).addActions(2).addGold(1).description("When you discard this from play, you may put it onto your deck.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(modify         = new CardImpl.Builder(Cards.Kind.Modify, 5, Type.Action).trashForced().description("Trash a card from your hand. Choose one: +1 Card and +1 Action; or gain a card costing up to (2) Coins more than the trashed card.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(royalGalley    = new CardImpl.Builder(Cards.Kind.RoyalGalley, 4, Type.Action, Type.Duration).addCards(1).description("You may play a non-Duration Action card from your hand. Set it aside; if you did, then at the start of your next turn, play it.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(sentinel       = new CardImpl.Builder(Cards.Kind.Sentinel, 3, Type.Action).description("Look at the top 5 cards of your deck. You may trash up to 2 of them. Put the rest back in any order.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(town           = new CardImpl.Builder(Cards.Kind.Town, 4, Type.Action).hasPlusCoin().description("Choose one: +1 Card and +2 Actions; or +1 Buy and +(2) Coins.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(barbarian      = new CardImpl.Builder(Cards.Kind.Barbarian, 5, Type.Action, Type.Attack).addGold(2).description("Each other player trashes the top card of their deck. If it costs (3) Coins or more they gain a cheaper card sharing a type with it; otherwise they gain a Curse.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(capitalCity    = new CardImpl.Builder(Cards.Kind.CapitalCity, 5, Type.Action).addCards(1).addActions(2).hasPlusCoin().description("You may discard 2 cards for +(2) Coins. You may pay (2) Coins for +2 Cards.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(contract       = new CardImpl.Builder(Cards.Kind.Contract, 5, Type.Treasure, Type.Duration, Type.Liaison).addGold(2).addFavors(1).description("You may set aside an Action from your hand to play it at the start of your next turn.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(emissary       = new CardImpl.Builder(Cards.Kind.Emissary, 5, Type.Action, Type.Liaison).description("+3 Cards. If this made you shuffle (at least one card), +1 Action and +2 Favors.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(galleria       = new CardImpl.Builder(Cards.Kind.Galleria, 5, Type.Action).addGold(3).description("This turn, when you gain a card costing (3) or (4) Coins, +1 Buy.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(guildmaster    = new CardImpl.Builder(Cards.Kind.Guildmaster, 5, Type.Action, Type.Liaison).addGold(3).description("This turn, when you gain a card, +1 Favor.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(highwayman     = new CardImpl.Builder(Cards.Kind.Highwayman, 5, Type.Action, Type.Duration, Type.Attack).description("At the start of your next turn, discard this from play and +3 Cards. Until then, the first Treasure each other player plays each turn does nothing.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(hunter         = new CardImpl.Builder(Cards.Kind.Hunter, 5, Type.Action).addActions(1).description("Reveal the top 3 cards of your deck. From those cards, put an Action, a Treasure, and a Victory card into your hand. Discard the rest.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(importer       = new CardImpl.Builder(Cards.Kind.Importer, 3, Type.Action, Type.Duration, Type.Liaison).description("At the start of your next turn, gain a card costing up to (5) Coins. — Setup: Each player gets +4 Favors.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(marquis        = new CardImpl.Builder(Cards.Kind.Marquis, 6, Type.Action).addBuys(1).description("+1 Card per card in your hand. Discard down to 10 cards in hand.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(skirmisher     = new CardImpl.Builder(Cards.Kind.Skirmisher, 5, Type.Action, Type.Attack).addCards(1).addActions(1).addGold(1).description("This turn, when you gain an Attack card, each other player discards down to 3 cards in hand.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(specialist     = new CardImpl.Builder(Cards.Kind.Specialist, 5, Type.Action).description("You may play an Action or Treasure from your hand. Choose one: Play it again; or gain a copy of it.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(swap           = new CardImpl.Builder(Cards.Kind.Swap, 5, Type.Action).addCards(1).addActions(1).description("You may return an Action from your hand to its pile, to gain to your hand a different Action card costing up to (5) Coins.").expansion(Expansion.Allies).build());
+
+        actionCardsAllies.add(virtualAugurs    = new CardImpl.Builder(Cards.Kind.Augurs, 3, Type.Action, Type.Augur).pileCreator(new RotatingSplitPileCreator(herbGatherer, acolyte, sorceress, sibyl)).description("This pile starts with 4 copies each of Herb Gatherer, Acolyte, Sorceress, and Sibyl (from top to bottom). Only the top card can be gained or bought.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(virtualClashes   = new CardImpl.Builder(Cards.Kind.Clashes, 3, Type.Action, Type.Clash).pileCreator(new RotatingSplitPileCreator(battlePlan, archer, warlord, territory)).description("This pile starts with 4 copies each of Battle Plan, Archer, Warlord, and Territory (from top to bottom). Only the top card can be gained or bought.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(virtualForts     = new CardImpl.Builder(Cards.Kind.Forts, 3, Type.Action, Type.Fort).pileCreator(new RotatingSplitPileCreator(tent, garrison, hillFort, stronghold)).description("This pile starts with 4 copies each of Tent, Garrison, Hill Fort, and Stronghold (from top to bottom). Only the top card can be gained or bought.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(virtualOdysseys  = new CardImpl.Builder(Cards.Kind.Odysseys, 3, Type.Action, Type.Odyssey).pileCreator(new RotatingSplitPileCreator(oldMap, voyage, sunkenTreasure, distantShore)).description("This pile starts with 4 copies each of Old Map, Voyage, Sunken Treasure, and Distant Shore (from top to bottom). Only the top card can be gained or bought.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(virtualTownsfolk = new CardImpl.Builder(Cards.Kind.Townsfolk, 2, Type.Action, Type.Townsfolk).pileCreator(new RotatingSplitPileCreator(townCrier, blacksmith, miller, elder)).description("This pile starts with 4 copies each of Town Crier, Blacksmith, Miller, and Elder (from top to bottom). Only the top card can be gained or bought.").expansion(Expansion.Allies).build());
+        actionCardsAllies.add(virtualWizards   = new CardImpl.Builder(Cards.Kind.Wizards, 3, Type.Action, Type.Wizard, Type.Liaison).pileCreator(new RotatingSplitPileCreator(student, conjurer, sorcerer, lich)).description("This pile starts with 4 copies each of Student, Conjurer, Sorcerer, and Lich (from top to bottom). Only the top card can be gained or bought.").expansion(Expansion.Allies).build());
+
+        // Allies Landscape Cards (23 Allies)
+        allyCardsAllies.add(architectsGuild     = new CardImpl.Builder(Cards.Kind.ArchitectsGuild, Type.Ally).description("When you gain a card, you may spend 2 Favors to gain a cheaper non-Victory card.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(bandOfNomads        = new CardImpl.Builder(Cards.Kind.BandOfNomads, Type.Ally).description("When you gain a card costing (3) Coins or more, you may spend a Favor, for +1 Card, or +1 Action, or +1 Buy.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(caveDwellers        = new CardImpl.Builder(Cards.Kind.CaveDwellers, Type.Ally).description("At the start of your turn, you may spend a Favor, to discard a card then draw a card. Repeat as desired.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(circleOfWitches     = new CardImpl.Builder(Cards.Kind.CircleOfWitches, Type.Ally).description("After playing a Liaison, you may spend 3 Favors to have each other player gain a Curse.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(cityState           = new CardImpl.Builder(Cards.Kind.CityState, Type.Ally).description("When you gain an Action card during your turn, you may spend 2 Favors to play it.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(coastalHaven        = new CardImpl.Builder(Cards.Kind.CoastalHaven, Type.Ally).description("When discarding your hand in Clean-up, you may spend any number of Favors to keep that many cards in hand for next turn (you still draw 5).").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(craftersGuild       = new CardImpl.Builder(Cards.Kind.CraftersGuild, Type.Ally).description("At the start of your turn, you may spend 2 Favors to gain a card costing up to (4) Coins onto your deck.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(desertGuides        = new CardImpl.Builder(Cards.Kind.DesertGuides, Type.Ally).description("At the start of your turn, you may spend a Favor to discard your hand and draw 5 cards. Repeat as desired.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(familyOfInventors   = new CardImpl.Builder(Cards.Kind.FamilyOfInventors, Type.Ally).description("At the start of your Buy phase, you may put a Favor token you have on a non-Victory Supply pile. Cards cost (1) Coin less per Favor token on their piles.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(fellowshipOfScribes = new CardImpl.Builder(Cards.Kind.FellowshipOfScribes, Type.Ally).description("After playing an Action, if you have 4 or fewer cards in hand, you may spend a Favor for +1 Card.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(forestDwellers      = new CardImpl.Builder(Cards.Kind.ForestDwellers, Type.Ally).description("At the start of your turn, you may spend a Favor to look at the top 3 cards of your deck, discard any number and put the rest back in any order.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(gangOfPickpockets   = new CardImpl.Builder(Cards.Kind.GangOfPickpockets, Type.Ally).description("At the start of your turn, discard down to 4 cards in hand unless you spend a Favor.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(islandFolk          = new CardImpl.Builder(Cards.Kind.IslandFolk, Type.Ally).description("At the end of your turn, you may spend 5 Favors to take an extra turn after this one (but not a 3rd turn in a row).").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(leagueOfBankers     = new CardImpl.Builder(Cards.Kind.LeagueOfBankers, Type.Ally).description("At the start of your Buy phase, +(1) Coin per 4 Favors you have (round down).").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(leagueOfShopkeepers = new CardImpl.Builder(Cards.Kind.LeagueOfShopkeepers, Type.Ally).description("After playing a Liaison, if you have 5 or more Favors, +(1) Coin, and if 10 or more, +1 Action and +1 Buy.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(marketTowns         = new CardImpl.Builder(Cards.Kind.MarketTowns, Type.Ally).description("At the start of your Buy phase, you may spend a Favor to play an Action card from your hand. Repeat as desired.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(mountainFolk        = new CardImpl.Builder(Cards.Kind.MountainFolk, Type.Ally).description("At the start of your turn, you may spend 5 Favors for +3 Cards.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(orderOfAstrologers  = new CardImpl.Builder(Cards.Kind.OrderOfAstrologers, Type.Ally).description("When shuffling, you may pick one card per Favor you spend to go on top.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(orderOfMasons       = new CardImpl.Builder(Cards.Kind.OrderOfMasons, Type.Ally).description("When shuffling, you may pick up to 2 cards per Favor you spend to put into your discard pile.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(peacefulCult        = new CardImpl.Builder(Cards.Kind.PeacefulCult, Type.Ally).description("At the start of your Buy phase, you may spend any number of Favors to trash that many cards from your hand.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(plateauShepherds    = new CardImpl.Builder(Cards.Kind.PlateauShepherds, Type.Ally).description("When scoring, pair up your Favors with cards you have costing (2) Coins, for 2 VP per pair.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(trappersLodge       = new CardImpl.Builder(Cards.Kind.TrappersLodge, Type.Ally).description("When you gain a card, you may spend a Favor to put it onto your deck.").expansion(Expansion.Allies).build());
+        allyCardsAllies.add(woodworkersGuild    = new CardImpl.Builder(Cards.Kind.WoodworkersGuild, Type.Ally).description("At the start of your Buy phase, you may spend a Favor to trash an Action card from your hand. If you did, gain an Action card.").expansion(Expansion.Allies).build());
+
+        // Plunder Expansion - 15 Loot Cards + Loot Deck Placeholder
+        lootCards.add(amphora        = new CardImpl.Builder(Cards.Kind.Amphora, 7, Type.Treasure, Type.Duration, Type.Loot).hasPlusCoin().description("Either now or at the start of your next turn: +1 Buy and +(3) Coins.").expansion(Expansion.Plunder).build());
+        lootCards.add(doubloons      = new CardImpl.Builder(Cards.Kind.Doubloons, 7, Type.Treasure, Type.Loot).addGold(3).description("When you gain this, gain a Gold.").expansion(Expansion.Plunder).build());
+        lootCards.add(endlessChalice = new CardImpl.Builder(Cards.Kind.EndlessChalice, 7, Type.Treasure, Type.Duration, Type.Loot).addGold(1).addBuys(1).description("At the start of each of your future turns for the rest of the game: +$1 and +1 Buy.").expansion(Expansion.Plunder).build());
+        lootCards.add(figurehead     = new CardImpl.Builder(Cards.Kind.Figurehead, 7, Type.Treasure, Type.Duration, Type.Loot).addGold(3).addCardsNextTurn(2).description("").expansion(Expansion.Plunder).build());
+        lootCards.add(hammer         = new CardImpl.Builder(Cards.Kind.Hammer, 7, Type.Treasure, Type.Loot).addGold(3).description("Gain a card costing up to $4.").expansion(Expansion.Plunder).build());
+        lootCards.add(insignia       = new CardImpl.Builder(Cards.Kind.Insignia, 7, Type.Treasure, Type.Loot).addGold(3).description("This turn, when you gain a card, you may put it onto your deck.").expansion(Expansion.Plunder).build());
+        lootCards.add(jewels         = new CardImpl.Builder(Cards.Kind.Jewels, 7, Type.Treasure, Type.Duration, Type.Loot).addGold(3).addBuys(1).description("At the start of your next turn, put this on the bottom of your deck.").expansion(Expansion.Plunder).build());
+        lootCards.add(orb            = new CardImpl.Builder(Cards.Kind.Orb, 7, Type.Treasure, Type.Loot).hasPlusCoin().description("Look through your discard pile. Choose one: Play an Action or Treasure from it; or +1 Buy and +(3) Coins.").expansion(Expansion.Plunder).build());
+        lootCards.add(prizeGoat      = new CardImpl.Builder(Cards.Kind.PrizeGoat, 7, Type.Treasure, Type.Loot).addGold(3).addBuys(1).description("You may trash a card from your hand.").expansion(Expansion.Plunder).build());
+        lootCards.add(puzzleBox      = new CardImpl.Builder(Cards.Kind.PuzzleBox, 7, Type.Treasure, Type.Loot).addGold(3).addBuys(1).description("You may set aside a card from your hand face down. Put it into your hand at end of turn.").expansion(Expansion.Plunder).build());
+        lootCards.add(sextant        = new CardImpl.Builder(Cards.Kind.Sextant, 7, Type.Treasure, Type.Loot).addGold(3).addBuys(1).description("Look at the top 5 cards of your deck. Discard any number. Put the rest back in any order.").expansion(Expansion.Plunder).build());
+        lootCards.add(shield         = new CardImpl.Builder(Cards.Kind.Shield, 7, Type.Treasure, Type.Reaction, Type.Loot).addGold(3).addBuys(1).description("When another player plays an Attack, you may first reveal this from your hand to be unaffected.").expansion(Expansion.Plunder).build());
+        lootCards.add(spellScroll    = new CardImpl.Builder(Cards.Kind.SpellScroll, 7, Type.Action, Type.Treasure, Type.Loot).description("Trash this to gain a cheaper card. If it's an Action or Treasure, you may play it.").expansion(Expansion.Plunder).build());
+        lootCards.add(staff          = new CardImpl.Builder(Cards.Kind.Staff, 7, Type.Treasure, Type.Loot).addGold(3).addBuys(1).description("You may play an Action from your hand.").expansion(Expansion.Plunder).build());
+        lootCards.add(sword          = new CardImpl.Builder(Cards.Kind.Sword, 7, Type.Treasure, Type.Attack, Type.Loot).addGold(3).addBuys(1).description("Each other player discards down to 4 cards in hand.").expansion(Expansion.Plunder).build());
+        nonSupplyCards.add(virtualLoot = new CardImpl.Builder(Cards.Kind.Loot, 7, Type.Treasure, Type.Loot).pileCreator(new LootPileCreator()).description("Shuffled deck of 30 Loot cards (2 copies of each of the 15 Loot cards).").expansion(Expansion.Plunder).build());
+
+        // Plunder Expansion - 40 Kingdom Cards
+        actionCardsPlunder.add(abundance      = new CardImpl.Builder(Cards.Kind.Abundance, 4, Type.Treasure, Type.Duration).hasPlusCoin().description("The next time you gain an Action card, +1 Buy and +(3) Coins.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(buriedTreasure = new CardImpl.Builder(Cards.Kind.BuriedTreasure, 5, Type.Treasure, Type.Duration).addBuysNextTurn(1).addGoldNextTurn(3).description("When you gain this, play it.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(cabinBoy       = new CardImpl.Builder(Cards.Kind.CabinBoy, 4, Type.Action, Type.Duration).addCards(1).addActions(1).hasPlusCoin().description("At the start of your next turn, choose one: +(2) Coins; or trash this to gain a Duration card.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(cage           = new CardImpl.Builder(Cards.Kind.Cage, 2, Type.Treasure, Type.Duration).description("Set aside up to 4 cards from your hand face down (on this). The next time you gain a Victory card, trash this, and put the set aside cards into your hand at end of turn.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(crew           = new CardImpl.Builder(Cards.Kind.Crew, 5, Type.Action, Type.Duration).addCards(3).description("At the start of your next turn, put this onto your deck.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(crucible       = new CardImpl.Builder(Cards.Kind.Crucible, 4, Type.Treasure).trashForced().hasPlusCoin().description("Trash a card from your hand. +(1) Coin per (1) Coin it costs.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(cutthroat      = new CardImpl.Builder(Cards.Kind.Cutthroat, 5, Type.Action, Type.Duration, Type.Attack).description("Each other player discards down to 3 cards in hand. The next time anyone gains a Treasure costing (5) Coins or more, gain a Loot.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(enlarge        = new CardImpl.Builder(Cards.Kind.Enlarge, 5, Type.Action, Type.Duration).trashForced().description("Now and at the start of your next turn: Trash a card from your hand, and gain one costing up to (2) Coins more.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(figurine       = new CardImpl.Builder(Cards.Kind.Figurine, 5, Type.Treasure).addCards(2).hasPlusCoin().description("You may discard an Action card for +1 Buy and +$1.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(firstMate      = new CardImpl.Builder(Cards.Kind.FirstMate, 5, Type.Action).description("Play any number of Action cards with the same name from your hand, then draw until you have 6 cards in hand.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(flagship       = new CardImpl.Builder(Cards.Kind.Flagship, 4, Type.Action, Type.Duration, Type.Command).addGold(2).description("The next time you play a non-Command Action card, replay it.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(fortuneHunter  = new CardImpl.Builder(Cards.Kind.FortuneHunter, 4, Type.Action).addGold(2).description("Look at the top 3 cards of your deck. You may play a Treasure from them. Put the rest back in any order.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(frigate        = new CardImpl.Builder(Cards.Kind.Frigate, 5, Type.Action, Type.Duration, Type.Attack).addGold(3).description("Until the start of your next turn, each time another player plays an Action card, they discard down to 4 cards in hand afterwards.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(gondola        = new CardImpl.Builder(Cards.Kind.Gondola, 4, Type.Treasure, Type.Duration).hasPlusCoin().description("Either now or at the start of your next turn: +(2) Coins. — When you gain this, you may play an Action card from your hand.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(grotto         = new CardImpl.Builder(Cards.Kind.Grotto, 2, Type.Action, Type.Duration).addActions(1).description("Set aside up to 4 cards from your hand face down (on this). At the start of your next turn, discard them, then draw as many.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(harborVillage  = new CardImpl.Builder(Cards.Kind.HarborVillage, 4, Type.Action).addCards(1).addActions(2).hasPlusCoin().description("After the next Action you play this turn, if it gave you +Coins, +$1.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(jewelledEgg    = new CardImpl.Builder(Cards.Kind.JewelledEgg, 2, Type.Treasure).addGold(1).addBuys(1).description("When you trash this, gain a Loot.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(kingsCache     = new CardImpl.Builder(Cards.Kind.KingsCache, 7, Type.Treasure).description("You may play a Treasure from your hand 3 times.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(landingParty   = new CardImpl.Builder(Cards.Kind.LandingParty, 4, Type.Action, Type.Duration).addCards(2).addActions(2).description("The next time the first card you play on a turn is a Treasure, put this onto your deck afterwards.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(longship       = new CardImpl.Builder(Cards.Kind.Longship, 5, Type.Action, Type.Duration).addActions(2).addCardsNextTurn(2).description("").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(mapmaker       = new CardImpl.Builder(Cards.Kind.Mapmaker, 4, Type.Action, Type.Reaction).description("Look at the top 4 cards of your deck. Put 2 into your hand and discard the rest. — When any player gains a Victory card, you may play this from your hand.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(maroon         = new CardImpl.Builder(Cards.Kind.Maroon, 4, Type.Action).trashForced().description("Trash a card from your hand. +2 Cards per type it has (Action, Attack, etc.).").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(miningRoad     = new CardImpl.Builder(Cards.Kind.MiningRoad, 5, Type.Action).addActions(1).addBuys(1).addGold(2).description("Once this turn, when you gain a Treasure, you may play it.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(pendant        = new CardImpl.Builder(Cards.Kind.Pendant, 5, Type.Treasure).hasPlusCoin().description("+(1) Coin per differently named Treasure you have in play.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(pickaxe        = new CardImpl.Builder(Cards.Kind.Pickaxe, 5, Type.Treasure).addGold(1).trashForced().description("Trash a card from your hand. If it costs $3 or more, gain a Loot to your hand.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(pilgrim        = new CardImpl.Builder(Cards.Kind.Pilgrim, 5, Type.Action).addCards(4).description("Put a card from your hand onto your deck.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(quartermaster  = new CardImpl.Builder(Cards.Kind.Quartermaster, 5, Type.Action, Type.Duration).description("At the start of each of your turns for the rest of the game, choose one: Gain a card costing up to (4) Coins, setting it aside on this; or put a card from this into your hand.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(rope           = new CardImpl.Builder(Cards.Kind.Rope, 4, Type.Treasure, Type.Duration).addGold(1).addBuys(1).description("At the start of your next turn, +1 Card and you may trash a card from your hand.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(sackOfLoot     = new CardImpl.Builder(Cards.Kind.SackOfLoot, 6, Type.Treasure).addGold(1).addBuys(1).description("Gain a Loot.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(search         = new CardImpl.Builder(Cards.Kind.Search, 2, Type.Action, Type.Duration).addGold(2).description("The next time a Supply pile empties, trash this and gain a Loot.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(secludedShrine = new CardImpl.Builder(Cards.Kind.SecludedShrine, 3, Type.Action, Type.Duration).addGold(1).description("The next time you gain a Treasure, trash up to 2 cards from your hand.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(shaman         = new CardImpl.Builder(Cards.Kind.Shaman, 2, Type.Action).addActions(1).addGold(1).description("You may trash a card from your hand.\n—\nIn games using this, at the start of your turn, gain a card from the trash costing up to $6.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(silverMine     = new CardImpl.Builder(Cards.Kind.SilverMine, 5, Type.Treasure).description("Gain a Treasure costing less than this to your hand.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(siren          = new CardImpl.Builder(Cards.Kind.Siren, 3, Type.Action, Type.Duration, Type.Attack).description("Each other player gains a Curse. At the start of your next turn, draw until you have 8 cards in hand. — When you gain this, trash it unless you trash an Action from your hand.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(stowaway       = new CardImpl.Builder(Cards.Kind.Stowaway, 3, Type.Action, Type.Duration, Type.Reaction).addCardsNextTurn(2).description("When anyone gains a Duration card, you may play this from your hand.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(swampShacks    = new CardImpl.Builder(Cards.Kind.SwampShacks, 4, Type.Action).addActions(2).description("+1 Card per 3 cards you have in play (round down).").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(taskmaster     = new CardImpl.Builder(Cards.Kind.Taskmaster, 3, Type.Action, Type.Duration).addActions(1).addGold(1).description("If you gain a card costing exactly $5 this turn, then at the start of your next turn, +1 Action, +$1, and repeat this ability.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(tools          = new CardImpl.Builder(Cards.Kind.Tools, 4, Type.Treasure).description("Gain a copy of a card anyone has in play.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(trickster      = new CardImpl.Builder(Cards.Kind.Trickster, 5, Type.Action, Type.Attack).description("Each other player gains a Curse. Once this turn, when you discard a Treasure from play, you may set it aside. Put it in your hand at end of turn.").expansion(Expansion.Plunder).build());
+        actionCardsPlunder.add(wealthyVillage = new CardImpl.Builder(Cards.Kind.WealthyVillage, 5, Type.Action).addCards(1).addActions(2).description("When you gain this, if you have at least 3 differently named Treasures in play, gain a Loot.").expansion(Expansion.Plunder).build());
+
+        // Plunder Expansion - 15 Traits
+        traitCardsPlunder.add(cheap     = new CardImpl.Builder(Cards.Kind.Cheap, Type.Trait).description("Cheap cards cost (1) Coin less.").expansion(Expansion.Plunder).build());
+        traitCardsPlunder.add(cursed    = new CardImpl.Builder(Cards.Kind.Cursed, Type.Trait).description("When you gain a Cursed card, gain a Loot and a Curse.").expansion(Expansion.Plunder).build());
+        traitCardsPlunder.add(fated     = new CardImpl.Builder(Cards.Kind.Fated, Type.Trait).description("When shuffling, you may look through the cards and reveal Fated cards to put them on the top or bottom.").expansion(Expansion.Plunder).build());
+        traitCardsPlunder.add(fawning   = new CardImpl.Builder(Cards.Kind.Fawning, Type.Trait).description("When you gain a Province, gain a Fawning card.").expansion(Expansion.Plunder).build());
+        traitCardsPlunder.add(friendly  = new CardImpl.Builder(Cards.Kind.Friendly, Type.Trait).description("At the start of your Clean-up phase, you may discard a Friendly card to gain a Friendly card.").expansion(Expansion.Plunder).build());
+        traitCardsPlunder.add(hasty     = new CardImpl.Builder(Cards.Kind.Hasty, Type.Trait).description("When you gain a Hasty card, set it aside, and play it at the start of your next turn.").expansion(Expansion.Plunder).build());
+        traitCardsPlunder.add(inherited = new CardImpl.Builder(Cards.Kind.Inherited, Type.Trait).description("Setup: You start the game with an Inherited card in place of a starting card you choose.").expansion(Expansion.Plunder).build());
+        traitCardsPlunder.add(inspiring = new CardImpl.Builder(Cards.Kind.Inspiring, Type.Trait).description("After playing an Inspiring card on your turn, you may play an Action from your hand that you don't have a copy of in play.").expansion(Expansion.Plunder).build());
+        traitCardsPlunder.add(nearby    = new CardImpl.Builder(Cards.Kind.Nearby, Type.Trait).description("When you gain a Nearby card, +1 Buy.").expansion(Expansion.Plunder).build());
+        traitCardsPlunder.add(patient   = new CardImpl.Builder(Cards.Kind.Patient, Type.Trait).description("At the start of your Clean-up phase, you may set aside Patient cards from your hand, to play them at the start of your next turn.").expansion(Expansion.Plunder).build());
+        traitCardsPlunder.add(pious     = new CardImpl.Builder(Cards.Kind.Pious, Type.Trait).description("When you gain a Pious card, you may trash a card from your hand.").expansion(Expansion.Plunder).build());
+        traitCardsPlunder.add(reckless  = new CardImpl.Builder(Cards.Kind.Reckless, Type.Trait).description("Follow the instructions of played Reckless cards twice. When discarding one from play, return it to its pile.").expansion(Expansion.Plunder).build());
+        traitCardsPlunder.add(rich      = new CardImpl.Builder(Cards.Kind.Rich, Type.Trait).description("When you gain a Rich card, gain a Silver.").expansion(Expansion.Plunder).build());
+        traitCardsPlunder.add(shy       = new CardImpl.Builder(Cards.Kind.Shy, Type.Trait).description("At the start of your turn, you may discard one Shy card for +2 Cards.").expansion(Expansion.Plunder).build());
+        traitCardsPlunder.add(tireless  = new CardImpl.Builder(Cards.Kind.Tireless, Type.Trait).description("When you discard a Tireless card from play, set it aside, and put it onto your deck at end of turn.").expansion(Expansion.Plunder).build());
+
+        // Plunder Expansion - 15 Events
+        eventCardsPlunder.add(avoid     = new CardImpl.Builder(Cards.Kind.Avoid, 2, Type.Event).description("+1 Buy. The next time you shuffle this turn, pick up to 3 of those cards to put into your discard pile.").expansion(Expansion.Plunder).build());
+        eventCardsPlunder.add(bury      = new CardImpl.Builder(Cards.Kind.Bury, 1, Type.Event).description("+1 Buy. Put any card from your discard pile on the bottom of your deck.").expansion(Expansion.Plunder).build());
+        eventCardsPlunder.add(deliver   = new CardImpl.Builder(Cards.Kind.Deliver, 2, Type.Event).description("+1 Buy. This turn, each time you gain a card, set it aside, and put it into your hand at end of turn.").expansion(Expansion.Plunder).build());
+        eventCardsPlunder.add(foray     = new CardImpl.Builder(Cards.Kind.Foray, 3, Type.Event).description("Discard 3 cards, revealing them. If they have 3 different names, gain a Loot.").expansion(Expansion.Plunder).build());
+        eventCardsPlunder.add(invasion  = new CardImpl.Builder(Cards.Kind.Invasion, 10, Type.Event).description("You may play an Attack from your hand. Gain a Duchy. Gain an Action onto your deck. Gain a Loot; play it.").expansion(Expansion.Plunder).build());
+        eventCardsPlunder.add(journey   = new CardImpl.Builder(Cards.Kind.Journey, 4, Type.Event).description("You don't discard cards from play in Clean-up this turn. Take an extra turn after this one (but not a 3rd turn in a row).").expansion(Expansion.Plunder).build());
+        eventCardsPlunder.add(launch    = new CardImpl.Builder(Cards.Kind.Launch, 3, Type.Event).description("Once per turn: Return to your Action phase. +1 Card, +1 Action, and +1 Buy.").expansion(Expansion.Plunder).build());
+        eventCardsPlunder.add(looting   = new CardImpl.Builder(Cards.Kind.Looting, 6, Type.Event).description("Gain a Loot.").expansion(Expansion.Plunder).build());
+        eventCardsPlunder.add(maelstrom = new CardImpl.Builder(Cards.Kind.Maelstrom, 4, Type.Event).description("Trash 3 cards from your hand. Each other player with 5 or more cards in hand trashes one of them.").expansion(Expansion.Plunder).build());
+        eventCardsPlunder.add(mirror    = new CardImpl.Builder(Cards.Kind.Mirror, 3, Type.Event).description("+1 Buy. The next time you gain an Action card this turn, gain a copy of it.").expansion(Expansion.Plunder).build());
+        eventCardsPlunder.add(peril     = new CardImpl.Builder(Cards.Kind.Peril, 2, Type.Event).description("You may trash an Action card from your hand to gain a Loot.").expansion(Expansion.Plunder).build());
+        eventCardsPlunder.add(prepare   = new CardImpl.Builder(Cards.Kind.Prepare, 3, Type.Event).description("Set aside your hand face up. At the start of your next turn, play those Actions and Treasures in any order, then discard the rest.").expansion(Expansion.Plunder).build());
+        eventCardsPlunder.add(prosper   = new CardImpl.Builder(Cards.Kind.Prosper, 10, Type.Event).description("Gain a Loot, plus any number of differently named Treasures.").expansion(Expansion.Plunder).build());
+        eventCardsPlunder.add(rush      = new CardImpl.Builder(Cards.Kind.Rush, 2, Type.Event).description("+1 Buy. The next time you gain an Action card this turn, play it.").expansion(Expansion.Plunder).build());
+        eventCardsPlunder.add(scrounge  = new CardImpl.Builder(Cards.Kind.Scrounge, 3, Type.Event).description("Choose one: Trash a card from your hand; or gain an Estate from the trash, and if you did, gain a card costing up to (5) Coins.").expansion(Expansion.Plunder).build());
+
+        // Rising Sun Expansion - 25 Kingdom Cards
+        actionCardsRisingSun.add(alley         = new CardImpl.Builder(Cards.Kind.Alley, 4, Type.Action, Type.Shadow).addCards(1).addActions(1).description("Discard a card.\n—\nYou can play this from your deck as if in your hand.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(aristocrat    = new CardImpl.Builder(Cards.Kind.Aristocrat, 3, Type.Action).hasPlusCoin().description("If the number of Aristocrats you have in play is: 1 or 5: +3 Actions; 2 or 6: +3 Cards; 3 or 7: +(3) Coins; 4 or 8: +3 Buys.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(artist        = new CardImpl.Builder(Cards.Kind.Artist, 0, Type.Action).costDebt(8).addActions(1).description("+1 Card per card you have exactly one copy of in play.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(change        = new CardImpl.Builder(Cards.Kind.Change, 4, Type.Action).hasPlusCoin().description("If you have any Debt, +(3) Coins. Otherwise, trash a card from your hand, and gain a card costing more Coins than it. +Debt equal to the difference in Coins.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(craftsman     = new CardImpl.Builder(Cards.Kind.Craftsman, 3, Type.Action).description("+2 Debt. Gain a card costing up to (5) Coins.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(daimyo        = new CardImpl.Builder(Cards.Kind.Daimyo, 0, Type.Action, Type.Command).costDebt(6).addCards(1).addActions(1).description("The next time you play a non-Command Action card this turn, replay it afterwards.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(fishmonger    = new CardImpl.Builder(Cards.Kind.Fishmonger, 2, Type.Action, Type.Shadow).addBuys(1).addGold(1).description("You can play this from your deck as if in your hand.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(goldMine      = new CardImpl.Builder(Cards.Kind.GoldMine, 5, Type.Action).addCards(1).addActions(1).addBuys(1).description("You may gain a Gold and get +4 Debt.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(imperialEnvoy = new CardImpl.Builder(Cards.Kind.ImperialEnvoy, 5, Type.Action).addCards(5).addBuys(1).description("+2 Debt.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(kitsune       = new CardImpl.Builder(Cards.Kind.Kitsune, 5, Type.Action, Type.Attack, Type.Omen).hasPlusCoin().description("+1 Sun. Choose two different options: +2 Actions; +(2) Coins; each other player gains a Curse; gain a Silver.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(litter        = new CardImpl.Builder(Cards.Kind.Litter, 5, Type.Action).addCards(2).addActions(2).description("+1 Debt.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(mountainShrine = new CardImpl.Builder(Cards.Kind.MountainShrine, 0, Type.Action, Type.Omen).costDebt(5).addGold(2).description("+1 Sun. You may trash a card from your hand. Then if there are any Action cards in the trash, +2 Cards.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(ninja         = new CardImpl.Builder(Cards.Kind.Ninja, 4, Type.Action, Type.Attack, Type.Shadow).addCards(1).description("Each other player discards down to 3 cards in hand.\n—\nYou can play this from your deck as if in your hand.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(poet          = new CardImpl.Builder(Cards.Kind.Poet, 4, Type.Action, Type.Omen).addCards(1).addActions(1).description("+1 Sun. Reveal the top card of your deck. If it costs $3 or less, put it into your hand.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(rice          = new CardImpl.Builder(Cards.Kind.Rice, 7, Type.Treasure).addBuys(1).hasPlusCoin().description("+$1 per different type among cards you have in play.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(riceBroker    = new CardImpl.Builder(Cards.Kind.RiceBroker, 5, Type.Action).addActions(1).trashForced().description("Trash a card from your hand. If it's a Treasure, +2 Cards. If it's an Action, +5 Cards.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(riverShrine   = new CardImpl.Builder(Cards.Kind.RiverShrine, 4, Type.Action, Type.Omen).description("+1 Sun. Trash up to 2 cards from your hand. At the start of Clean-up, if you didn't gain any cards in your Buy phase this turn, gain a card costing up to (4) Coins.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(riverboat     = new CardImpl.Builder(Cards.Kind.Riverboat, 3, Type.Action, Type.Duration).description("At the start of your next turn, play the set-aside card, leaving it there. — Setup: Set aside an unused non-Duration Action card costing (5) Coins.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(ronin         = new CardImpl.Builder(Cards.Kind.Ronin, 5, Type.Action, Type.Shadow).description("Draw until you have 7 cards in hand. — You can play this from your deck as if in your hand.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(rootCellar    = new CardImpl.Builder(Cards.Kind.RootCellar, 3, Type.Action).addCards(3).addActions(1).description("+3 Debt.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(rusticVillage = new CardImpl.Builder(Cards.Kind.RusticVillage, 4, Type.Action, Type.Omen).addCards(1).addActions(2).description("+1 Sun. You may discard 2 cards for +1 Card.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(samurai       = new CardImpl.Builder(Cards.Kind.Samurai, 6, Type.Action, Type.Duration, Type.Attack).hasPlusCoin().description("Each other player discards down to 3 cards in hand (once). At the start of each of your turns this game, +(1) Coin. (This stays in play.)").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(snakeWitch    = new CardImpl.Builder(Cards.Kind.SnakeWitch, 2, Type.Action, Type.Attack).addCards(1).addActions(1).description("If your hand has no duplicate cards, you may reveal it and return this to its pile, to have each other player gain a Curse.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(tanuki        = new CardImpl.Builder(Cards.Kind.Tanuki, 5, Type.Action, Type.Shadow).trashForced().description("Trash a card from your hand. Gain a card costing up to (2) Coins more than it. — You can play this from your deck as if in your hand.").expansion(Expansion.RisingSun).build());
+        actionCardsRisingSun.add(teaHouse      = new CardImpl.Builder(Cards.Kind.TeaHouse, 5, Type.Action, Type.Omen).addCards(1).addActions(1).addGold(2).description("+1 Sun.").expansion(Expansion.RisingSun).build());
+
+        // Rising Sun Expansion - 15 Prophecies
+        prophecyCardsRisingSun.add(approachingArmy  = new CardImpl.Builder(Cards.Kind.ApproachingArmy, Type.Prophecy).description("After you play an Attack card, +(1) Coin. — Setup: Add an Attack Kingdom card pile to the Supply.").expansion(Expansion.RisingSun).build());
+        prophecyCardsRisingSun.add(bidingTime       = new CardImpl.Builder(Cards.Kind.BidingTime, Type.Prophecy).description("At the start of your Clean-up, set aside your hand face down. At the start of your next turn, put those cards into your hand.").expansion(Expansion.RisingSun).build());
+        prophecyCardsRisingSun.add(bureaucracy      = new CardImpl.Builder(Cards.Kind.Bureaucracy, Type.Prophecy).description("When you gain a card that doesn't cost (0) Coins, gain a Copper.").expansion(Expansion.RisingSun).build());
+        prophecyCardsRisingSun.add(divineWind       = new CardImpl.Builder(Cards.Kind.DivineWind, Type.Prophecy).description("When you remove the last Sun, remove all Kingdom card piles from the Supply, and set up 10 new random piles.").expansion(Expansion.RisingSun).build());
+        prophecyCardsRisingSun.add(enlightenment    = new CardImpl.Builder(Cards.Kind.Enlightenment, Type.Prophecy).description("Treasures are also Actions. When you play a Treasure in an Action phase, instead of following its instructions, +1 Card and +1 Action.").expansion(Expansion.RisingSun).build());
+        prophecyCardsRisingSun.add(flourishingTrade = new CardImpl.Builder(Cards.Kind.FlourishingTrade, Type.Prophecy).description("Cards cost (1) Coin less. You may use Action plays as Buys.").expansion(Expansion.RisingSun).build());
+        prophecyCardsRisingSun.add(goodHarvest      = new CardImpl.Builder(Cards.Kind.GoodHarvest, Type.Prophecy).description("The first time you play each differently named Treasure each turn, first, +1 Buy and +(1) Coin.").expansion(Expansion.RisingSun).build());
+        prophecyCardsRisingSun.add(greatLeader      = new CardImpl.Builder(Cards.Kind.GreatLeader, Type.Prophecy).description("After each Action card you play, +1 Action.").expansion(Expansion.RisingSun).build());
+        prophecyCardsRisingSun.add(growth           = new CardImpl.Builder(Cards.Kind.Growth, Type.Prophecy).description("When you gain a Treasure, gain a cheaper card.").expansion(Expansion.RisingSun).build());
+        prophecyCardsRisingSun.add(harshWinter      = new CardImpl.Builder(Cards.Kind.HarshWinter, Type.Prophecy).description("When you gain a card on your turn, if there's Debt on its pile, take it; otherwise put 2 Debt on its pile.").expansion(Expansion.RisingSun).build());
+        prophecyCardsRisingSun.add(kindEmperor      = new CardImpl.Builder(Cards.Kind.KindEmperor, Type.Prophecy).description("At the start of your turn, and when you remove the last Sun: Gain an Action to your hand.").expansion(Expansion.RisingSun).build());
+        prophecyCardsRisingSun.add(panic            = new CardImpl.Builder(Cards.Kind.Panic, Type.Prophecy).description("When you play a Treasure, +2 Buys, and when you discard one from play, return it to its pile.").expansion(Expansion.RisingSun).build());
+        prophecyCardsRisingSun.add(progress         = new CardImpl.Builder(Cards.Kind.Progress, Type.Prophecy).description("When you gain a card, put it onto your deck.").expansion(Expansion.RisingSun).build());
+        prophecyCardsRisingSun.add(rapidExpansion   = new CardImpl.Builder(Cards.Kind.RapidExpansion, Type.Prophecy).description("When you gain an Action or Treasure, set it aside, and play it at the start of your next turn.").expansion(Expansion.RisingSun).build());
+        prophecyCardsRisingSun.add(sickness         = new CardImpl.Builder(Cards.Kind.Sickness, Type.Prophecy).description("At the start of your turn, choose one: Gain a Curse onto your deck; or discard 3 cards.").expansion(Expansion.RisingSun).build());
+
+        // Rising Sun Expansion - 10 Events
+        eventCardsRisingSun.add(amass          = new CardImpl.Builder(Cards.Kind.Amass, 2, Type.Event).description("If you have no Action cards in play, gain an Action card costing up to (5) Coins.").expansion(Expansion.RisingSun).build());
+        eventCardsRisingSun.add(asceticism     = new CardImpl.Builder(Cards.Kind.Asceticism, 2, Type.Event).description("Pay any amount of Coins to trash that many cards from your hand.").expansion(Expansion.RisingSun).build());
+        eventCardsRisingSun.add(continueEvent  = new CardImpl.Builder(Cards.Kind.Continue, 0, Type.Event).costDebt(8).description("Once per turn: Gain a non-Attack Action card costing up to (4) Coins. Return to your Action phase and play it. +1 Action and +1 Buy.").expansion(Expansion.RisingSun).build());
+        eventCardsRisingSun.add(credit         = new CardImpl.Builder(Cards.Kind.Credit, 2, Type.Event).description("Gain an Action or Treasure costing up to (8) Coins. +Debt equal to its cost.").expansion(Expansion.RisingSun).build());
+        eventCardsRisingSun.add(foresight      = new CardImpl.Builder(Cards.Kind.Foresight, 2, Type.Event).description("Reveal cards from your deck until revealing an Action. Set it aside and discard the rest. Put it into your hand at end of turn.").expansion(Expansion.RisingSun).build());
+        eventCardsRisingSun.add(gather         = new CardImpl.Builder(Cards.Kind.Gather, 7, Type.Event).description("Gain a card costing exactly (3) Coins, a card costing exactly (4) Coins, and a card costing exactly (5) Coins.").expansion(Expansion.RisingSun).build());
+        eventCardsRisingSun.add(kintsugi       = new CardImpl.Builder(Cards.Kind.Kintsugi, 3, Type.Event).description("Trash a card from your hand. If you've gained a Gold this game, gain a card costing up to (2) Coins more than the trashed card.").expansion(Expansion.RisingSun).build());
+        eventCardsRisingSun.add(practice       = new CardImpl.Builder(Cards.Kind.Practice, 3, Type.Event).description("You may play an Action card from your hand twice.").expansion(Expansion.RisingSun).build());
+        eventCardsRisingSun.add(receiveTribute = new CardImpl.Builder(Cards.Kind.ReceiveTribute, 5, Type.Event).description("If you've gained at least 3 cards this turn, gain up to 3 differently named Action cards you don't have copies of in play.").expansion(Expansion.RisingSun).build());
+        eventCardsRisingSun.add(seaTrade       = new CardImpl.Builder(Cards.Kind.SeaTrade, 4, Type.Event).description("+1 Card per Action card you have in play. Trash up to that many cards from your hand.").expansion(Expansion.RisingSun).build());
                
         // Promo Cards
         variablePileCards.add(sauna        = new CardImpl.Builder(Cards.Kind.Sauna, 4, Type.Action).addCards(1).addActions(1).description("You may play an Avanto from your hand. - While this is in play, when you play a Silver, you may trash a card from your hand.").expansion(Expansion.Promo).build());
@@ -1511,12 +2177,14 @@ public class Cards {
         actionCardsPromo.add(dismantle     = new CardImpl.Builder(Cards.Kind.Dismantle, 4, Type.Action).description("Trash a card from your hand. If it costs (1) Coin or more, gain a cheaper card and a Gold.").expansion(Expansion.Promo).build());
         actionCardsPromo.add(church        = new CardImpl.Builder(Cards.Kind.Church, 3, Type.Action, Type.Duration).addActions(1).description("Set aside up to 3 cards from your hand face down. At the start of your next turn, put them into your hand, then you may trash a card from your hand.").expansion(Expansion.Promo).build());
         actionCardsPromo.add(captain       = new CardImpl.Builder(Cards.Kind.Captain, 6, Type.Action, Type.Duration, Type.Command).description("Now and at the start of your next turn: Play a non-Duration non-Command Action card from the Supply costing up to (4) Coins, leaving it there.").expansion(Expansion.Promo).build());
+        actionCardsPromo.add(marchland     = new CardImpl.Builder(Cards.Kind.Marchland, 5, Type.Victory).description("Worth 1 VP per 3 Victory cards you have (round down). — When you gain this, +1 Buy, and discard any number of cards for +(1) Coin each.").expansion(Expansion.Promo).build());
         
         eventCardsPromo.add(summon         = new CardImpl.Builder(Cards.Kind.Summon, 5, Type.Event).description("Gain an Action card costing up to 4 Coins. Set it aside. If you do, then at the start of your next turn, play it.").expansion(Expansion.Promo).build());
 
         // Create map for from variable pile card to randomizer
         for (Card card : knightsCards) { variablePileCardToRandomizer.put(card, virtualKnight); }
         for (Card card : castleCards) { variablePileCardToRandomizer.put(card, virtualCastle); }
+        for (Card card : lootCards) { variablePileCardToRandomizer.put(card, virtualLoot); }
         variablePileCardToRandomizer.put(catapult, virtualCatapultRocks);
         variablePileCardToRandomizer.put(rocks, virtualCatapultRocks);
         variablePileCardToRandomizer.put(encampment, virtualEncampmentPlunder);
@@ -1529,6 +2197,30 @@ public class Cards {
         variablePileCardToRandomizer.put(bustlingVillage, virtualSettlersBustlingVillage);
         variablePileCardToRandomizer.put(sauna, virtualSaunaAvanto);
         variablePileCardToRandomizer.put(avanto, virtualSaunaAvanto);
+        variablePileCardToRandomizer.put(herbGatherer, virtualAugurs);
+        variablePileCardToRandomizer.put(acolyte, virtualAugurs);
+        variablePileCardToRandomizer.put(sorceress, virtualAugurs);
+        variablePileCardToRandomizer.put(sibyl, virtualAugurs);
+        variablePileCardToRandomizer.put(battlePlan, virtualClashes);
+        variablePileCardToRandomizer.put(archer, virtualClashes);
+        variablePileCardToRandomizer.put(warlord, virtualClashes);
+        variablePileCardToRandomizer.put(territory, virtualClashes);
+        variablePileCardToRandomizer.put(tent, virtualForts);
+        variablePileCardToRandomizer.put(garrison, virtualForts);
+        variablePileCardToRandomizer.put(hillFort, virtualForts);
+        variablePileCardToRandomizer.put(stronghold, virtualForts);
+        variablePileCardToRandomizer.put(oldMap, virtualOdysseys);
+        variablePileCardToRandomizer.put(voyage, virtualOdysseys);
+        variablePileCardToRandomizer.put(sunkenTreasure, virtualOdysseys);
+        variablePileCardToRandomizer.put(distantShore, virtualOdysseys);
+        variablePileCardToRandomizer.put(townCrier, virtualTownsfolk);
+        variablePileCardToRandomizer.put(blacksmith, virtualTownsfolk);
+        variablePileCardToRandomizer.put(miller, virtualTownsfolk);
+        variablePileCardToRandomizer.put(elder, virtualTownsfolk);
+        variablePileCardToRandomizer.put(student, virtualWizards);
+        variablePileCardToRandomizer.put(conjurer, virtualWizards);
+        variablePileCardToRandomizer.put(sorcerer, virtualWizards);
+        variablePileCardToRandomizer.put(lich, virtualWizards);
         
         // Set up Expansion enum
         Expansion.Base.setKingdomCards(actionCardsBaseGame);
@@ -1538,12 +2230,22 @@ public class Cards {
         Expansion.Intrigue2E.setKingdomCards(actionCardsIntrigue2E);
         Expansion.IntrigueAll.setKingdomCards(actionCardsIntrigueAll);
         Expansion.Seaside.setKingdomCards(actionCardsSeaside);
+        Expansion.Seaside2E.setKingdomCards(actionCardsSeaside2E);
+        Expansion.SeasideAll.setKingdomCards(actionCardsSeasideAll);
         Expansion.Alchemy.setKingdomCards(actionCardsAlchemy);
         Expansion.Prosperity.setKingdomCards(actionCardsProsperity);
+        Expansion.Prosperity2E.setKingdomCards(actionCardsProsperity2E);
+        Expansion.ProsperityAll.setKingdomCards(actionCardsProsperityAll);
         Expansion.Cornucopia.setKingdomCards(actionCardsCornucopia);
+        Expansion.Cornucopia2E.setKingdomCards(actionCardsCornucopia2E);
+        Expansion.CornucopiaAll.setKingdomCards(actionCardsCornucopiaAll);
         Expansion.Hinterlands.setKingdomCards(actionCardsHinterlands);
+        Expansion.Hinterlands2E.setKingdomCards(actionCardsHinterlands2E);
+        Expansion.HinterlandsAll.setKingdomCards(actionCardsHinterlandsAll);
         Expansion.DarkAges.setKingdomCards(actionCardsDarkAges);
         Expansion.Guilds.setKingdomCards(actionCardsGuilds);
+        Expansion.Guilds2E.setKingdomCards(actionCardsGuilds2E);
+        Expansion.GuildsAll.setKingdomCards(actionCardsGuildsAll);
         Expansion.Adventures.setKingdomCards(actionCardsAdventures);
         Expansion.Adventures.setEventCards(eventCardsAdventures);
         Expansion.Empires.setKingdomCards(actionCardsEmpires);
@@ -1555,29 +2257,42 @@ public class Cards {
         Expansion.Menagerie.setKingdomCards(actionCardsMenagerie);
         Expansion.Menagerie.setEventCards(eventCardsMenagerie);
         Expansion.Menagerie.setWayCards(wayCardsMenagerie);
+        Expansion.Allies.setKingdomCards(actionCardsAllies);
+        Expansion.Allies.setAllyCards(allyCardsAllies);
+        Expansion.Plunder.setKingdomCards(actionCardsPlunder);
+        Expansion.Plunder.setEventCards(eventCardsPlunder);
+        Expansion.Plunder.setTraitCards(traitCardsPlunder);
+        Expansion.RisingSun.setKingdomCards(actionCardsRisingSun);
+        Expansion.RisingSun.setEventCards(eventCardsRisingSun);
+        Expansion.RisingSun.setProphecyCards(prophecyCardsRisingSun);
         Expansion.Promo.setKingdomCards(actionCardsPromo);
         Expansion.Promo.setEventCards(eventCardsPromo);
                 
         // Collect all Expansions
-        for (Card card : actionCardsBaseGameAll) { actionCards.add(card); }
-        for (Card card : actionCardsIntrigueAll) { actionCards.add(card); }
-        for (Card card : actionCardsSeaside)     { actionCards.add(card); }
-        for (Card card : actionCardsAlchemy)     { actionCards.add(card); }
-        for (Card card : actionCardsProsperity)  { actionCards.add(card); }
-        for (Card card : actionCardsCornucopia)  { actionCards.add(card); }
-        for (Card card : actionCardsHinterlands) { actionCards.add(card); }
-        for (Card card : actionCardsDarkAges)    { actionCards.add(card); }
-        for (Card card : actionCardsGuilds)      { actionCards.add(card); }
-        for (Card card : actionCardsAdventures)  { actionCards.add(card); }
-        for (Card card : actionCardsEmpires)     { actionCards.add(card); }
-        for (Card card : actionCardsNocturne)    { actionCards.add(card); }
-        for (Card card : actionCardsRenaissance) { actionCards.add(card); }
-        for (Card card : actionCardsMenagerie) { actionCards.add(card); }
-        for (Card card : actionCardsPromo)       { actionCards.add(card); }
+        for (Card card : actionCardsBaseGameAll)    { actionCards.add(card); }
+        for (Card card : actionCardsIntrigueAll)    { actionCards.add(card); }
+        for (Card card : actionCardsSeasideAll)     { actionCards.add(card); }
+        for (Card card : actionCardsAlchemy)        { actionCards.add(card); }
+        for (Card card : actionCardsProsperityAll)  { actionCards.add(card); }
+        for (Card card : actionCardsCornucopiaAll)  { actionCards.add(card); }
+        for (Card card : actionCardsHinterlandsAll) { actionCards.add(card); }
+        for (Card card : actionCardsDarkAges)       { actionCards.add(card); }
+        for (Card card : actionCardsGuildsAll)      { actionCards.add(card); }
+        for (Card card : actionCardsAdventures)     { actionCards.add(card); }
+        for (Card card : actionCardsEmpires)        { actionCards.add(card); }
+        for (Card card : actionCardsNocturne)       { actionCards.add(card); }
+        for (Card card : actionCardsRenaissance)    { actionCards.add(card); }
+        for (Card card : actionCardsMenagerie)      { actionCards.add(card); }
+        for (Card card : actionCardsAllies)         { actionCards.add(card); }
+        for (Card card : actionCardsPlunder)        { actionCards.add(card); }
+        for (Card card : actionCardsRisingSun)      { actionCards.add(card); }
+        for (Card card : actionCardsPromo)          { actionCards.add(card); }
         
         for (Card card : eventCardsAdventures)  { eventsCards.add(card); }
         for (Card card : eventCardsEmpires)     { eventsCards.add(card); }
         for (Card card : eventCardsMenagerie)   { eventsCards.add(card); }
+        for (Card card : eventCardsPlunder)     { eventsCards.add(card); }
+        for (Card card : eventCardsRisingSun)   { eventsCards.add(card); }
         for (Card card : eventCardsPromo)  		{ eventsCards.add(card); }
         
         for (Card card : landmarkCardsEmpires) { landmarkCards.add(card); }
@@ -1585,19 +2300,29 @@ public class Cards {
         for (Card card : projectCardsRenaissance)  { projectCards.add(card); }
         for (Card card : artifactCardsRenaissance) { nonKingdomCards.add(card); }
         
-        for (Card card : wayCardsMenagerie) { wayCards.add(card); }
+        for (Card card : wayCardsMenagerie)      { wayCards.add(card); }
+        for (Card card : allyCardsAllies)        { allyCards.add(card); }
+        for (Card card : traitCardsPlunder)      { traitCards.add(card); }
+        for (Card card : prophecyCardsRisingSun) { prophecyCards.add(card); }
 
         for (Card card : nonSupplyCards)        { nonKingdomCards.add(card); };
         for (Card card : prizeCards)            { nonKingdomCards.add(card); };
+        for (Card card : rewardCards)           { nonKingdomCards.add(card); };
+        for (Card card : lootCards)             { nonKingdomCards.add(card); };
         for (Card card : eventsCards)           { nonKingdomCards.add(card); };
         for (Card card : landmarkCards)         { nonKingdomCards.add(card); };
         for (Card card : boonCards)				{ nonKingdomCards.add(card); };
         for (Card card : hexCards)				{ nonKingdomCards.add(card); };
         for (Card card : stateCards)			{ nonKingdomCards.add(card); };
         for (Card card : wayCards)              { nonKingdomCards.add(card); };
+        for (Card card : allyCards)             { nonKingdomCards.add(card); };
+        for (Card card : traitCards)            { nonKingdomCards.add(card); };
+        for (Card card : prophecyCards)         { nonKingdomCards.add(card); };
         
         for (Card card : actionCards)       { cardNameToCard.put(card.getName(), card); }
         for (Card card : prizeCards)        { cardNameToCard.put(card.getName(), card); }
+        for (Card card : rewardCards)       { cardNameToCard.put(card.getName(), card); }
+        for (Card card : lootCards)         { cardNameToCard.put(card.getName(), card); }
         for (Card card : nonSupplyCards)    { cardNameToCard.put(card.getName(), card); }
         for (Card card : knightsCards)      { cardNameToCard.put(card.getName(), card); }
         for (Card card : ruinsCards)        { cardNameToCard.put(card.getName(), card); }
@@ -1611,6 +2336,9 @@ public class Cards {
         for (Card card : stateCards)        { cardNameToCard.put(card.getName(), card); }
         for (Card card : projectCards)      { cardNameToCard.put(card.getName(), card); }
         for (Card card : wayCards)          { cardNameToCard.put(card.getName(), card); }
+        for (Card card : allyCards)         { cardNameToCard.put(card.getName(), card); }
+        for (Card card : traitCards)        { cardNameToCard.put(card.getName(), card); }
+        for (Card card : prophecyCards)     { cardNameToCard.put(card.getName(), card); }
         
         blackMarketCards.clear(); // Cards in Black Market deck are not in supply
     }
@@ -1620,7 +2348,7 @@ public class Cards {
     }
 
     public static boolean isSupplyCard(Card c) {
-        return !(nonSupplyCards.contains(c) || prizeCards.contains(c) || eventsCards.contains(c) || projectCards.contains(c) || landmarkCards.contains(c) || wayCards.contains(c) || blackMarketCards.contains(c));
+        return !(nonSupplyCards.contains(c) || prizeCards.contains(c) || rewardCards.contains(c) || lootCards.contains(c) || eventsCards.contains(c) || projectCards.contains(c) || landmarkCards.contains(c) || wayCards.contains(c) || allyCards.contains(c) || traitCards.contains(c) || prophecyCards.contains(c) || blackMarketCards.contains(c));
     }
     
     public static boolean isBlackMarketCard(Card c) {

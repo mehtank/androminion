@@ -65,6 +65,19 @@ public class VDomServer implements EventHandler {
         // allPlayers.put("Best yet (AI)", "net.spack.vdom.BestYet@http://earlcahill.com/myVdom.jar");
     };
 
+    public static final int DEFAULT_PORT = 1251;
+    public static int serverPort = DEFAULT_PORT;
+
+    public static void setServerPort(int port) {
+        if (port >= 1024 && port <= 65535) {
+            serverPort = port;
+        }
+    }
+
+    public static void setRemoteBasePort(int basePort) {
+        RemotePlayer.setBasePort(basePort);
+    }
+
     public static VDomServer me;  // will be the only instance of this class
     public static int maxPause = 300000; // 5 minutes in ms
     static boolean debugOutput = false;
@@ -85,7 +98,7 @@ public class VDomServer implements EventHandler {
             System.out.println(str);
     }
     public void error(String str) {
-        // System.err.println(str);
+        System.err.println(TAG + ": " + str);
     }
 
     public int getPort() {
@@ -108,13 +121,30 @@ public class VDomServer implements EventHandler {
      * @param args list of players 'name' 'classname'
      */
     public static void main(String[] args) {
-        if (args != null)
-            for (int i=0; i<args.length-1; i += 2)
-                allPlayers.put(args[i], args[i+1]);
+        if (args != null) {
+            for (int i = 0; i < args.length; i++) {
+                if ("-port".equals(args[i]) && i + 1 < args.length) {
+                    try {
+                        setServerPort(Integer.parseInt(args[++i]));
+                    } catch (NumberFormatException ignored) {}
+                } else if ("-baseport".equals(args[i]) && i + 1 < args.length) {
+                    try {
+                        setRemoteBasePort(Integer.parseInt(args[++i]));
+                    } catch (NumberFormatException ignored) {}
+                } else if (args[i].endsWith("debug")) {
+                    debugOutput = true;
+                } else if (i + 1 < args.length) {
+                    allPlayers.put(args[i], args[i + 1]);
+                    i++;
+                }
+            }
+        }
 
-        if (args[args.length-1].endsWith("debug"))
-            debugOutput = true;
-
+        if (me != null) {
+            try {
+                me.quit();
+            } catch (Exception ignored) {}
+        }
         me = new VDomServer();
         me.start();
     }
@@ -125,16 +155,15 @@ public class VDomServer implements EventHandler {
     }
     private void connect() {
         try {
-            comm = new Comms(this, 1251);
+            comm = new Comms(this, serverPort);
         } catch (IOException e) {
             e.printStackTrace();
-            error("Could not start server!");
-            System.exit(-1); // TODO: This is not the android way
+            error("Could not start server on port " + serverPort + ": " + e.getMessage());
+            comm = null;
         }
     }
     private void disconnect() {
         if (comm == null) {
-            start();
             return;
         }
 
@@ -227,6 +256,7 @@ public class VDomServer implements EventHandler {
         if (debugOutput)
             gameArgs.add("-debug");
 
+        int humanCount = 0;
         for (int i=1; i < args.length; i++) {
             if(!args[i].startsWith("-")) {
                 if(args[i].equalsIgnoreCase(Player.RANDOM_AI)) {
@@ -234,13 +264,16 @@ public class VDomServer implements EventHandler {
                 }
 
                 gamePlayers.add(args[i]);
+                if (remotePlayerString.equals(args[i])) {
+                    humanCount++;
+                }
 
                 gameArgs.add(allPlayers.get(args[i]));
             } else {
                 gameArgs.add(args[i]);
             }
         }
-        waitingPlayers = new CountDownLatch(1); // TODO: how many humans are there?
+        waitingPlayers = new CountDownLatch(Math.max(1, humanCount));
         isStarted = true;
         gt = new Thread(new GameStarter(gameArgs.toArray(new String[0])));
         gt.start();
@@ -249,7 +282,7 @@ public class VDomServer implements EventHandler {
         //    } catch (InterruptedException e) {}
     }
 
-    public void registerRemotePlayer(RemotePlayer rp) {
+    public synchronized void registerRemotePlayer(RemotePlayer rp) {
         remotePlayers.add(rp);
         waitingPlayers.countDown();
     }
@@ -304,7 +337,7 @@ public class VDomServer implements EventHandler {
                 }
             }
 
-            if (isRunning) {
+            if (isRunning && !remotePlayers.isEmpty()) {
                 remotePlayers.get(0).kill_game(); // What we actually /want/ to do here: kill the vdom-thread.
             }
             gamePlayers.clear();

@@ -44,6 +44,10 @@ public class Game {
     public static final String BANE = "bane+";
     public static final String OBELISK = "obelisk+";
     public static final String WAY_OF_THE_MOUSE = "wayOfTheMouse+";
+    public static final String FERRYMAN = "ferryman+";
+    public static final String ALLY = "ally+";
+    public static final String TRAIT = "trait+";
+    public static final String PROPHECY = "prophecy+";
     public static final String BLACKMARKET = "blackMarket+";
     public static final String DRUID_BOON = "druidBoon+";
 
@@ -162,9 +166,18 @@ public class Game {
     public ArrayList<Card> sharedStates = new ArrayList<Card>();
 
     public int tradeRouteValue = 0;
+    private int consecutiveNoBuyTurns = 0;
     public Card baneCard = null;
     public Card obeliskCard = null;
     public Card wayOfTheMouseCard = null;
+    public Card ferrymanCard = null;
+    public Card allyCard = null;
+    public HashMap<Card, Card> traitToPile = new HashMap<Card, Card>();
+    public HashMap<String, Card> pileNameToTrait = new HashMap<String, Card>();
+    public Card prophecyCard = null;
+    public int sunTokens = 0;
+    public Card riverboatCard = null;
+    public TurnPhase currentTurnPhase = TurnPhase.Action;
     public boolean firstProvinceWasGained = false;
     public boolean doMountainPassAfterThisTurn = false;
     public int firstProvinceGainedBy;
@@ -280,7 +293,12 @@ public class Game {
 		public ExtraTurnInfo(boolean canBuyCards) {
 			this.canBuyCards = canBuyCards;
 		}
+		public ExtraTurnInfo(boolean canBuyCards, boolean isVoyageTurn) {
+			this.canBuyCards = canBuyCards;
+			this.isVoyageTurn = isVoyageTurn;
+		}
 		public boolean canBuyCards = true;
+		public boolean isVoyageTurn = false;
 	}
 
     void start() throws ExitException {
@@ -327,9 +345,20 @@ public class Game {
 
             while (!gameOver) {
                 Player player = players[playersTurn];
-                boolean canBuyCards = extraTurnsInfo.isEmpty() ? true : extraTurnsInfo.remove().canBuyCards;
+                ExtraTurnInfo extraInfo = extraTurnsInfo.isEmpty() ? null : extraTurnsInfo.remove();
+                if (player.skipTurns > 0) {
+                    player.skipTurns--;
+                    if (consecutiveTurnCounter == 0) {
+                        consecutiveTurnCounter = 1;
+                    }
+                    setPlayersTurn(!extraTurnsInfo.isEmpty());
+                    continue;
+                }
+                boolean canBuyCards = (extraInfo == null) ? true : extraInfo.canBuyCards;
                 MoveContext context = new MoveContext(this, player, canBuyCards);
+                context.voyageTurn = (extraInfo != null && extraInfo.isVoyageTurn);
                 context.phase = TurnPhase.Action;
+                currentTurnPhase = TurnPhase.Action;
                 context.startOfTurn = true;
                 playerBeginTurn(player, context);
                 context.startOfTurn = false;
@@ -347,6 +376,7 @@ public class Game {
 
 
                 	context.phase = TurnPhase.Action;
+                	currentTurnPhase = TurnPhase.Action;
                 	context.returnToActionPhase = false;
                 	
                     // /////////////////////////////////
@@ -359,6 +389,7 @@ public class Game {
 	                // Buy Phase
 	                // /////////////////////////////////
 	                context.phase = TurnPhase.Buy;
+	                currentTurnPhase = TurnPhase.Buy;
                     context.totalCardsGainedInMostRecentBuyPhase = 0;
 	                playerBeginBuy(player, context);
 	                
@@ -383,15 +414,20 @@ public class Game {
                     GameEvent event = new GameEvent(GameEvent.EventType.NoBuy, context);
                     broadcastEvent(event);
                     Util.debug(player.getPlayerName() + " did not buy a card with coins:" + context.getCoinAvailableForBuy());
+                    consecutiveNoBuyTurns++;
+                } else {
+                    consecutiveNoBuyTurns = 0;
                 }
                 
                 context.phase = TurnPhase.Night;
+                currentTurnPhase = TurnPhase.Night;
                 playNight(player, context);
 
                 // /////////////////////////////////
                 // Discard, draw new hand
                 // /////////////////////////////////
                 context.phase = TurnPhase.CleanUp;
+                currentTurnPhase = TurnPhase.CleanUp;
                 player.cleanup(context);
                 
                 //clean up other players cards in play without future duration effects, e.g. Duplicate
@@ -409,6 +445,7 @@ public class Game {
 
                 if (!gameOver) {
                 	context.phase = null;
+                	currentTurnPhase = null;
                 	if (player.isControlled()) {
                 		player.stopBeingControlled();
                 	}
@@ -521,7 +558,9 @@ public class Game {
         treasures = (selectingCoins) ? player.controlPlayer.treasureCardsToPlayInOrder(context, maxCards, responsible) : player.getTreasuresInHand(context);
 
         while (treasures != null && !treasures.isEmpty() && maxCards != 0) {
+            if (context.voyageTurn && context.voyageCardsPlayedFromHand >= 3) break;
             while (!treasures.isEmpty() && maxCards != 0) {
+                if (context.voyageTurn && context.voyageCardsPlayedFromHand >= 3) break;
                 Card card = treasures.remove(0);
                 if (player.hand.contains(card)) {// this is needed due to counterfeit which trashes cards during this loop
                     card.play(context.game, context, true);
@@ -529,6 +568,7 @@ public class Game {
                     maxCards--;
                 }
             }
+            if (context.voyageTurn && context.voyageCardsPlayedFromHand >= 3) break;
             if (maxCards != 0)
             	treasures = (selectingCoins) ? player.controlPlayer.treasureCardsToPlayInOrder(context, maxCards, responsible) : player.getTreasuresInHand(context);
         }
@@ -823,6 +863,27 @@ public class Game {
             player.hand.add(player.save);
             player.save = null;
         }
+        while (!player.coastalHavenKept.isEmpty()) {
+            player.hand.add(player.coastalHavenKept.remove(0));
+        }
+        while (!player.cageReadyForHand.isEmpty()) {
+            player.hand.add(player.cageReadyForHand.remove(0));
+        }
+        while (!player.puzzleBox.isEmpty()) {
+            player.hand.add(player.puzzleBox.remove(0));
+        }
+        while (!player.deliverCards.isEmpty()) {
+            player.hand.add(player.deliverCards.remove(0));
+        }
+        while (!player.tricksterCards.isEmpty()) {
+            player.hand.add(player.tricksterCards.remove(0));
+        }
+        while (!player.foresightCards.isEmpty()) {
+            player.hand.add(player.foresightCards.remove(0));
+        }
+        while (!player.tirelessCards.isEmpty()) {
+            player.putOnTopOfDeck(player.tirelessCards.remove(0), context, true);
+        }
         
 		while (!player.faithfulHound.isEmpty()) {
 			player.hand.add(player.faithfulHound.remove(0));
@@ -842,6 +903,17 @@ public class Game {
             	drawToHand(context, Cards.wayOfTheSquirrel, player.wayOfTheSquirrelDraw - i, drawContext);
             }
         	currentPlayer.wayOfTheSquirrelDraw = 0;
+        }
+
+        for (Player currentPlayer : getPlayersInTurnOrder()) {
+            if (currentPlayer.farrierDraw > 0) {
+                MoveContext drawCtx = (currentPlayer == player) ? context : new MoveContext(this, currentPlayer);
+                PlayContext drawContext = new PlayContext();
+                for (int i = 0; i < currentPlayer.farrierDraw; ++i) {
+                    drawToHand(drawCtx, Cards.farrier, currentPlayer.farrierDraw - i, drawContext);
+                }
+                currentPlayer.farrierDraw = 0;
+            }
         }
                         
         if (cardsObtainedLastTurn[playersTurn].size() == 0 && cardInGame(Cards.baths)) {
@@ -917,6 +989,21 @@ public class Game {
 			//TODO: what about extra turn ordering (mission/possession)?
 			result.add(new ExtraTurnInfo());
 		}
+
+        if (context.voyagePlayed && consecutiveTurnCounter <= 1) {
+            result.add(new ExtraTurnInfo(true, true));
+        }
+
+        if (cardInGame(Cards.islandFolk) && player.getFavors() >= 5 && consecutiveTurnCounter <= 1) {
+            if (player.controlPlayer.islandFolk_shouldSpendFavors(context)) {
+                player.spendFavors(5, context, Cards.islandFolk);
+                result.add(new ExtraTurnInfo());
+            }
+        }
+
+        if (context.journeyBought && consecutiveTurnCounter <= 1) {
+            result.add(new ExtraTurnInfo());
+        }
         
         return result;
     }
@@ -1000,6 +1087,16 @@ public class Game {
             if (disableAi && player.isAi()) continue;
             if (!actionChains || player.controlPlayer.isAi()) {
                 action = player.controlPlayer.doAction(context);
+                if (action == null && player.controlPlayer.isAi() && context.getActions() > 0) {
+                    // AI fallback: play a Shadow card from deck if available
+                    for (Card dc : player.deck) {
+                        if (dc.is(Type.Shadow, player) && isValidAction(context, dc)) {
+                            if (dc.equals(Cards.tanuki) && player.hand.isEmpty()) continue;
+                            action = dc;
+                            break;
+                        }
+                    }
+                }
                 if (action != null) {
                     actionCards = new ArrayList<Card>();
                     actionCards.add(action);
@@ -1034,6 +1131,14 @@ public class Game {
             for (Card card : context.player.hand) {
                 if (card.is(Type.Action, context.player)) {
                     hasAction = true;
+                }
+            }
+            if (!hasAction) {
+                for (Card card : context.player.deck) {
+                    if (card.is(Type.Shadow, context.player) && card.is(Type.Action, context.player)) {
+                        hasAction = true;
+                        break;
+                    }
                 }
             }
             if (context.getActions() == 0 && context.player.getVillagers() > 0 && hasAction) {
@@ -1078,7 +1183,7 @@ public class Game {
         Card buy = null;
         do {
         	if (disableAi && player.isAi()) continue;
-            if (context.buys <= 0) break; //Player can enter buy phase with 0 or less buys after buying but not playing Villa
+            if (context.buys <= 0 && !(isProphecyActive(Cards.flourishingTrade) && context.getActions() > 0)) break; //Player can enter buy phase with 0 or less buys after buying but not playing Villa
         	buy = null;
             try {
             	playerPayOffDebt(player, context);
@@ -1243,7 +1348,11 @@ public class Game {
                || thisCard.equals(Cards.cobbler)
                || thisCard.equals(Cards.captain)
                || thisCard.equals(Cards.church)
-               || thisCard.equals(Cards.mastermind)) {
+               || thisCard.equals(Cards.mastermind)
+               || thisCard.equals(Cards.pirate)
+               || thisCard.equals(Cards.sailor)
+               || thisCard.equals(Cards.seaWitch)
+               || thisCard.equals(Cards.tidePools)) {
                 allDurationAreSimple = false;
             }
             if(thisCard.equals(Cards.haven)) {
@@ -1267,12 +1376,32 @@ public class Game {
             		durationEffectsAreCards.add(effectHasCard);
             		durationEffectsAreCards.add(false);
             	}
-            } else if (thisCard.equals(Cards.champion)) {
-            	// champion doesn't have a start of turn effect - just show as in play
+            } else if (thisCard.equals(Cards.champion)
+                    || thisCard.equals(Cards.abundance)
+                    || thisCard.equals(Cards.cage)
+                    || thisCard.equals(Cards.cutthroat)
+                    || thisCard.equals(Cards.flagship)
+                    || thisCard.equals(Cards.landingParty)
+                    || thisCard.equals(Cards.search)
+                    || thisCard.equals(Cards.secludedShrine)) {
+            	// conditional/passive duration doesn't have a start of turn effect - just show as in play
             	GameEvent event = new GameEvent(GameEvent.EventType.CardInPlay, context);
                 event.card = thisCard;
                 event.newCard = effectHasCard;
                 broadcastEvent(event);
+            } else if (thisCard.equals(Cards.grotto)) {
+                if (player.grotto.size() > 0) {
+                    durationEffects.add(cardOrEffect);
+                    durationEffects.add(player.grotto.remove(0));
+                    durationEffectsAreCards.add(effectHasCard);
+                    durationEffectsAreCards.add(false);
+                }
+            } else if (thisCard.equals(Cards.quartermaster)) {
+                allDurationAreSimple = false;
+                durationEffects.add(cardOrEffect);
+                durationEffects.add(Cards.curse);
+                durationEffectsAreCards.add(effectHasCard);
+                durationEffectsAreCards.add(false);
             } else if (thisCard.equals(Cards.crypt)) {
             	if(player.crypt.size() > 0) {
             		durationEffects.add(cardOrEffect);
@@ -1289,6 +1418,29 @@ public class Game {
             		durationEffectsAreCards.add(effectHasCard);
             		durationEffectsAreCards.add(false);
         		}
+            } else if(thisCard.equals(Cards.blockade)) {
+            	if(player.blockade.size() > 0) {
+            		durationEffects.add(cardOrEffect);
+            		durationEffects.add(player.blockade.remove(0));
+            		durationEffectsAreCards.add(effectHasCard);
+            		durationEffectsAreCards.add(false);
+        		}
+            } else if(thisCard.equals(Cards.royalGalley)) {
+                if(player.royalGalley.size() > 0) {
+                    durationEffects.add(cardOrEffect);
+                    durationEffects.add(player.royalGalley.remove(0));
+                    durationEffectsAreCards.add(effectHasCard);
+                    durationEffectsAreCards.add(false);
+                    allDurationAreSimple = false;
+                }
+            } else if(thisCard.equals(Cards.contract)) {
+                if(player.contract.size() > 0) {
+                    durationEffects.add(cardOrEffect);
+                    durationEffects.add(player.contract.remove(0));
+                    durationEffectsAreCards.add(effectHasCard);
+                    durationEffectsAreCards.add(false);
+                    allDurationAreSimple = false;
+                }
             } else if (thisCard.equals(Cards.research)) {
             	if(player.research.size() > 0) {
             		durationEffects.add(cardOrEffect);
@@ -1380,11 +1532,24 @@ public class Game {
             durationEffectsAreCards.add(false);
             durationEffectsAreCards.add(false);
         }
+        for (Card card : player.farmhands) {
+            allDurationAreSimple = false;
+            durationEffects.add(Cards.farmhands);
+            durationEffects.add(card);
+            durationEffectsAreCards.add(false);
+            durationEffectsAreCards.add(false);
+        }
         while (!player.cargoShip.isEmpty()) {
             durationEffects.add(Cards.cargoShip);
             durationEffects.add(player.cargoShip.remove(0));
             durationEffectsAreCards.add(false);
     		durationEffectsAreCards.add(false);
+        }
+        while (!player.blockade.isEmpty()) {
+            durationEffects.add(Cards.blockade);
+            durationEffects.add(player.blockade.remove(0));
+            durationEffectsAreCards.add(false);
+            durationEffectsAreCards.add(false);
         }
         while (!player.nextTurnBoons.isEmpty()) {
         	Card boon = player.nextTurnBoons.remove(0);
@@ -1516,7 +1681,7 @@ public class Game {
             if (durationEffects.get(selection+1) instanceof ArrayList<?>) {
             	setAsideCards = (ArrayList<Card>) durationEffects.get(selection+1);
             }
-            if (card2 == null) {
+            if (card2 == null && setAsideCards == null) {
                 Util.log("ERROR: duration_cardToPlay returned " + selection);
                 card2 = card;
             }
@@ -1540,6 +1705,9 @@ public class Game {
             } else if(card.equals(Cards.wayOfTheTurtle)) {
                 player.wayOfTheTurtle.remove(card2);
                 card2.play(this, context, false);
+            } else if(card.equals(Cards.farmhands)) {
+                player.farmhands.remove(card2);
+                card2.play(this, context, false);
             } else if(card.equals(Cards.horseTraders)) {
             	//BUG: this doesn't let you call estates inheriting horse trader differently
                 Card horseTrader = player.horseTraders.remove(0);
@@ -1557,7 +1725,7 @@ public class Game {
             } else if (card.equals(Cards.fair)) {
             	context.buys += 1;
             } else if(card.is(Type.Duration, player)) {
-            	if(card.equals(Cards.haven) || card.equals(Cards.cargoShip)) {
+            	if(card.equals(Cards.haven) || card.equals(Cards.cargoShip) || card.equals(Cards.blockade)) {
                     player.hand.add(card2);
                 }
                 if(card.equals(Cards.gear) || card.equals(Cards.research)
@@ -1575,6 +1743,16 @@ public class Game {
                         	player.gainNewCard(cardToGain, card, context);
                         } else {
                         	Util.playerError(player, "Cobbler error, invalid card to gain, ignoring");
+                        }
+                    }
+                }
+                if (card.equals(Cards.pirate)) {
+                    Card cardToGain = player.controlPlayer.pirate_cardToObtain(context);
+                    if (cardToGain != null) {
+                        if (cardToGain.is(Type.Treasure, player, context) && cardToGain.getCost(context) <= 6 && cardToGain.getDebtCost(context) == 0 && !cardToGain.costPotion()) {
+                            player.gainNewCard(cardToGain, card, context);
+                        } else {
+                            Util.playerError(player, "Pirate error, invalid treasure to gain, ignoring");
                         }
                     }
                 }
@@ -1629,8 +1807,20 @@ public class Game {
                 if (thisCard.getKind() == Cards.Kind.Amulet) {
                 	((CardImplAdventures) thisCard).amuletEffect(context.game, context, player, new PlayContext());
                 }
-                if (thisCard.getKind() == Cards.Kind.Dungeon) {
+                if (thisCard.getKind() == Cards.Kind.Dungeon || thisCard.getKind() == Cards.Kind.SeaWitch || thisCard.getKind() == Cards.Kind.TidePools) {
                 	((CardImpl) thisCard).discardMultiple(context, player, 2);
+                }
+                if (thisCard.getKind() == Cards.Kind.Sailor) {
+                    if (player.hand.size() > 0) {
+                        Card cardToTrash = player.controlPlayer.sailor_cardToTrash(context);
+                        if (cardToTrash != null) {
+                            if (!player.hand.contains(cardToTrash)) {
+                                Util.playerError(player, "Sailor card to trash error, trashing none.");
+                            } else {
+                                player.trashFromHand(cardToTrash, card, context);
+                            }
+                        }
+                    }
                 }    
                 if (thisCard.getKind() == Cards.Kind.Ghost) {
                 	player.ghost.remove(card2);
@@ -1675,6 +1865,150 @@ public class Game {
                     if (cardToPlay.is(Type.Duration, player)) {
                     	((CardImpl)card).multiplyCard(cardToPlay);
                     }
+                }
+                if (card.equals(Cards.royalGalley) || card.equals(Cards.contract)) {
+                    if (card2 != null && !card2.equals(Cards.curse)) {
+                        card2.play(this, context, false);
+                    }
+                }
+                if (card.equals(Cards.highwayman)) {
+                    if (player.isInPlay(card)) {
+                        player.playedCards.remove(player.playedCards.indexOf(card.getId()));
+                        player.discard(card, card, context);
+                    }
+                    PlayContext hwDraw = new PlayContext();
+                    for (int i = 0; i < 3; i++) {
+                        drawToHand(context, card, 3 - i, hwDraw);
+                    }
+                }
+                if (card.equals(Cards.importer)) {
+                    Card toGain = player.controlPlayer.importer_cardToGain(context);
+                    if (toGain != null && toGain.getCost(context) <= 5 && toGain.getDebtCost(context) == 0 && !toGain.costPotion()) {
+                        player.gainNewCard(toGain, card, context);
+                    }
+                }
+                if (card.equals(Cards.garrison)) {
+                    int tokens = player.garrisonTokens.isEmpty() ? 0 : player.garrisonTokens.remove(0);
+                    PlayContext gDraw = new PlayContext();
+                    for (int i = 0; i < tokens; i++) {
+                        drawToHand(context, card, tokens - i, gDraw);
+                    }
+                }
+                if (card.equals(Cards.stronghold)) {
+                    PlayContext sDraw = new PlayContext();
+                    for (int i = 0; i < 3; i++) {
+                        drawToHand(context, card, 3 - i, sDraw);
+                    }
+                }
+                if (card.equals(Cards.conjurer)) {
+                    if (player.isInPlay(card)) {
+                        player.playedCards.remove(player.playedCards.indexOf(card.getId()));
+                        player.hand.add(card);
+                    }
+                }
+                // Plunder Duration resolutions
+                if (card.equals(Cards.amphora)) {
+                    context.buys += 1;
+                    context.addCoins(3, card, new PlayContext());
+                }
+                if (card.equals(Cards.endlessChalice)) {
+                    context.buys += 1;
+                    context.addCoins(1, card, new PlayContext());
+                }
+                if (card.equals(Cards.jewels)) {
+                    if (player.isInPlay(card)) {
+                        player.playedCards.remove(player.playedCards.indexOf(card.getId()));
+                        player.deck.add(card);
+                    }
+                }
+                if (card.equals(Cards.cabinBoy)) {
+                    Player.CabinBoyOption[] opts = Player.CabinBoyOption.values();
+                    Player.CabinBoyOption chosen = player.controlPlayer.cabinBoy_chooseOption(context, opts);
+                    if (chosen == Player.CabinBoyOption.TrashForDuration && player.isInPlay(card)) {
+                        player.trashFromPlay(card, card, context);
+                        Card toGain = player.controlPlayer.cabinBoy_cardToGain(context);
+                        if (toGain != null && toGain.is(Type.Duration, player) && Cards.isSupplyCard(toGain)) {
+                            player.gainNewCard(toGain, card, context);
+                        }
+                    } else {
+                        context.addCoins(2, card, new PlayContext());
+                    }
+                }
+                if (card.equals(Cards.crew)) {
+                    if (player.isInPlay(card)) {
+                        player.playedCards.remove(player.playedCards.indexOf(card.getId()));
+                        player.putOnTopOfDeck(card, context, true);
+                    }
+                }
+                if (card.equals(Cards.enlarge)) {
+                    CardImplPlunder.doEnlargeRemodel(this, context, player, card);
+                }
+                if (card.equals(Cards.gondola)) {
+                    context.addCoins(2, card, new PlayContext());
+                }
+                if (card.equals(Cards.grotto) && setAsideCards != null) {
+                    int n = setAsideCards.size();
+                    for (Card sc : setAsideCards) {
+                        player.discard(sc, card, context);
+                    }
+                    PlayContext gDraw = new PlayContext();
+                    for (int i = 0; i < n; i++) {
+                        drawToHand(context, card, n - i, gDraw);
+                    }
+                }
+                if (card.equals(Cards.quartermaster)) {
+                    ArrayList<Card> qList = player.quartermaster.isEmpty() ? null : player.quartermaster.get(0);
+                    if (qList == null) {
+                        qList = new ArrayList<Card>();
+                        player.quartermaster.add(qList);
+                    }
+                    Player.QuartermasterOption[] opts = qList.isEmpty()
+                            ? new Player.QuartermasterOption[] { Player.QuartermasterOption.GainAndSetAside }
+                            : Player.QuartermasterOption.values();
+                    Player.QuartermasterOption chosen = player.controlPlayer.quartermaster_chooseOption(context, opts);
+                    if (chosen == Player.QuartermasterOption.TakeToHand && !qList.isEmpty()) {
+                        Card taken = player.controlPlayer.quartermaster_cardToTake(context, qList.toArray(new Card[0]));
+                        if (taken == null || !qList.contains(taken)) taken = qList.get(0);
+                        qList.remove(taken);
+                        player.hand.add(taken);
+                    } else {
+                        Card toGain = player.controlPlayer.quartermaster_cardToGain(context);
+                        if (toGain != null && toGain.getCost(context) <= 4 && toGain.getDebtCost(context) == 0 && !toGain.costPotion()) {
+                            Card gained = player.gainNewCard(toGain, card, context);
+                            if (gained != null && player.discard.remove(gained)) {
+                                qList.add(gained);
+                            }
+                        }
+                    }
+                }
+                if (card.equals(Cards.rope)) {
+                    drawToHand(context, card, 1, new PlayContext());
+                    if (!player.hand.isEmpty()) {
+                        Card toTrash = player.controlPlayer.rope_cardToTrash(context);
+                        if (toTrash != null && player.hand.contains(toTrash)) {
+                            player.trashFromHand(toTrash, card, context);
+                        }
+                    }
+                }
+                if (card.equals(Cards.siren)) {
+                    PlayContext sDraw = new PlayContext();
+                    while (player.hand.size() < 8) {
+                        if (!drawToHand(context, card, 8 - player.hand.size(), sDraw)) break;
+                    }
+                }
+                if (card.equals(Cards.taskmaster)) {
+                    context.addActions(1, card);
+                    context.addCoins(1, card, new PlayContext());
+                    // Will re-register for next turn if a $5 card is gained this turn
+                }
+                // Rising Sun Duration resolutions
+                if (card.equals(Cards.riverboat)) {
+                    if (riverboatCard != null) {
+                        riverboatCard.play(this, context, false, true, false);
+                    }
+                }
+                if (card.equals(Cards.samurai)) {
+                    context.addCoins(1, card, new PlayContext());
                 }
             } else if(card.isCallableWhenTurnStarts()) {
             	numOptionalItems -= 2;
@@ -1721,6 +2055,209 @@ public class Game {
 		        // loop while we still have cards to call
 	        } while (toCall != null && !callableCards.isEmpty());
         }
+
+        while (player.getCardInHand(Cards.clerk) != null && player.controlPlayer.clerk_shouldPlay(context)) {
+            player.getCardInHand(Cards.clerk).play(this, context, true);
+        }
+
+        // Biding Time (Rising Sun Prophecy): put set-aside hand back into hand at start of turn
+        while (!player.bidingTimeCards.isEmpty()) {
+            player.hand.add(player.bidingTimeCards.remove(0));
+        }
+
+        // Prepare (Plunder Event): play set-aside Actions and Treasures, discard rest
+        while (!player.prepareCards.isEmpty()) {
+            ArrayList<Card> pHand = player.prepareCards.remove(0);
+            for (Card pc : pHand) {
+                if (pc.is(Type.Action, player) || pc.is(Type.Treasure, player, context)) {
+                    pc.play(this, context, false);
+                } else {
+                    player.discard(pc, Cards.prepare, context);
+                }
+            }
+        }
+
+        // Hasty & Patient (Plunder Traits) & Rapid Expansion (Rising Sun Prophecy): play set-aside cards
+        while (!player.hastyCards.isEmpty()) {
+            Card hc = player.hastyCards.remove(0);
+            hc.play(this, context, false);
+        }
+        while (!player.patientCards.isEmpty()) {
+            Card pc = player.patientCards.remove(0);
+            pc.play(this, context, false);
+        }
+        while (!player.rapidExpansionCards.isEmpty()) {
+            Card rc = player.rapidExpansionCards.remove(0);
+            rc.play(this, context, false);
+        }
+
+        // Shaman (Plunder): in games using this, at start of turn, gain a card from trash costing up to $6
+        if (cardInGame(Cards.shaman)) {
+            ArrayList<Card> trashCandidates = new ArrayList<Card>();
+            for (Card tc : trashPile) {
+                if (tc.getCost(context) <= 6 && tc.getDebtCost(context) == 0 && !tc.costPotion()) {
+                    trashCandidates.add(tc);
+                }
+            }
+            if (!trashCandidates.isEmpty()) {
+                Card chosen = player.controlPlayer.shaman_cardToGainFromTrash(context, trashCandidates.toArray(new Card[0]));
+                if (chosen == null || !trashCandidates.contains(chosen)) {
+                    chosen = trashCandidates.get(0);
+                }
+                int tIdx = trashPile.indexOf(chosen);
+                if (tIdx >= 0) {
+                    Card gained = trashPile.remove(tIdx);
+                    player.gainCardAlreadyInPlay(gained, Cards.shaman, context);
+                }
+            }
+        }
+
+        // Shy (Plunder Trait): at start of turn, may discard one Shy card for +2 Cards
+        if (cardInGame(Cards.shy)) {
+            Card shyInHand = null;
+            for (Card c : player.hand) {
+                if (hasTrait(c, Cards.shy)) {
+                    shyInHand = c;
+                    break;
+                }
+            }
+            if (shyInHand != null && player.controlPlayer.shy_shouldDiscard(context, shyInHand)) {
+                player.hand.remove(shyInHand);
+                player.discard(shyInHand, Cards.shy, context);
+                PlayContext shyDraw = new PlayContext();
+                drawToHand(context, Cards.shy, 2, shyDraw);
+                drawToHand(context, Cards.shy, 1, shyDraw);
+            }
+        }
+
+        // Kind Emperor (Rising Sun Prophecy): at start of turn, gain an Action to hand
+        if (isProphecyActive(Cards.kindEmperor)) {
+            Card toGain = player.controlPlayer.kindEmperor_actionToGain(context);
+            if (toGain != null && toGain.is(Type.Action, player) && Cards.isSupplyCard(toGain)) {
+                Card gained = player.gainNewCard(toGain, Cards.kindEmperor, context);
+                if (gained != null && player.discard.remove(gained)) {
+                    player.hand.add(gained);
+                }
+            }
+        }
+
+        // Sickness (Rising Sun Prophecy): at start of turn, choose one: gain a Curse onto deck, or discard 3 cards
+        if (isProphecyActive(Cards.sickness)) {
+            Player.SicknessOption chosen = player.controlPlayer.sickness_chooseOption(context, Player.SicknessOption.values());
+            if (chosen == Player.SicknessOption.DiscardThree) {
+                if (player.hand.size() <= 3) {
+                    while (!player.hand.isEmpty()) {
+                        player.discard(player.hand.remove(0), Cards.sickness, context);
+                    }
+                } else {
+                    Card[] toDiscard = player.controlPlayer.sickness_cardsToDiscard(context);
+                    int discarded = 0;
+                    if (toDiscard != null) {
+                        for (Card dc : toDiscard) {
+                            if (discarded >= 3) break;
+                            if (player.hand.contains(dc)) {
+                                player.hand.remove(dc);
+                                player.discard(dc, Cards.sickness, context);
+                                discarded++;
+                            }
+                        }
+                    }
+                    while (discarded < 3 && !player.hand.isEmpty()) {
+                        player.discard(player.hand.remove(0), Cards.sickness, context);
+                        discarded++;
+                    }
+                }
+            } else {
+                Card curseGained = player.gainNewCard(Cards.curse, Cards.sickness, context);
+                if (curseGained != null && player.discard.remove(curseGained)) {
+                    player.putOnTopOfDeck(curseGained, context, true);
+                }
+            }
+        }
+
+        // Start-of-turn Allies
+        if (cardInGame(Cards.gangOfPickpockets)) {
+            boolean paid = false;
+            if (player.getFavors() >= 1 && player.getHand().size() > 4) {
+                if (player.controlPlayer.gangOfPickpockets_shouldSpendFavor(context)) {
+                    player.spendFavors(1, context, Cards.gangOfPickpockets);
+                    paid = true;
+                }
+            }
+            if (!paid && player.getHand().size() > 4) {
+                ((CardImpl) Cards.gangOfPickpockets).discardMultiple(context, player, player.getHand().size() - 4);
+            }
+        }
+        if (cardInGame(Cards.mountainFolk) && player.getFavors() >= 5) {
+            if (player.controlPlayer.mountainFolk_shouldSpendFavors(context)) {
+                player.spendFavors(5, context, Cards.mountainFolk);
+                PlayContext mfDraw = new PlayContext();
+                for (int i = 0; i < 3; i++) {
+                    drawToHand(context, Cards.mountainFolk, 3 - i, mfDraw);
+                }
+            }
+        }
+        if (cardInGame(Cards.craftersGuild) && player.getFavors() >= 2) {
+            Card toGain = player.controlPlayer.craftersGuild_cardToGain(context);
+            if (toGain != null && toGain.getCost(context) <= 4 && toGain.getDebtCost(context) == 0 && !toGain.costPotion()) {
+                player.spendFavors(2, context, Cards.craftersGuild);
+                Card gained = player.gainNewCard(toGain, Cards.craftersGuild, context);
+                if (gained != null && player.discard.contains(gained)) {
+                    player.discard.remove(gained);
+                    player.putOnTopOfDeck(gained, context, true);
+                }
+            }
+        }
+        if (cardInGame(Cards.forestDwellers) && player.getFavors() >= 1) {
+            if (player.controlPlayer.forestDwellers_shouldSpendFavor(context)) {
+                player.spendFavors(1, context, Cards.forestDwellers);
+                ArrayList<Card> topCards = new ArrayList<Card>();
+                for (int i = 0; i < 3; i++) {
+                    Card c = draw(context, Cards.forestDwellers, 3 - i);
+                    if (c != null) topCards.add(c);
+                }
+                if (!topCards.isEmpty()) {
+                    Card[] toDiscard = player.controlPlayer.forestDwellers_cardsToDiscard(context, topCards.toArray(new Card[0]));
+                    if (toDiscard != null) {
+                        for (Card d : toDiscard) {
+                            if (topCards.remove(d)) {
+                                player.discard(d, Cards.forestDwellers, context);
+                            }
+                        }
+                    }
+                    if (topCards.size() == 1) {
+                        player.putOnTopOfDeck(topCards.get(0), context, false);
+                    } else if (topCards.size() > 1) {
+                        Card[] ordered = player.controlPlayer.topOfDeck_orderCards(context, topCards.toArray(new Card[0]));
+                        for (int i = ordered.length - 1; i >= 0; i--) {
+                            player.putOnTopOfDeck(ordered[i], context, false);
+                        }
+                    }
+                }
+            }
+        }
+        if (cardInGame(Cards.caveDwellers)) {
+            while (player.getFavors() >= 1 && player.getHand().size() > 0) {
+                Card toDiscard = player.controlPlayer.caveDwellers_cardToDiscard(context);
+                if (toDiscard == null || !player.hand.contains(toDiscard)) break;
+                player.spendFavors(1, context, Cards.caveDwellers);
+                player.hand.remove(toDiscard);
+                player.discard(toDiscard, Cards.caveDwellers, context);
+                drawToHand(context, Cards.caveDwellers, 1, new PlayContext());
+            }
+        }
+        if (cardInGame(Cards.desertGuides)) {
+            while (player.getFavors() >= 1 && player.controlPlayer.desertGuides_shouldSpendFavor(context)) {
+                player.spendFavors(1, context, Cards.desertGuides);
+                while (player.hand.size() > 0) {
+                    player.discard(player.hand.remove(0), Cards.desertGuides, context);
+                }
+                PlayContext dgDraw = new PlayContext();
+                for (int i = 0; i < 5; i++) {
+                    drawToHand(context, Cards.desertGuides, 5 - i, dgDraw);
+                }
+            }
+        }
     }
 
     protected void playerBeginBuy(Player player, MoveContext context) {
@@ -1739,6 +2276,89 @@ public class Game {
     	if (context.game.hasState(player, Cards.treasureChest)) {
     		player.gainNewCard(Cards.gold, Cards.treasureChest, context);
     	}
+        // Start-of-Buy-phase Allies
+        if (cardInGame(Cards.leagueOfBankers)) {
+            int bonus = player.getFavors() / 4;
+            if (bonus > 0) {
+                context.addCoins(bonus, Cards.leagueOfBankers, new PlayContext());
+            }
+        }
+        if (cardInGame(Cards.familyOfInventors) && player.getFavors() >= 1) {
+            ArrayList<Card> validPiles = new ArrayList<Card>();
+            for (CardPile pile : placeholderPiles.values()) {
+                if (pile.isSupply() && !pile.isEmpty() && !pile.topCard().is(Type.Victory, player)) {
+                    validPiles.add(pile.topCard());
+                }
+            }
+            if (!validPiles.isEmpty()) {
+                Card chosen = player.controlPlayer.familyOfInventors_pileToReduce(context, validPiles.toArray(new Card[0]));
+                if (chosen != null) {
+                    CardPile pile = getPile(chosen);
+                    if (pile != null && pile.isSupply() && !pile.isEmpty() && !pile.topCard().is(Type.Victory, player)) {
+                        player.spendFavors(1, context, Cards.familyOfInventors);
+                        pile.addFavorToken();
+                    }
+                }
+            }
+        }
+        if (cardInGame(Cards.peacefulCult) && player.getFavors() >= 1 && player.getHand().size() > 0) {
+            int maxTrash = Math.min(player.getHand().size(), player.getFavors());
+            Card[] toTrash = player.controlPlayer.peacefulCult_cardsToTrash(context, maxTrash);
+            if (toTrash != null && toTrash.length > 0) {
+                int count = 0;
+                ArrayList<Card> actualTrash = new ArrayList<Card>();
+                for (Card c : toTrash) {
+                    if (count >= maxTrash) break;
+                    if (player.hand.contains(c)) {
+                        actualTrash.add(c);
+                        count++;
+                    }
+                }
+                if (!actualTrash.isEmpty()) {
+                    player.spendFavors(actualTrash.size(), context, Cards.peacefulCult);
+                    for (Card c : actualTrash) {
+                        player.trashFromHand(c, Cards.peacefulCult, context);
+                    }
+                }
+            }
+        }
+        if (cardInGame(Cards.woodworkersGuild) && player.getFavors() >= 1) {
+            boolean hasAction = false;
+            for (Card c : player.getHand()) {
+                if (c.is(Type.Action, player)) {
+                    hasAction = true;
+                    break;
+                }
+            }
+            if (hasAction) {
+                Card toTrash = player.controlPlayer.woodworkersGuild_cardToTrash(context);
+                if (toTrash != null && player.hand.contains(toTrash) && toTrash.is(Type.Action, player)) {
+                    player.spendFavors(1, context, Cards.woodworkersGuild);
+                    if (player.trashFromHand(toTrash, Cards.woodworkersGuild, context)) {
+                        Card toGain = player.controlPlayer.woodworkersGuild_cardToGain(context);
+                        if (toGain != null && toGain.is(Type.Action, player)) {
+                            player.gainNewCard(toGain, Cards.woodworkersGuild, context);
+                        }
+                    }
+                }
+            }
+        }
+        if (cardInGame(Cards.marketTowns)) {
+            while (player.getFavors() >= 1) {
+                boolean hasValidAction = false;
+                for (Card c : player.getHand()) {
+                    if (isValidAction(context, c)) {
+                        hasValidAction = true;
+                        break;
+                    }
+                }
+                if (!hasValidAction) break;
+                Card toPlay = player.controlPlayer.marketTowns_cardToPlay(context);
+                if (toPlay == null || !isValidAction(context, toPlay)) break;
+                player.spendFavors(1, context, Cards.marketTowns);
+                toPlay.play(this, context, true);
+            }
+        }
     }
     
     private void arena(Player player, MoveContext context) {
@@ -2241,9 +2861,26 @@ public class Game {
             return false;
         }
 
+        if (context.voyageTurn && context.voyageCardsPlayedFromHand >= 3) {
+            return false;
+        }
+
+        if (warlordAttacks(context.player) && context.countCardsInPlayByName(action) >= 2) {
+            return false;
+        }
+
         for (Card card : context.getPlayer().hand) {
             if (action.equals(card)) {
                 return true;
+            }
+        }
+
+        // Shadow cards (Rising Sun) can be played from deck as if in hand
+        if (action.is(Type.Shadow, context.player)) {
+            for (Card card : context.getPlayer().deck) {
+                if (action.equals(card)) {
+                    return true;
+                }
             }
         }
 
@@ -2256,6 +2893,10 @@ public class Game {
         }
 
         if (!(nightCard.is(Type.Night, context.player))) {
+            return false;
+        }
+
+        if (context.voyageTurn && context.voyageCardsPlayedFromHand >= 3) {
             return false;
         }
 
@@ -2332,6 +2973,12 @@ public class Game {
         if (card.equals(Cards.grandMarket) && (context.countCardsInPlay(Cards.copper) > 0)) {
             return false;
         }
+        if (card.equals(Cards.launch) && context.launchBought) {
+            return false;
+        }
+        if (card.equals(Cards.continueEvent) && context.continueBought) {
+            return false;
+        }
 
         int cost = card.getCost(context);
 
@@ -2350,9 +2997,15 @@ public class Game {
     Card playBuy(MoveContext context, Card buy) {
         Player player = context.getPlayer();
         
-        // expend buys
+        // expend buys (Flourishing Trade allows spending an Action as a Buy)
         if (!context.blackMarketBuyPhase) {
-            context.buys--;
+            if (context.buys > 0) {
+                context.buys--;
+            } else if (isProphecyActive(Cards.flourishingTrade) && context.getActions() > 0) {
+                context.spendAction();
+            } else {
+                context.buys--;
+            }
         }
         
         // pay cost
@@ -2735,6 +3388,18 @@ public class Game {
 	                break;
 	        }
         }
+        if (!result && consecutiveNoBuyTurns >= 60) {
+            boolean allAi = true;
+            for (Player p : players) {
+                if (p != null && !p.isAi()) {
+                    allAi = false;
+                    break;
+                }
+            }
+            if (allAi) {
+                result = true;
+            }
+        }
         
         //TODO: for now we're being dynamic with this 
     	//      (e.g. if someone possesses the next player and causes them to buy Fleet, they would get a Fleet turn)
@@ -3063,6 +3728,13 @@ public class Game {
         cardSequence = 1;
         baneCard = null;
         wayOfTheMouseCard = null;
+        ferrymanCard = null;
+        allyCard = null;
+        traitToPile.clear();
+        pileNameToTrait.clear();
+        prophecyCard = null;
+        sunTokens = 0;
+        riverboatCard = null;
         firstProvinceWasGained = false;
         doMountainPassAfterThisTurn = false;
 
@@ -3152,21 +3824,6 @@ public class Game {
             players[i].newGame(context);
             players[i].initCards();
 
-            context = new MoveContext(this, players[i]);
-            String s = cardListText + "\n---------------\n\n";
-            
-            if (platColonyPassedIn || chanceForPlatColony > 0.9999) {
-                s += "Platinum/Colony included...\n";
-            } else if (platColonyNotPassedIn || Math.round(chanceForPlatColony * 100) == 0) {
-                s += "Platinum/Colony not included...\n";
-            } else {
-                s += "Chance for Platinum/Colony\n   " + (Math.round(chanceForPlatColony * 100)) + "% ... " + (isPlatInGame() ? "included\n" : "not included\n");
-            }
-
-            if (baneCard != null) {
-                s += "Bane card: " + baneCard.getName() + "\n";
-            }
-
             // When Baker is included in the game, each Player starts with 1 coin token on Coffers mat
             if (bakerInPlay)
             {
@@ -3185,20 +3842,37 @@ public class Game {
             {
                 players[i].flipJourneyToken(null);
             }
+        }
 
-            if (sheltersPassedIn || chanceForShelters > 0.9999) {
-                s += "Shelters included...\n";
-            } else if (sheltersNotPassedIn || Math.round(chanceForShelters * 100) == 0) {
-                s += "Shelters not included...\n";
-            }
-            else {
-                s += "Chance for Shelters\n   " + (Math.round(chanceForShelters * 100)) + "% ... " + (sheltersInPlay ? "included\n" : "not included\n");
-            }
+        // Broadcast GameStarting only after all players have initialized and registered their
+        // RemotePlayer sockets with VDomServer, avoiding a deadlock when 2+ human players join.
+        String startSummary = cardListText + "\n---------------\n\n";
+        if (platColonyPassedIn || chanceForPlatColony > 0.9999) {
+            startSummary += "Platinum/Colony included...\n";
+        } else if (platColonyNotPassedIn || Math.round(chanceForPlatColony * 100) == 0) {
+            startSummary += "Platinum/Colony not included...\n";
+        } else {
+            startSummary += "Chance for Platinum/Colony\n   " + (Math.round(chanceForPlatColony * 100)) + "% ... " + (isPlatInGame() ? "included\n" : "not included\n");
+        }
 
-            s += unfoundCardText;
-            context.message = s;
+        if (baneCard != null) {
+            startSummary += "Bane card: " + baneCard.getName() + "\n";
+        }
+
+        if (sheltersPassedIn || chanceForShelters > 0.9999) {
+            startSummary += "Shelters included...\n";
+        } else if (sheltersNotPassedIn || Math.round(chanceForShelters * 100) == 0) {
+            startSummary += "Shelters not included...\n";
+        } else {
+            startSummary += "Chance for Shelters\n   " + (Math.round(chanceForShelters * 100)) + "% ... " + (sheltersInPlay ? "included\n" : "not included\n");
+        }
+
+        startSummary += unfoundCardText;
+
+        for (int i = 0; i < numPlayers; i++) {
+            MoveContext context = new MoveContext(this, players[i]);
+            context.message = startSummary;
             broadcastEvent(new GameEvent(GameEvent.EventType.GameStarting, context));
-
         }
     }
 
@@ -3235,6 +3909,26 @@ public class Game {
                 player.discard(takeFromPile(Cards.estate), null, null);
             }
 
+            // Inherited (Plunder Trait): replace 1 starting card with an Inherited card before initial draw
+            if (cardInGame(Cards.inherited)) {
+                Card inheritedPile = getTraitPile(Cards.inherited);
+                if (inheritedPile != null && !isPileEmpty(inheritedPile)) {
+                    MoveContext initCtx = new MoveContext(this, player);
+                    Card toReplace = player.controlPlayer.inherited_startingCardToReplace(initCtx, inheritedPile);
+                    if (toReplace == null || !player.discard.contains(toReplace)) {
+                        toReplace = player.discard.contains(Cards.estate) ? Cards.estate : (player.discard.isEmpty() ? null : player.discard.get(0));
+                    }
+                    if (toReplace != null && player.discard.remove(toReplace)) {
+                        CardPile retPile = getGamePile(toReplace);
+                        if (retPile != null) retPile.addCard(toReplace);
+                        Card inheritedCard = takeFromPile(inheritedPile);
+                        if (inheritedCard != null) {
+                            player.discard(inheritedCard, null, null);
+                        }
+                    }
+                }
+            }
+
             if (!equalStartHands || i == 0) {
                 PlayContext drawContext = new PlayContext();
                 while (player.hand.size() < 5)
@@ -3248,6 +3942,17 @@ public class Game {
                     player.hand.add(card);
                 }
                 player.replenishDeck(null, null, 0);
+            }
+        }
+
+        // Allies setup: 1 starting Favor if any Liaison is in the game, plus +4 Favors if Importer is in play
+        int startingFavors = hasLiaisonInGame() ? 1 : 0;
+        if (cardInGame(Cards.importer)) {
+            startingFavors += 4;
+        }
+        if (startingFavors > 0) {
+            for (int i = 0; i < numPlayers; i++) {
+                players[i].gainFavors(startingFavors, null, null);
             }
         }
 
@@ -3357,6 +4062,10 @@ public class Game {
                 boolean bane = false;
                 boolean obelisk = false;
                 boolean wayOfTheMouse = false;
+                boolean ferryman = false;
+                boolean ally = false;
+                boolean trait = false;
+                boolean prophecy = false;
                 boolean blackMarket = false;
 
                 if(cardName.startsWith(BANE)) {
@@ -3370,6 +4079,22 @@ public class Game {
                 if(cardName.startsWith(WAY_OF_THE_MOUSE)) {
                 	wayOfTheMouse = true;
                     cardName = cardName.substring(WAY_OF_THE_MOUSE.length());
+                }
+                if(cardName.startsWith(FERRYMAN)) {
+                    ferryman = true;
+                    cardName = cardName.substring(FERRYMAN.length());
+                }
+                if(cardName.startsWith(ALLY)) {
+                    ally = true;
+                    cardName = cardName.substring(ALLY.length());
+                }
+                if(cardName.startsWith(TRAIT)) {
+                    trait = true;
+                    cardName = cardName.substring(TRAIT.length());
+                }
+                if(cardName.startsWith(PROPHECY)) {
+                    prophecy = true;
+                    cardName = cardName.substring(PROPHECY.length());
                 }
                 if(cardName.startsWith(BLACKMARKET)) {
                     blackMarket = true;
@@ -3388,7 +4113,7 @@ public class Game {
                 		 druidBoons.add(card.instantiate());
                 	 continue;
                 }
-                String s = cardName.replace("/", "").replace(" ", "");
+                String s = cardName.replace("/", "").replace(" ", "").replace("'", "").replace("-", "");
                 for (Card c : Cards.actionCards) {
                     if(c.getSafeName().equalsIgnoreCase(s)) {
                         card = c;
@@ -3414,6 +4139,24 @@ public class Game {
                     }
                 }
                 for (Card c : Cards.wayCards) {
+                    if(c.getSafeName().equalsIgnoreCase(s)) {
+                        card = c;
+                        break;
+                    }
+                }
+                for (Card c : Cards.allyCards) {
+                    if(c.getSafeName().equalsIgnoreCase(s)) {
+                        card = c;
+                        break;
+                    }
+                }
+                for (Card c : Cards.traitCards) {
+                    if(c.getSafeName().equalsIgnoreCase(s)) {
+                        card = c;
+                        break;
+                    }
+                }
+                for (Card c : Cards.prophecyCards) {
                     if(c.getSafeName().equalsIgnoreCase(s)) {
                         card = c;
                         break;
@@ -3451,6 +4194,15 @@ public class Game {
                 if(card != null && wayOfTheMouse) {
                     wayOfTheMouseCard = card;
                 }
+                if(card != null && ferryman) {
+                    ferrymanCard = card;
+                }
+                if(card != null && (ally || card.is(Type.Ally))) {
+                    allyCard = card;
+                }
+                if(card != null && (prophecy || card.is(Type.Prophecy))) {
+                    prophecyCard = card;
+                }
                 if(card != null && blackMarket) {
                     blackMarketPile.add(card);
                 }
@@ -3458,7 +4210,9 @@ public class Game {
                     card = Cards.virtualKnight;
                 }
 
-                if(card != null && !piles.containsKey(card.getName())) {
+                if(card != null && ferryman) {
+                    // Ferryman setup card is added as a non-Supply pile below
+                } else if(card != null && !piles.containsKey(card.getName())) {
                     addPile(card);
                     added += 1;
                 } else if ( s.equalsIgnoreCase(Cards.curse.getSafeName()) ||
@@ -3552,6 +4306,11 @@ public class Game {
             if (cardSet.getWayOfTheMouseCard() != null) {
             	this.wayOfTheMouseCard = cardSet.getWayOfTheMouseCard();
             	addPile(wayOfTheMouseCard, 1, false, false, false);
+            }
+            if (cardSet.getFerrymanCard() != null) {
+                this.ferrymanCard = cardSet.getFerrymanCard();
+                int pileCount = ferrymanCard.is(Type.Victory) ? victoryCardPileSize : kingdomCardPileSize;
+                addPile(ferrymanCard, pileCount, false);
             }
         }
 
@@ -3835,6 +4594,13 @@ public class Game {
             addPile(Cards.trustySteed, 1, false);
         }
 
+        if (piles.containsKey(Cards.joust.getName()) && !piles.containsKey(Cards.coronet.getName())) {
+            int rewardCount = (numPlayers <= 2) ? 1 : 2;
+            for (Card reward : Cards.rewardCards) {
+                addPile(reward, rewardCount, false);
+            }
+        }
+
         // If Bandit Camp, Pillage, or Marauder is in play, we'll need Spoils (non-supply)
         if (piles.containsKey(Cards.banditCamp.getName()) ||
             piles.containsKey(Cards.pillage.getName()) ||
@@ -4000,6 +4766,127 @@ public class Game {
         	}
     		
     	}
+
+        // Setup for Ferryman
+        if (piles.containsKey(Cards.ferryman.getName())) {
+            if (ferrymanCard == null) {
+                ArrayList<Card> candidates = new ArrayList<Card>();
+                for (Card c : Cards.actionCards) {
+                    if (!cardInGame(c) && CardSet.isValidFerrymanCard(c)) {
+                        candidates.add(c);
+                    }
+                }
+                if (!candidates.isEmpty()) {
+                    ferrymanCard = candidates.get(rand.nextInt(candidates.size()));
+                }
+            }
+            if (ferrymanCard != null && !piles.containsKey(ferrymanCard.getName())) {
+                int pileCount = ferrymanCard.is(Type.Victory) ? victoryCardPileSize : kingdomCardPileSize;
+                addPile(ferrymanCard, pileCount, false);
+            }
+        }
+
+        // Setup for Allies (if any Liaison is in the game, deal 1 Ally)
+        if (hasLiaisonInGame()) {
+            if (allyCard == null) {
+                for (CardPile pile : placeholderPiles.values()) {
+                    if (pile.placeholderCard().is(Type.Ally)) {
+                        allyCard = pile.placeholderCard().getTemplateCard();
+                        break;
+                    }
+                }
+            }
+            if (allyCard == null && !Cards.allyCards.isEmpty()) {
+                allyCard = Cards.allyCards.get(rand.nextInt(Cards.allyCards.size()));
+            }
+            if (allyCard != null && !piles.containsKey(allyCard.getName())) {
+                addPile(allyCard);
+            }
+        }
+
+        // Setup for Plunder Traits: assign each Trait in game to a distinct Kingdom Action or Treasure pile
+        ArrayList<Card> traitsInGame = new ArrayList<Card>();
+        for (CardPile pile : placeholderPiles.values()) {
+            if (pile.placeholderCard().is(Type.Trait)) {
+                traitsInGame.add(pile.placeholderCard().getTemplateCard());
+            }
+        }
+        if (!traitsInGame.isEmpty()) {
+            ArrayList<Card> eligiblePiles = new ArrayList<Card>();
+            for (CardPile pile : placeholderPiles.values()) {
+                Card ph = pile.placeholderCard().getTemplateCard();
+                if (pile.isSupply() && Cards.isKingdomCard(ph) && (ph.is(Type.Action) || ph.is(Type.Treasure))) {
+                    eligiblePiles.add(ph);
+                }
+            }
+            Collections.shuffle(eligiblePiles, rand);
+            int idx = 0;
+            for (Card tr : traitsInGame) {
+                if (idx >= eligiblePiles.size()) break;
+                Card targetPile = eligiblePiles.get(idx++);
+                traitToPile.put(tr, targetPile);
+                pileNameToTrait.put(targetPile.getName(), tr);
+            }
+        }
+
+        // Setup for Plunder Loot deck (30 cards: 2 copies of each of the 15 Loot cards, shuffled face down)
+        if (needsLootDeck() && !piles.containsKey(Cards.virtualLoot.getName())) {
+            addPile(Cards.virtualLoot, 30, false);
+        }
+
+        // Setup for Rising Sun Riverboat: set aside an unused non-Duration Action card costing $5
+        if (cardInGame(Cards.riverboat)) {
+            ArrayList<Card> candidates = new ArrayList<Card>();
+            for (Card c : Cards.actionCards) {
+                if (!piles.containsKey(c.getName()) && !c.isPlaceholderCard()
+                        && c.is(Type.Action) && !c.is(Type.Duration)
+                        && c.getCost(null) == 5 && c.getDebtCost(null) == 0 && !c.costPotion()
+                        && !Cards.variablePileCardToRandomizer.containsKey(c)) {
+                    candidates.add(c);
+                }
+            }
+            if (!candidates.isEmpty()) {
+                riverboatCard = candidates.get(rand.nextInt(candidates.size())).instantiate();
+            }
+        }
+
+        // Setup for Rising Sun Prophecies (if any Omen is in the game, deal 1 Prophecy with Sun tokens)
+        if (hasOmenInGame() || prophecyCard != null) {
+            if (prophecyCard == null) {
+                for (CardPile pile : placeholderPiles.values()) {
+                    if (pile.placeholderCard().is(Type.Prophecy)) {
+                        prophecyCard = pile.placeholderCard().getTemplateCard();
+                        break;
+                    }
+                }
+            }
+            if (prophecyCard == null && !Cards.prophecyCards.isEmpty()) {
+                prophecyCard = Cards.prophecyCards.get(rand.nextInt(Cards.prophecyCards.size()));
+            }
+            if (prophecyCard != null) {
+                if (!piles.containsKey(prophecyCard.getName())) {
+                    addPile(prophecyCard);
+                }
+                if (numPlayers <= 2) sunTokens = 5;
+                else if (numPlayers == 3) sunTokens = 8;
+                else if (numPlayers == 4) sunTokens = 10;
+                else if (numPlayers == 5) sunTokens = 12;
+                else sunTokens = 13;
+
+                // Approaching Army setup: add 1 extra unused Attack Kingdom card pile to the Supply
+                if (prophecyCard.equals(Cards.approachingArmy)) {
+                    ArrayList<Card> attackCandidates = new ArrayList<Card>();
+                    for (Card c : Cards.actionCards) {
+                        if (!piles.containsKey(c.getName()) && c.is(Type.Attack)) {
+                            attackCandidates.add(c);
+                        }
+                    }
+                    if (!attackCandidates.isEmpty()) {
+                        addPile(attackCandidates.get(rand.nextInt(attackCandidates.size())));
+                    }
+                }
+            }
+        }
 
         // If Ranger, Giant or Pilgrimage are in play, each player starts with a journey token faced up
         if (   piles.containsKey(Cards.ranger.getName())
@@ -4240,6 +5127,18 @@ public class Game {
                     		handled = true;
                     	}
                     }
+
+                    if (!handled && event.responsible != null && event.responsible.equals(Cards.blockade) && context.blockadeEffectPending != null) {
+                        player.blockade.add(event.card);
+                        player.addStartTurnDurationEffect(context.blockadeEffectPending);
+                        context.blockadeEffectPending = null;
+                        GameEvent setAsideEvent = new GameEvent(GameEvent.EventType.CardSetAside, context);
+                        setAsideEvent.card = event.card;
+                        setAsideEvent.responsible = Cards.blockade;
+                        setAsideEvent.setPlayer(player);
+                        context.game.broadcastEvent(setAsideEvent);
+                        handled = true;
+                    }
                     
                     if (!handled && player.getCardInHand(Cards.sleigh) != null) {
                     	SleighOption option = player.controlPlayer.sleigh_discardOption(context, event.card);
@@ -4270,6 +5169,14 @@ public class Game {
                     	    event.card.play(context.game, context, false, false, false);
                     		handled = true;
                     	}
+                    }
+
+                    if (!handled && context.sailorEffects > 0 && context.game.getCurrentPlayer() == player && event.card.is(Type.Duration, player)) {
+                        if (player.controlPlayer.sailor_shouldPlayDuration(context, event.card)) {
+                            context.sailorEffects--;
+                            event.card.play(context.game, context, false, false, false);
+                            handled = true;
+                        }
                     }
                     
                     if (player.hasProject(Cards.academy) && event.card.is(Type.Action, player)) {                    
@@ -4329,6 +5236,8 @@ public class Game {
                     		player.putOnTopOfDeck(event.card, context, true);
                         } else if (context.wayOfTheSealPlayed && context.player.controlPlayer.royalSealTravellingFairTracker_shouldPutCardOnDeck((MoveContext) context, Cards.wayOfTheSeal, event.card)) {
                     		player.putOnTopOfDeck(event.card, context, true);
+                        } else if (context.tiaraPlayed && context.player.controlPlayer.royalSealTravellingFairTracker_shouldPutCardOnDeck((MoveContext) context, Cards.tiara, event.card)) {
+                    		player.putOnTopOfDeck(event.card, context, true);
                         } else if ((context.countCardsInPlay(Cards.tracker) > 0) && context.player.controlPlayer.royalSealTravellingFairTracker_shouldPutCardOnDeck((MoveContext) context, Cards.tracker, event.card)) {
                     		player.putOnTopOfDeck(event.card, context, true);
                         } else if (event.responsible != null && event.responsible.equals(Cards.summon)) {
@@ -4383,7 +5292,8 @@ public class Game {
                             } else if (r.equals(Cards.tradingPost) || r.equals(Cards.mine) || r.equals(Cards.explorer) || 
                             		r.equals(Cards.torturer) || r.equals(Cards.transmogrify) || r.equals(Cards.artisan) || 
                             		r.equals(Cards.cobbler) || r.equals(Cards.plague) || r.equals(Cards.wish) || 
-                            		r.equals(Cards.sculptor) || r.equals(Cards.treasurer) || r.equals(Cards.falconer)) {
+                            		r.equals(Cards.sculptor) || r.equals(Cards.treasurer) || r.equals(Cards.falconer) ||
+                            		r.equals(Cards.pirate) || r.equals(Cards.joust)) {
                                 player.hand.add(event.card);
                             } else if (r.equals(Cards.illGottenGains) && event.card.equals(Cards.copper)) {
                                 player.hand.add(event.card);
@@ -4805,6 +5715,196 @@ public class Game {
                     			}
                     		}
                     	}
+                    } else if (gainedCardAbility.equals(Cards.berserker)) {
+                        int actionsInPlay = 0;
+                        for (Card c : player.playedCards) {
+                            if (c.is(Type.Action, player)) {
+                                actionsInPlay++;
+                            }
+                        }
+                        if (actionsInPlay > 0) {
+                            boolean removed = player.discard.remove(event.card) || player.hand.remove(event.card) || player.deck.remove(event.card);
+                            if (removed) {
+                                event.card.play(context.game, context, false, false, false);
+                            }
+                        }
+                    } else if (gainedCardAbility.equals(Cards.nomads)) {
+                        context.addCoins(2);
+                    } else if (gainedCardAbility.equals(Cards.souk)) {
+                        if (player.hand.size() > 0) {
+                            Card[] cards = player.controlPlayer.souk_cardsToTrash(context);
+                            if (cards != null) {
+                                if (cards.length > 2) {
+                                    Util.playerError(player, "Souk trash error, trying to trash too many cards, ignoring.");
+                                } else {
+                                    for (Card card : cards) {
+                                        for (int i = 0; i < player.hand.size(); i++) {
+                                            Card playersCard = player.hand.get(i);
+                                            if (playersCard.equals(card)) {
+                                                player.trashFromHand(playersCard, Cards.souk, context);
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else if (gainedCardAbility.equals(Cards.trail)) {
+                        if (player.controlPlayer.trail_shouldPlay(context)) {
+                            boolean removed = player.discard.remove(event.card) || player.hand.remove(event.card) || player.deck.remove(event.card);
+                            if (removed) {
+                                event.card.play(context.game, context, false, false, false);
+                            }
+                        }
+                    } else if (gainedCardAbility.equals(Cards.farmhands)) {
+                        boolean hasEligible = false;
+                        for (Card c : player.hand) {
+                            if (c.is(Type.Action, player) || c.is(Type.Treasure, player, context)) {
+                                hasEligible = true;
+                                break;
+                            }
+                        }
+                        if (hasEligible) {
+                            Card toSetAside = player.controlPlayer.farmhands_cardToSetAside(context);
+                            if (toSetAside != null) {
+                                if (!player.hand.contains(toSetAside) || !(toSetAside.is(Type.Action, player) || toSetAside.is(Type.Treasure, player, context))) {
+                                    Util.playerError(player, "Farmhands set aside error, ignoring.");
+                                } else {
+                                    Card actual = player.hand.remove(player.hand.indexOf(toSetAside));
+                                    player.farmhands.add(actual);
+                                    GameEvent setAsideEvent = new GameEvent(GameEvent.EventType.CardSetAside, context);
+                                    setAsideEvent.card = actual;
+                                    setAsideEvent.responsible = Cards.farmhands;
+                                    setAsideEvent.setPlayer(player);
+                                    context.game.broadcastEvent(setAsideEvent);
+                                }
+                            }
+                        }
+                    } else if (gainedCardAbility.equals(Cards.ferryman)) {
+                        if (ferrymanCard != null) {
+                            player.gainNewCard(ferrymanCard, Cards.ferryman, context);
+                        }
+                    } else if (gainedCardAbility.equals(Cards.infirmary) && context.infirmaryOverpay > 0) {
+                        int plays = context.infirmaryOverpay;
+                        context.infirmaryOverpay = 0;
+                        boolean removed = player.discard.remove(event.card) || player.hand.remove(event.card) || player.deck.remove(event.card);
+                        for (int i = 0; i < plays; i++) {
+                            event.card.play(context.game, context, false, i > 0 || !removed, i > 0);
+                        }
+                    } else if (gainedCardAbility.equals(Cards.marchland)) {
+                        context.buys += 1;
+                        if (player.hand.size() > 0) {
+                            Card[] cards = player.controlPlayer.marchland_cardsToDiscard(context);
+                            if (cards != null && cards.length > 0) {
+                                ArrayList<Card> toDiscard = new ArrayList<Card>();
+                                for (Card card : cards) {
+                                    for (int i = 0; i < player.hand.size(); i++) {
+                                        Card playersCard = player.hand.get(i);
+                                        if (playersCard.equals(card)) {
+                                            player.hand.remove(i);
+                                            toDiscard.add(playersCard);
+                                            break;
+                                        }
+                                    }
+                                }
+                                for (Card c : toDiscard) {
+                                    player.discard(c, Cards.marchland, context);
+                                }
+                                context.addCoins(toDiscard.size());
+                            }
+                        }
+                    } else if (gainedCardAbility.equals(Cards.sycophant)) {
+                        player.gainFavors(2, context, Cards.sycophant);
+                    } else if (gainedCardAbility.equals(Cards.territory)) {
+                        int emptyPiles = emptyPiles();
+                        for (int i = 0; i < emptyPiles; i++) {
+                            player.gainNewCard(Cards.gold, Cards.territory, context);
+                        }
+                    }
+
+                    // Allies on-gain card & Ally triggers
+                    if (context.galleriaEffects > 0 && context.game.getCurrentPlayer() == player) {
+                        int cost = event.card.getCost(context);
+                        if ((cost == 3 || cost == 4) && event.card.getDebtCost(context) == 0 && !event.card.costPotion()) {
+                            context.buys += context.galleriaEffects;
+                        }
+                    }
+                    if (context.guildmasterEffects > 0 && context.game.getCurrentPlayer() == player) {
+                        player.gainFavors(context.guildmasterEffects, context, Cards.guildmaster);
+                    }
+                    if (!context.garrisonTokenIndices.isEmpty() && context.game.getCurrentPlayer() == player) {
+                        for (int idx : context.garrisonTokenIndices) {
+                            if (idx >= 0 && idx < player.garrisonTokens.size()) {
+                                player.garrisonTokens.set(idx, player.garrisonTokens.get(idx) + 1);
+                            }
+                        }
+                    }
+                    if (context.skirmisherEffects > 0 && context.game.getCurrentPlayer() == player && event.card.is(Type.Attack, player)) {
+                        for (int s = 0; s < context.skirmisherEffects; s++) {
+                            for (Player targetPlayer : getPlayersInTurnOrder()) {
+                                if (targetPlayer != player && !Util.isDefendedFromAttack(Game.this, targetPlayer, Cards.skirmisher)) {
+                                    targetPlayer.attacked(Cards.skirmisher, context);
+                                    MoveContext targetContext = new MoveContext(Game.this, targetPlayer);
+                                    targetContext.attackedPlayer = targetPlayer;
+                                    int keepCount = 3;
+                                    if (targetPlayer.hand.size() > keepCount) {
+                                        Card[] cardsToKeep = targetPlayer.controlPlayer.skirmisher_attack_cardsToKeep(targetContext);
+                                        targetPlayer.discardRemainingCardsFromHand(targetContext, cardsToKeep, Cards.skirmisher, keepCount);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (context.baubleTopdeck && context.game.getCurrentPlayer() == player && player.discard.contains(event.card)) {
+                        if (player.controlPlayer.bauble_shouldTopdeck(context, event.card)) {
+                            player.discard.remove(event.card);
+                            player.putOnTopOfDeck(event.card, context, true);
+                        }
+                    }
+                    if (cardInGame(Cards.trappersLodge) && player.getFavors() >= 1 && player.discard.contains(event.card)) {
+                        if (player.controlPlayer.trappersLodge_shouldTopdeck(context, event.card)) {
+                            player.spendFavors(1, context, Cards.trappersLodge);
+                            player.discard.remove(event.card);
+                            player.putOnTopOfDeck(event.card, context, true);
+                        }
+                    }
+                    if (cardInGame(Cards.bandOfNomads) && player.getFavors() >= 1 && event.card.getCost(context) >= 3) {
+                        Player.BandOfNomadsOption opt = player.controlPlayer.bandOfNomads_chooseOption(context, event.card);
+                        if (opt != null && opt != Player.BandOfNomadsOption.None) {
+                            player.spendFavors(1, context, Cards.bandOfNomads);
+                            switch (opt) {
+                                case AddCard:
+                                    drawToHand(context, Cards.bandOfNomads, 1, new PlayContext());
+                                    break;
+                                case AddAction:
+                                    context.addActions(1, Cards.bandOfNomads);
+                                    break;
+                                case AddBuy:
+                                    context.buys += 1;
+                                    break;
+                                default:
+                                    break;
+                            }
+                        }
+                    }
+                    if (cardInGame(Cards.cityState) && context.game.getCurrentPlayer() == player && event.card.is(Type.Action, player) && player.getFavors() >= 2) {
+                        if (player.controlPlayer.cityState_shouldPlay(context, event.card)) {
+                            boolean removed = player.discard.remove(event.card) || player.hand.remove(event.card) || player.deck.remove(event.card);
+                            if (removed) {
+                                player.spendFavors(2, context, Cards.cityState);
+                                event.card.play(Game.this, context, false, false, false);
+                            }
+                        }
+                    }
+                    if (cardInGame(Cards.architectsGuild) && player.getFavors() >= 2) {
+                        Card cheaper = player.controlPlayer.architectsGuild_cardToGain(context, event.card);
+                        if (cheaper != null && !cheaper.is(Type.Victory, player) && Cards.isSupplyCard(cheaper)
+                                && cheaper.getCost(context) < event.card.getCost(context)
+                                && cheaper.getDebtCost(context) <= event.card.getDebtCost(context)
+                                && (!cheaper.costPotion() || event.card.costPotion())) {
+                            player.spendFavors(2, context, Cards.architectsGuild);
+                            player.gainNewCard(cheaper, Cards.architectsGuild, context);
+                        }
                     }
                     
                     if(event.card.is(Type.Action, player)) {
@@ -4818,8 +5918,307 @@ public class Game {
                     			addPileVpTokens(Cards.defiledShrine, 1, context);
                     		}
                     	}
+                        if (context.collectionsPlayed > 0 && context.game.getCurrentPlayer() == player) {
+                            player.addVictoryTokens(context, context.collectionsPlayed, Cards.collection);
+                        }
+                        if (context.cauldronsPlayed > 0 && context.game.getCurrentPlayer() == player && context.game.getActionCardsObtainedByPlayer().size() == 3) {
+                            for (Player targetPlayer : new ArrayList<Player>(context.cauldronTargets)) {
+                                MoveContext targetContext = new MoveContext(Game.this, targetPlayer);
+                                targetContext.attackedPlayer = targetPlayer;
+                                targetPlayer.gainNewCard(Cards.curse, Cards.cauldron, targetContext);
+                            }
+                        }
+                    }
+
+                    if (cardInGame(Cards.footpad) && currentTurnPhase == TurnPhase.Action) {
+                        drawToHand(context, Cards.footpad, 1, new PlayContext());
+                    }
+
+                    if (context.game.getCurrentPlayer() == player) {
+                        for (Player otherPlayer : getPlayersInTurnOrder()) {
+                            if (otherPlayer != player && otherPlayer.getDurationEffectsOnOtherPlayer(player, Cards.Kind.Blockade) > 0) {
+                                for (Card blockaded : new ArrayList<Card>(otherPlayer.blockade.toArrayList())) {
+                                    if (blockaded.equals(event.card)) {
+                                        player.gainNewCard(Cards.curse, Cards.blockade, context);
+                                    }
+                                }
+                            }
+                        }
                     }
                     
+                    // Plunder & Rising Sun on-gain tracking and hooks
+                    context.totalCardsGainedThisTurn++;
+                    if (event.card.equals(Cards.gold)) {
+                        player.gainedGoldThisGame = true;
+                    }
+                    int gainedCoinCost = event.card.getCost(context);
+                    int gainedDebtCost = event.card.getDebtCost(context);
+                    boolean gainedPotionCost = event.card.costPotion();
+
+                    // Taskmaster: if you gain a card costing exactly $5 this turn, repeat at start of next turn
+                    if (context.game.getCurrentPlayer() == player && gainedCoinCost == 5 && gainedDebtCost == 0 && !gainedPotionCost) {
+                        context.gainedFiveCostThisTurn = true;
+                        for (Card pc : player.playedCards) {
+                            if (pc.equals(Cards.taskmaster)) {
+                                boolean alreadyScheduled = false;
+                                for (Player.DurationEffect de : player.startTurnDurationEffects) {
+                                    if (de.sourceCard == pc) {
+                                        alreadyScheduled = true;
+                                        break;
+                                    }
+                                }
+                                if (!alreadyScheduled) {
+                                    player.addStartTurnDurationEffect(pc, 1, false);
+                                }
+                            }
+                        }
+                    }
+
+                    // Buried Treasure: when you gain this, play it
+                    if (event.card.equals(Cards.buriedTreasure)) {
+                        boolean removed = player.discard.remove(event.card) || player.hand.remove(event.card) || player.deck.remove(event.card);
+                        if (removed) {
+                            event.card.play(Game.this, context, false, false, false);
+                        }
+                    }
+                    // Doubloons (Loot): when you gain this, gain a Gold
+                    if (event.card.equals(Cards.doubloons)) {
+                        player.gainNewCard(Cards.gold, Cards.doubloons, context);
+                    }
+                    // Gondola: when you gain this, you may play an Action from your hand
+                    if (event.card.equals(Cards.gondola)) {
+                        Card act = player.controlPlayer.gondola_actionToPlay(context);
+                        if (act != null && act.is(Type.Action, player)
+                                && (player.hand.contains(act) || (act.is(Type.Shadow, player) && player.deck.contains(act)))) {
+                            act.play(Game.this, context, true);
+                        }
+                    }
+                    // Siren: when you gain this, trash it unless you trash an Action from hand
+                    if (event.card.equals(Cards.siren)) {
+                        Card actToTrash = player.controlPlayer.siren_actionToTrash(context);
+                        if (actToTrash != null && actToTrash.is(Type.Action, player) && player.hand.contains(actToTrash)) {
+                            player.trashFromHand(actToTrash, Cards.siren, context);
+                        } else {
+                            if (player.discard.remove(event.card) || player.hand.remove(event.card) || player.deck.remove(event.card)) {
+                                player.trash(event.card, Cards.siren, context);
+                            }
+                        }
+                    }
+                    // Wealthy Village: when you gain this, if >= 3 differently named Treasures in play, gain a Loot
+                    if (event.card.equals(Cards.wealthyVillage)) {
+                        HashSet<String> tNames = new HashSet<String>();
+                        for (Card pc : player.playedCards) {
+                            if (pc.is(Type.Treasure, player, context)) {
+                                tNames.add(pc.getName());
+                            }
+                        }
+                        if (tNames.size() >= 3) {
+                            gainLoot(context, player, Cards.wealthyVillage, false, false);
+                        }
+                    }
+
+                    // Abundance: next time you gain an Action card, +1 Buy and +$3
+                    if (event.card.is(Type.Action, player)) {
+                        int abCount = consumeConditionalDuration(player, Cards.abundance);
+                        for (int k = 0; k < abCount; k++) {
+                            context.buys += 1;
+                            context.addCoins(3, Cards.abundance, new PlayContext());
+                        }
+                    }
+                    // Cage: next time you gain a Victory card, trash Cage and put set-aside cards in hand at end of turn
+                    if (event.card.is(Type.Victory, player)) {
+                        int cageCount = consumeConditionalDuration(player, Cards.cage);
+                        for (int k = 0; k < cageCount; k++) {
+                            Card cageCard = null;
+                            for (Card pc : player.playedCards) {
+                                if (pc.equals(Cards.cage)) {
+                                    cageCard = pc;
+                                    break;
+                                }
+                            }
+                            if (cageCard != null) {
+                                player.trashFromPlay(cageCard, Cards.cage, context);
+                            }
+                            if (!player.cage.isEmpty()) {
+                                ArrayList<Card> saved = player.cage.remove(0);
+                                for (Card sc : saved) {
+                                    player.cageReadyForHand.add(sc);
+                                }
+                            }
+                        }
+                    }
+                    // Secluded Shrine: next time you gain a Treasure, trash up to 2 cards from hand
+                    if (event.card.is(Type.Treasure, player, context)) {
+                        int ssCount = consumeConditionalDuration(player, Cards.secludedShrine);
+                        for (int k = 0; k < ssCount; k++) {
+                            if (!player.hand.isEmpty()) {
+                                Card[] toTrash = player.controlPlayer.secludedShrine_cardsToTrash(context);
+                                if (toTrash != null) {
+                                    int trashed = 0;
+                                    for (Card tc : toTrash) {
+                                        if (trashed >= 2) break;
+                                        if (player.hand.contains(tc)) {
+                                            player.trashFromHand(tc, Cards.secludedShrine, context);
+                                            trashed++;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    // Cutthroat: next time ANYONE gains a Treasure costing $5+, Cutthroat owner gains a Loot
+                    if (event.card.is(Type.Treasure, player, context) && gainedCoinCost >= 5) {
+                        for (Player p : getPlayersInTurnOrder()) {
+                            int ctCount = consumeConditionalDuration(p, Cards.cutthroat);
+                            for (int k = 0; k < ctCount; k++) {
+                                MoveContext pCtx = (p == player) ? context : new MoveContext(Game.this, p);
+                                gainLoot(pCtx, p, Cards.cutthroat, false, false);
+                            }
+                        }
+                    }
+                    // Search: next time a Supply pile empties, trash Search and gain a Loot
+                    if (Cards.isSupplyCard(event.card) && isPileEmpty(event.card)) {
+                        for (Player p : getPlayersInTurnOrder()) {
+                            int sCount = consumeConditionalDuration(p, Cards.search);
+                            for (int k = 0; k < sCount; k++) {
+                                MoveContext pCtx = (p == player) ? context : new MoveContext(Game.this, p);
+                                Card searchCard = null;
+                                for (Card pc : p.playedCards) {
+                                    if (pc.equals(Cards.search)) {
+                                        searchCard = pc;
+                                        break;
+                                    }
+                                }
+                                if (searchCard != null) {
+                                    p.trashFromPlay(searchCard, Cards.search, pCtx);
+                                }
+                                gainLoot(pCtx, p, Cards.search, false, false);
+                            }
+                        }
+                    }
+                    // Mapmaker Reaction: when any player gains a Victory card, any player with Mapmaker in hand may play it
+                    if (event.card.is(Type.Victory, player)) {
+                        for (Player p : getPlayersInTurnOrder()) {
+                            MoveContext pCtx = (p == player) ? context : new MoveContext(Game.this, p);
+                            while (p.getCardInHand(Cards.mapmaker) != null && p.controlPlayer.mapmaker_shouldPlay(pCtx)) {
+                                p.getCardInHand(Cards.mapmaker).play(Game.this, pCtx, true);
+                            }
+                        }
+                    }
+                    // Stowaway Reaction: when anyone gains a Duration card, any player with Stowaway in hand may play it
+                    if (event.card.is(Type.Duration, player)) {
+                        for (Player p : getPlayersInTurnOrder()) {
+                            MoveContext pCtx = (p == player) ? context : new MoveContext(Game.this, p);
+                            while (p.getCardInHand(Cards.stowaway) != null && p.controlPlayer.stowaway_shouldPlay(pCtx)) {
+                                p.getCardInHand(Cards.stowaway).play(Game.this, pCtx, true);
+                            }
+                        }
+                    }
+                    // Mining Road: once this turn, when you gain a Treasure, you may play it
+                    if (context.game.getCurrentPlayer() == player && context.miningRoadEffects > 0 && event.card.is(Type.Treasure, player, context)) {
+                        if (player.controlPlayer.miningRoad_shouldPlayTreasure(context, event.card)) {
+                            boolean removed = player.discard.remove(event.card) || player.hand.remove(event.card) || player.deck.remove(event.card);
+                            if (removed) {
+                                context.miningRoadEffects--;
+                                event.card.play(Game.this, context, false, false, false);
+                            }
+                        }
+                    }
+                    // Mirror Event: next time you gain an Action card this turn, gain a copy of it
+                    if (context.game.getCurrentPlayer() == player && context.mirrorEffects > 0 && event.card.is(Type.Action, player)) {
+                        context.mirrorEffects--;
+                        player.gainNewCard(event.card, Cards.mirror, context);
+                    }
+                    // Rush Event: next time you gain an Action card this turn, play it
+                    if (context.game.getCurrentPlayer() == player && context.rushEffects > 0 && event.card.is(Type.Action, player)) {
+                        context.rushEffects--;
+                        boolean removed = player.discard.remove(event.card) || player.hand.remove(event.card) || player.deck.remove(event.card);
+                        if (removed) {
+                            event.card.play(Game.this, context, false, false, false);
+                        }
+                    }
+                    // Insignia (Loot): this turn, when you gain a card, may put it onto your deck
+                    if (context.game.getCurrentPlayer() == player && context.insigniaEffects > 0 && player.discard.contains(event.card)) {
+                        if (player.controlPlayer.insignia_shouldTopdeck(context, event.card)) {
+                            if (player.discard.remove(event.card)) {
+                                player.putOnTopOfDeck(event.card, context, true);
+                            }
+                        }
+                    }
+                    // Deliver Event: this turn, each time you gain a card, set it aside for hand at end of turn
+                    if (context.game.getCurrentPlayer() == player && context.deliverEffects > 0 && player.discard.contains(event.card)) {
+                        if (player.discard.remove(event.card)) {
+                            player.deliverCards.add(event.card);
+                        }
+                    }
+
+                    // Plunder Traits on gain
+                    if (hasTrait(event.card, Cards.cursed)) {
+                        gainLoot(context, player, Cards.cursed, false, false);
+                        player.gainNewCard(Cards.curse, Cards.cursed, context);
+                    }
+                    if (event.card.equals(Cards.province) && cardInGame(Cards.fawning)) {
+                        Card fawningPile = getTraitPile(Cards.fawning);
+                        if (fawningPile != null) {
+                            player.gainNewCard(fawningPile, Cards.fawning, context);
+                        }
+                    }
+                    if (hasTrait(event.card, Cards.hasty) && player.discard.contains(event.card)) {
+                        if (player.discard.remove(event.card)) {
+                            player.hastyCards.add(event.card);
+                        }
+                    }
+                    if (hasTrait(event.card, Cards.nearby) && context.game.getCurrentPlayer() == player) {
+                        context.buys += 1;
+                    }
+                    if (hasTrait(event.card, Cards.pious) && !player.hand.isEmpty()) {
+                        Card toTrash = player.controlPlayer.pious_cardToTrash(context);
+                        if (toTrash != null && player.hand.contains(toTrash)) {
+                            player.trashFromHand(toTrash, Cards.pious, context);
+                        }
+                    }
+                    if (hasTrait(event.card, Cards.rich)) {
+                        player.gainNewCard(Cards.silver, Cards.rich, context);
+                    }
+
+                    // Rising Sun Prophecies on gain
+                    if (isProphecyActive(Cards.bureaucracy) && (gainedCoinCost > 0 || gainedDebtCost > 0 || gainedPotionCost)) {
+                        player.gainNewCard(Cards.copper, Cards.bureaucracy, context);
+                    }
+                    if (isProphecyActive(Cards.growth) && event.card.is(Type.Treasure, player, context)) {
+                        Card cheaper = player.controlPlayer.growth_cardToGain(context, gainedCoinCost - 1, gainedDebtCost, gainedPotionCost);
+                        if (cheaper != null && Cards.isSupplyCard(cheaper)
+                                && cheaper.getCost(context) < gainedCoinCost
+                                && cheaper.getDebtCost(context) <= gainedDebtCost
+                                && (!cheaper.costPotion() || gainedPotionCost)) {
+                            player.gainNewCard(cheaper, Cards.growth, context);
+                        }
+                    }
+                    if (isProphecyActive(Cards.harshWinter) && context.game.getCurrentPlayer() == player && Cards.isSupplyCard(event.card)) {
+                        int pDebt = getPileDebtTokens(event.card);
+                        if (pDebt > 0) {
+                            removePileDebtTokens(event.card, pDebt, context);
+                            player.gainDebtTokens(pDebt);
+                            GameEvent dEvent = new GameEvent(GameEvent.EventType.DebtTokensObtained, context);
+                            dEvent.setAmount(pDebt);
+                            broadcastEvent(dEvent);
+                        } else {
+                            addPileDebtTokens(event.card, 2, context);
+                        }
+                    }
+                    if (isProphecyActive(Cards.progress) && player.discard.contains(event.card)) {
+                        if (player.discard.remove(event.card)) {
+                            player.putOnTopOfDeck(event.card, context, true);
+                        }
+                    }
+                    if (isProphecyActive(Cards.rapidExpansion)
+                            && (event.card.is(Type.Action, player) || event.card.is(Type.Treasure, player, context))
+                            && player.discard.contains(event.card)) {
+                        if (player.discard.remove(event.card)) {
+                            player.rapidExpansionCards.add(event.card);
+                        }
+                    }
+
                     if (context.player.hasCopyInExile(event.card)) {
                     	int numCopies = context.player.countCopiesInExile(event.card);
                     	if (context.player.controlPlayer.gain_shouldDiscardFromExile(context, event.card, numCopies)) {
@@ -4831,6 +6230,14 @@ public class Game {
                     while(player.getCardInHand(Cards.sheepdog) != null && player.controlPlayer.sheepdog_shouldPlay(context)) {
                     	player.getCardInHand(Cards.sheepdog).play(context.game, context, true);
                     }
+                    if (event.card.is(Type.Treasure, player, context)) {
+                        for (Player otherPlayer : context.game.getPlayersInTurnOrder()) {
+                            MoveContext otherPlayerContext = (player == otherPlayer) ? context : new MoveContext(context.game, otherPlayer);
+                            while (otherPlayer.getCardInHand(Cards.pirate) != null && otherPlayer.controlPlayer.pirate_shouldPlay(otherPlayerContext)) {
+                                otherPlayer.getCardInHand(Cards.pirate).play(context.game, otherPlayerContext, true);
+                            }
+                        }
+                    }
                     if (event.card.getNumberOfTypes(player) >= 2) {
 	                    for (Player otherPlayer : context.game.getPlayersInTurnOrder()) {
 	                        MoveContext otherPlayerContext = (player == otherPlayer) ? context : new MoveContext(context.game, otherPlayer);
@@ -4839,6 +6246,31 @@ public class Game {
 	                        }
 	                	}
 	                }
+                    if (numPlayers > 1) {
+                        int gainerIdx = -1;
+                        for (int i = 0; i < numPlayers; i++) {
+                            if (players[i] == player) {
+                                gainerIdx = i;
+                                break;
+                            }
+                        }
+                        if (gainerIdx >= 0) {
+                            Player playerToLeft = players[(gainerIdx + 1) % numPlayers];
+                            int monkeys = 0;
+                            for (DurationEffect de : playerToLeft.startTurnDurationEffects) {
+                                if (de.effect.equals(Cards.monkey)) {
+                                    monkeys++;
+                                }
+                            }
+                            if (monkeys > 0) {
+                                MoveContext leftCtx = (playerToLeft == player) ? context : new MoveContext(Game.this, playerToLeft);
+                                PlayContext drawCtx = new PlayContext();
+                                for (int i = 0; i < monkeys; i++) {
+                                    drawToHand(leftCtx, Cards.monkey, monkeys - i, drawCtx);
+                                }
+                            }
+                        }
+                    }
                 }
 
                 boolean shouldShow = (debug || junit);
@@ -5077,7 +6509,11 @@ public class Game {
 
         //If the pile was specified instead of a card, take the top card from that pile.
         if (cardToGain.isPlaceholderCard() || cardToGain.isTemplateCard()) {
-            cardToGain = getPile(cardToGain).topCard();
+            CardPile pile = getPile(cardToGain);
+            if (pile == null || pile.topCard() == null) {
+                return null;
+            }
+            cardToGain = pile.topCard();
 
 
         //If the desired card is not on top of the pile, don't take a card
@@ -5224,7 +6660,7 @@ public class Game {
         if(card.is(Type.Victory)) count = victoryCardPileSize;
         if(card.equals(Cards.rats)) count = 20;
         if(card.equals(Cards.port)) count = 12;
-        if(card.is(Type.Event) || card.is(Type.Project) || card.is(Type.Landmark) || card.is(Type.Way)) {
+        if(card.is(Type.Event) || card.is(Type.Project) || card.is(Type.Landmark) || card.is(Type.Way) || card.is(Type.Ally) || card.is(Type.Trait) || card.is(Type.Prophecy)) {
         	count = 1;
         	isSupply = false;
         }
@@ -5413,6 +6849,15 @@ public class Game {
                     card.equals(Cards.talisman) ||
                     card.equals(Cards.hornOfPlenty) ||
                     card.equals(Cards.diadem) ||
+                    card.equals(Cards.anvil) ||
+                    card.equals(Cards.collection) ||
+                    card.equals(Cards.crystalBall) ||
+                    card.equals(Cards.investment) ||
+                    card.equals(Cards.tiara) ||
+                    card.equals(Cards.warChest) ||
+                    card.equals(Cards.cauldron) ||
+                    card.equals(Cards.coronet) ||
+                    card.equals(Cards.hugeTurnip) ||
                     (card.equals(Cards.copper) && grandMarket != null && grandMarket.getCount() > 0)
                )
             {
@@ -5526,5 +6971,235 @@ public class Game {
             }
         }
         return false;
+    }
+
+    public boolean corsairAttacks(Player player) {
+        for (Player otherPlayer : players) {
+            if (otherPlayer != null && otherPlayer != player) {
+                if (otherPlayer.getDurationEffectsOnOtherPlayer(player, Cards.Kind.Corsair) > 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean highwaymanAttacks(Player player) {
+        for (Player otherPlayer : players) {
+            if (otherPlayer != null && otherPlayer != player) {
+                if (otherPlayer.getDurationEffectsOnOtherPlayer(player, Cards.Kind.Highwayman) > 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean warlordAttacks(Player player) {
+        for (Player otherPlayer : players) {
+            if (otherPlayer != null && otherPlayer != player) {
+                if (otherPlayer.getDurationEffectsOnOtherPlayer(player, Cards.Kind.Warlord) > 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean hasLiaisonInGame() {
+        for (CardPile pile : placeholderPiles.values()) {
+            if (pile.placeholderCard().is(Type.Liaison)) {
+                return true;
+            }
+            for (Card t : pile.getTemplateCards()) {
+                if (t.is(Type.Liaison)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean rotatePile(CardPile pile, MoveContext context) {
+        if (pile == null) return false;
+        boolean rotated = pile.rotate();
+        if (rotated && context != null) {
+            GameEvent statusEvent = new GameEvent(GameEvent.EventType.Status, context);
+            broadcastEvent(statusEvent);
+        }
+        return rotated;
+    }
+
+    // Plunder & Rising Sun Helpers
+
+    public boolean needsLootDeck() {
+        return cardInGame(Cards.cutthroat) || cardInGame(Cards.jewelledEgg) || cardInGame(Cards.pickaxe)
+                || cardInGame(Cards.sackOfLoot) || cardInGame(Cards.search) || cardInGame(Cards.wealthyVillage)
+                || cardInGame(Cards.cursed) || cardInGame(Cards.foray) || cardInGame(Cards.invasion)
+                || cardInGame(Cards.looting) || cardInGame(Cards.peril) || cardInGame(Cards.prosper);
+    }
+
+    public Card gainLoot(MoveContext context, Player player, Card responsible, boolean toHand, boolean playIt) {
+        CardPile lootPile = piles.get(Cards.virtualLoot.getName());
+        if (lootPile == null || lootPile.isEmpty()) {
+            return null;
+        }
+        Card topLoot = lootPile.topCard();
+        if (topLoot == null) return null;
+        Card gained = player.gainNewCard(Cards.virtualLoot, responsible, context);
+        if (gained != null) {
+            if (playIt) {
+                if (player.discard.remove(gained) || player.hand.remove(gained) || player.deck.remove(gained)) {
+                    gained.play(this, context, false, false, false);
+                }
+            } else if (toHand) {
+                if (player.discard.remove(gained)) {
+                    player.hand.add(gained);
+                }
+            }
+        }
+        return gained;
+    }
+
+    public boolean hasTrait(Card card, Card trait) {
+        if (card == null || trait == null || pileNameToTrait.isEmpty()) return false;
+        CardPile pile = getGamePile(card);
+        if (pile == null) return false;
+        Card attached = pileNameToTrait.get(pile.placeholderCard().getName());
+        return attached != null && attached.equals(trait);
+    }
+
+    public Card getTraitPile(Card trait) {
+        if (trait == null) return null;
+        return traitToPile.get(trait.getTemplateCard());
+    }
+
+    public Card getPileTrait(Card card) {
+        if (card == null || pileNameToTrait.isEmpty()) return null;
+        CardPile pile = getGamePile(card);
+        if (pile == null) return null;
+        return pileNameToTrait.get(pile.placeholderCard().getName());
+    }
+
+    public int consumeConditionalDuration(Player player, Card durationTemplate) {
+        int consumed = 0;
+        for (Iterator<Player.DurationEffect> it = player.startTurnDurationEffects.iterator(); it.hasNext();) {
+            Player.DurationEffect de = it.next();
+            if (de.effect.equals(durationTemplate)) {
+                it.remove();
+                consumed++;
+            }
+        }
+        return consumed;
+    }
+
+    public boolean consumeFlagshipEffect(Player player) {
+        for (Iterator<Player.DurationEffect> it = player.startTurnDurationEffects.iterator(); it.hasNext();) {
+            Player.DurationEffect de = it.next();
+            if (de.effect.equals(Cards.flagship)) {
+                it.remove();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void triggerLandingParty(MoveContext context, Player player) {
+        int count = consumeConditionalDuration(player, Cards.landingParty);
+        for (int i = 0; i < count; i++) {
+            for (int j = 0; j < player.playedCards.size(); j++) {
+                if (player.playedCards.get(j).equals(Cards.landingParty)) {
+                    Card lp = player.playedCards.remove(j);
+                    player.putOnTopOfDeck(lp, context, true);
+                    break;
+                }
+            }
+        }
+    }
+
+    public boolean frigateAttacks(Player player) {
+        if (player == null) return false;
+        for (Player other : getPlayersInTurnOrder()) {
+            if (other != player) {
+                for (Player.DurationEffect de : other.startTurnDurationEffects) {
+                    if (de.effect.equals(Cards.frigate)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean hasOmenInGame() {
+        for (CardPile pile : placeholderPiles.values()) {
+            for (Card c : pile.getTemplateCards()) {
+                if (c.is(Type.Omen)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean isProphecyActive(Card prophecy) {
+        return prophecyCard != null && prophecyCard.equals(prophecy) && sunTokens <= 0;
+    }
+
+    public void removeSunToken(MoveContext context, Card responsible) {
+        if (prophecyCard == null || sunTokens <= 0) return;
+        sunTokens--;
+        GameEvent ev = new GameEvent(GameEvent.EventType.SunTokenRemoved, context);
+        ev.card = prophecyCard;
+        ev.setAmount(sunTokens);
+        broadcastEvent(ev);
+
+        if (sunTokens == 0) {
+            if (prophecyCard.equals(Cards.divineWind)) {
+                triggerDivineWind(context);
+            } else if (prophecyCard.equals(Cards.kindEmperor)) {
+                Player p = context.getPlayer();
+                Card toGain = p.controlPlayer.kindEmperor_actionToGain(context);
+                if (toGain != null && toGain.is(Type.Action, p) && Cards.isSupplyCard(toGain)) {
+                    Card gained = p.gainNewCard(toGain, Cards.kindEmperor, context);
+                    if (gained != null && p.discard.remove(gained)) {
+                        p.hand.add(gained);
+                    }
+                }
+            }
+        }
+    }
+
+    public void triggerDivineWind(MoveContext context) {
+        ArrayList<String> oldKingdomNames = new ArrayList<String>();
+        for (Map.Entry<String, CardPile> entry : new ArrayList<Map.Entry<String, CardPile>>(placeholderPiles.entrySet())) {
+            CardPile pile = entry.getValue();
+            Card ph = pile.placeholderCard().getTemplateCard();
+            if (pile.isSupply() && Cards.isKingdomCard(ph)) {
+                oldKingdomNames.add(entry.getKey());
+            }
+        }
+        for (String name : oldKingdomNames) {
+            CardPile removed = placeholderPiles.remove(name);
+            if (removed != null) {
+                piles.remove(name);
+                for (Card tc : removed.getTemplateCards()) {
+                    piles.remove(tc.getName());
+                }
+            }
+        }
+        ArrayList<Card> pool = new ArrayList<Card>();
+        for (Card c : Cards.actionCards) {
+            if (!piles.containsKey(c.getName()) && !oldKingdomNames.contains(c.getName()) && !c.costPotion()) {
+                pool.add(c);
+            }
+        }
+        Collections.shuffle(pool, rand);
+        int added = 0;
+        for (Card c : pool) {
+            if (added >= 10) break;
+            addPile(c);
+            added++;
+        }
     }
 }

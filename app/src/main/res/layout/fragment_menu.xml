@@ -39,11 +39,20 @@
             android:id="@+id/but_join"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp"
             android:onClick="onClickJoinGame"
             android:paddingLeft="20dp"
             android:paddingRight="20dp"
             android:text="@string/join_game_menu" />
+
+        <Button
+            android:id="@+id/but_server"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:onClick="onClickServerConfig"
+            android:paddingLeft="20dp"
+            android:paddingRight="20dp"
+            android:text="@string/server_config_menu" />
 
         <Button
             android:id="@+id/but_stats"

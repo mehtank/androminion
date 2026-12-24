@@ -27,6 +27,8 @@ public class GameEvent {
         VillagersTokensObtained, // Receive Villagers tokens
         GuildsTokenSpend, // Spend Guilds token
         VillagerSpend, // Spend Villager token
+        FavorsObtained, // Receive Favors tokens
+        FavorsSpend, // Spend Favors tokens
         NoBuy, // Player didn't buy a card
         DeckReplenished, // Discard pile shuffled to create a new deck for one of the players
         PlayerAttacking, // Player is attacking another player
@@ -77,7 +79,8 @@ public class GameEvent {
         ReturnState, //Player returned a state
         SinisterPlotAdd, // Token(s) added to Sinister Plot
         SinisterPlotRemove, // Token(s) removed from Sinister Plot
-        UsedWay // A Way was used for altering a cards play instructions
+        UsedWay, // A Way was used for altering a cards play instructions
+        SunTokenRemoved // A Sun token was removed from the Prophecy
     }
 
     public EventType type;

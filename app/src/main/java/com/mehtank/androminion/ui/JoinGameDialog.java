@@ -33,6 +33,8 @@ public class JoinGameDialog implements DialogInterface.OnClickListener {
 
         vg = new LinearLayout(top);
         vg.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (16 * top.getResources().getDisplayMetrics().density);
+        vg.setPadding(pad, pad / 2, pad, pad / 2);
 
         String[] strs = e.o.ss;
         boolean canConnect = false;

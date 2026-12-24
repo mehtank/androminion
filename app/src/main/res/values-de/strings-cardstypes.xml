@@ -9,6 +9,7 @@
     <string name="type_looter">Plündern</string>
     <string name="type_ruins">Ruine</string>
     <string name="type_prize">Preis</string>
+    <string name="type_reward">Belohnung</string>
     <string name="type_knight">Ritter</string>
     <string name="type_shelter">Unterschlupf</string>
     <string name="type_event">Ereignis</string>
@@ -26,5 +27,23 @@
     <string name="type_spirit">Erscheinung</string>
     <string name="type_state">Zustand</string>
     <string name="type_zombie">Zombie</string>
+    <string name="type_artifact">Artefakt</string>
+    <string name="type_project">Projekt</string>
+    <string name="type_command">Befehl</string>
+    <string name="type_way">Weg</string>
+    <string name="type_ally">Verbündeter</string>
+    <string name="type_liaison">Kontakt</string>
+    <string name="type_augur">Augurin</string>
+    <string name="type_clash">Konflikt</string>
+    <string name="type_fort">Bastion</string>
+    <string name="type_odyssey">Irrfahrt</string>
+    <string name="type_townsfolk">Bürger</string>
+    <string name="type_wizard">Zauberer</string>
     <string name="type_curse">Fluch</string>
+
+    <string name="type_loot">Kostbarkeit</string>
+    <string name="type_trait">Merkmal</string>
+    <string name="type_omen">Omen</string>
+    <string name="type_prophecy">Prophezeiung</string>
+    <string name="type_shadow">Schatten</string>
 </resources>

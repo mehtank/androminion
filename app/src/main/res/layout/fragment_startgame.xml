@@ -234,6 +234,35 @@
 		        	android:orientation="horizontal">
 			        
 			        <ToggleButton 
+			            android:id="@+id/toggleButtonAllies"
+			            android:layout_width="fill_parent"
+			            android:layout_height="wrap_content"
+			            android:layout_weight="1"
+			            android:textOff="@string/Allies"
+			            android:textOn="@string/Allies"/>
+			        <ToggleButton 
+			            android:id="@+id/toggleButtonPlunder"
+			            android:layout_width="fill_parent"
+			            android:layout_height="wrap_content"
+			            android:layout_weight="1"
+			            android:textOff="@string/Plunder"
+			            android:textOn="@string/Plunder"/>
+			        
+			    </LinearLayout>
+
+			    <LinearLayout
+			        android:layout_width="fill_parent"
+		        	android:layout_height="wrap_content"
+		        	android:orientation="horizontal">
+
+			        <ToggleButton 
+			            android:id="@+id/toggleButtonRisingSun"
+			            android:layout_width="fill_parent"
+			            android:layout_height="wrap_content"
+			            android:layout_weight="1"
+			            android:textOff="@string/RisingSun"
+			            android:textOn="@string/RisingSun"/>
+			        <ToggleButton 
 			            android:id="@+id/toggleButtonPromo"
 			            android:layout_width="fill_parent"
 			            android:layout_height="wrap_content"
@@ -540,7 +569,16 @@
 						android:layout_height="wrap_content" />
 				</LinearLayout>
 			</LinearLayout>
-			
+
+			<TextView
+				android:id="@+id/txtMultiplayerHostInfo"
+				android:layout_width="fill_parent"
+				android:layout_height="wrap_content"
+				android:padding="6dp"
+				android:textAppearance="?android:attr/textAppearanceSmall"
+				android:textStyle="bold"
+				android:visibility="gone" />
+
 			<LinearLayout
 				android:id="@+id/linearLayoutPlayer1"
 				android:layout_width="fill_parent"

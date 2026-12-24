@@ -153,53 +153,156 @@ OnStartGameListener {
     }
 
     public void onClickJoinGame(View view) {
-        // TODO(matt): what in the world do I do here?  We need to have the user enter a host name
-        // and port, and pass that host name and port to the GameActivity, so that the GameActivity
-        // sends a HELLO event to the RemotePlayer that's listening at that port.
-        //
-        // Ok, to do this we need to call something like startActivityForResult(some_intent,
-        // some_result_code).  Then let that activity get us a host and port, and the activity
-        // calls setResult(RESULT_ok, data); finish(); (as in
-        // StartGameActivity.onStartGameClick()).  That will send us back here to
-        // onActivityResult(), where we need to add an additional check for the request code.
-
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+        int defaultPort = com.mehtank.androminion.server.DominionServer.getConfiguredPort(this);
         LinearLayout vg = new LinearLayout(this);
         vg.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        vg.setPadding(pad, pad / 2, pad, pad / 2);
+
         final EditText name = new EditText(this);
         name.setSingleLine();
         name.setText(prefs.getString("name", GameActivity.DEFAULT_NAME));
         TextView nameView = new TextView(this);
-        nameView.setText("\n"+getString(R.string.your_name));
+        nameView.setText(getString(R.string.your_name));
         vg.addView(nameView);
         vg.addView(name);
+
         final EditText host = new EditText(this);
         host.setSingleLine();
         host.setText(prefs.getString("host", "localhost"));
         TextView hostView = new TextView(this);
-        hostView.setText("\n"+getString(R.string.host));
+        hostView.setText("\n" + getString(R.string.host));
         vg.addView(hostView);
         vg.addView(host);
+
         final EditText port = new EditText(this);
         port.setSingleLine();
-        port.setText(prefs.getString("port", "2255"));
+        port.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        port.setText(prefs.getString("last_join_port", String.valueOf(defaultPort)));
         TextView portView = new TextView(this);
-        portView.setText("\n"+getString(R.string.port));
+        portView.setText("\n" + getString(R.string.port));
         vg.addView(portView);
         vg.addView(port);
+
         new AlertDialog.Builder(this)
-                .setPositiveButton(android.R.string.ok, null)
                 .setView(vg)
                 .setTitle(getString(R.string.enter_host_and_port))
                 .setPositiveButton(android.R.string.ok, (dialog, id) -> {
+                    String playerName = name.getText().toString().trim();
+                    if (playerName.isEmpty()) playerName = GameActivity.DEFAULT_NAME;
+                    String hostStr = host.getText().toString().trim();
+                    if (hostStr.isEmpty()) hostStr = "localhost";
+                    int portNum;
+                    try {
+                        portNum = Integer.parseInt(port.getText().toString().trim());
+                        if (portNum < 1024 || portNum > 65535) throw new NumberFormatException();
+                    } catch (NumberFormatException ex) {
+                        android.widget.Toast.makeText(MenuActivity.this, R.string.server_invalid_port, android.widget.Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    prefs.edit()
+                            .putString("name", playerName)
+                            .putString("host", hostStr)
+                            .putString("last_join_port", String.valueOf(portNum))
+                            .apply();
+
                     Intent i = new Intent(MenuActivity.this, GameActivity.class);
-                    i.putExtra("name", name.getText().toString());
-                    i.putExtra("host", host.getText().toString());
-                    i.putExtra("port", Integer.valueOf(port.getText().toString()));
+                    i.putExtra("name", playerName);
+                    i.putExtra("host", hostStr);
+                    i.putExtra("port", portNum);
                     startActivity(i);
                 })
+                .setNegativeButton(android.R.string.cancel, null)
                 .create()
                 .show();
+    }
+
+    public void onClickServerConfig(View view) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+        int configuredPort = com.mehtank.androminion.server.DominionServer.getConfiguredPort(this);
+        int configuredBasePort = com.mehtank.androminion.server.DominionServer.getConfiguredBasePort(this);
+        String localIp = com.mehtank.androminion.server.DominionServer.getLocalIpAddressStatic();
+        if (localIp == null) localIp = "localhost";
+
+        LinearLayout vg = new LinearLayout(this);
+        vg.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        vg.setPadding(pad, pad / 2, pad, pad / 2);
+
+        TextView statusView = new TextView(this);
+        if (com.mehtank.androminion.server.DominionServer.isServerRunning()) {
+            statusView.setText(getString(R.string.server_status_running, localIp,
+                    com.mehtank.androminion.server.DominionServer.getRunningPort()));
+        } else {
+            statusView.setText(getString(R.string.server_status_stopped, configuredPort));
+        }
+        vg.addView(statusView);
+
+        TextView ipView = new TextView(this);
+        ipView.setText("\n" + getString(R.string.server_local_ip) + " " + localIp);
+        vg.addView(ipView);
+
+        TextView portLabel = new TextView(this);
+        portLabel.setText("\n" + getString(R.string.server_port_label));
+        vg.addView(portLabel);
+        final EditText portInput = new EditText(this);
+        portInput.setSingleLine();
+        portInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        portInput.setText(String.valueOf(configuredPort));
+        vg.addView(portInput);
+
+        TextView basePortLabel = new TextView(this);
+        basePortLabel.setText("\n" + getString(R.string.server_base_port_label));
+        vg.addView(basePortLabel);
+        final EditText basePortInput = new EditText(this);
+        basePortInput.setSingleLine();
+        basePortInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        basePortInput.setText(String.valueOf(configuredBasePort));
+        vg.addView(basePortInput);
+
+        final android.widget.CheckBox mpCheck = new android.widget.CheckBox(this);
+        mpCheck.setText(getString(R.string.server_enable_hosting));
+        mpCheck.setChecked(prefs.getBoolean("enable_multiplayer", true));
+        vg.addView(mpCheck);
+
+        final String finalLocalIp = localIp;
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle(R.string.server_config_menu)
+                .setView(vg)
+                .setPositiveButton(R.string.server_start_restart, (dialog, id) -> {
+                    int newPort;
+                    int newBasePort;
+                    try {
+                        newPort = Integer.parseInt(portInput.getText().toString().trim());
+                        newBasePort = Integer.parseInt(basePortInput.getText().toString().trim());
+                        if (newPort < 1024 || newPort > 65535 || newBasePort < 1024 || newBasePort > 65535) {
+                            throw new NumberFormatException();
+                        }
+                    } catch (NumberFormatException ex) {
+                        android.widget.Toast.makeText(MenuActivity.this, R.string.server_invalid_port, android.widget.Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    prefs.edit()
+                            .putString("server_port", String.valueOf(newPort))
+                            .putString("remote_base_port", String.valueOf(newBasePort))
+                            .putBoolean("enable_multiplayer", mpCheck.isChecked())
+                            .apply();
+
+                    Intent srv = new Intent(MenuActivity.this, com.mehtank.androminion.server.DominionServer.class);
+                    stopService(srv);
+                    startService(srv);
+                    android.widget.Toast.makeText(MenuActivity.this,
+                            getString(R.string.server_started_toast, finalLocalIp, newPort),
+                            android.widget.Toast.LENGTH_LONG).show();
+                })
+                .setNeutralButton(R.string.server_stop, (dialog, id) -> {
+                    stopService(new Intent(MenuActivity.this, com.mehtank.androminion.server.DominionServer.class));
+                    android.widget.Toast.makeText(MenuActivity.this, R.string.server_stopped_toast, android.widget.Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(android.R.string.cancel, null);
+
+        builder.create().show();
     }
 
     private void changeFragment(Fragment newFragment) {

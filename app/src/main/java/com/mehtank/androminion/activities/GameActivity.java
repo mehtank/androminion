@@ -185,8 +185,6 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 
 		name = prefs.getString("name", DEFAULT_NAME);
 
-		startServer();
-
 		Bundle extras = getIntent().getExtras();
 		if (extras != null) {
 			host = extras.getString("host");
@@ -195,14 +193,18 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 				name = extras.getString("name");
 			}
 			if (host != null && port != 0) {
+				if ("localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host)) {
+					startServer();
+				}
 				handle(new Event(Event.EType.SETHOST).setString(host).setInteger(port));
 				// debug("Wants to connect to dom://" + host + ":" + port);
 				return;
 			}
 		}
 
+		startServer();
 		host = DEFAULT_HOST;
-		port = DEFAULT_PORT;
+		port = DominionServer.getConfiguredPort(this);
 
 		if (!prefs.getString("LastVersion", "None").equals(getString(R.string.version))) {
 			SharedPreferences.Editor edit = prefs.edit();
@@ -218,6 +220,17 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 		if (savedInstanceState == null) {
 			if (getIntent().hasExtra("command")) {
 				ArrayList<String> strs = getIntent().getStringArrayListExtra("command");
+				int humanCount = 0;
+				if (strs != null) {
+					for (String s : strs) {
+						if ("Human Player".equals(s)) humanCount++;
+					}
+				}
+				if (humanCount >= 2) {
+					String localIp = DominionServer.getLocalIpAddressStatic();
+					if (localIp == null) localIp = "localhost";
+					Toast.makeText(top, getString(R.string.server_waiting_players, localIp, port), Toast.LENGTH_LONG).show();
+				}
 				handle(new Event(Event.EType.STARTGAME).setObject(new EventObject(strs.toArray(new String[0]))));
 			} else if (getIntent().hasExtra("cards")) {
 				Intent i = new Intent(this, StartGameActivity.class);
@@ -397,6 +410,20 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 			}
 		} else if (id == R.id.startgame_menu) {
 			quickstart();
+			return true;
+		} else if (id == R.id.server_info_menu) {
+			String localIp = DominionServer.getLocalIpAddressStatic();
+			if (localIp == null) localIp = "localhost";
+			int srvPort = DominionServer.isServerRunning() ? DominionServer.getRunningPort() : DominionServer.getConfiguredPort(this);
+			int basePort = DominionServer.getConfiguredBasePort(this);
+			String status = DominionServer.isServerRunning()
+					? getString(R.string.server_status_running, localIp, srvPort)
+					: getString(R.string.server_status_stopped, srvPort);
+			String msg = status + "\n\n"
+					+ getString(R.string.server_local_ip) + " " + localIp + "\n"
+					+ getString(R.string.port) + " " + srvPort + "\n"
+					+ getString(R.string.server_base_port_label) + " " + basePort;
+			alert(getString(R.string.server_info_menu), msg);
 			return true;
 		} else if (id == R.id.rules_menu) {
 			gt.showRules();

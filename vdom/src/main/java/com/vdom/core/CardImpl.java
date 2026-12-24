@@ -41,6 +41,7 @@ public class CardImpl implements Card, Comparable<Card>{
     protected int addGoldNextTurn;
     protected int addCoffers;
     protected int addVillagers;
+    protected int addFavors;
     protected boolean takeAnotherTurn;
     protected int takeAnotherTurnCardCount;
     protected boolean hasPlusCoin;
@@ -96,6 +97,7 @@ public class CardImpl implements Card, Comparable<Card>{
         addGoldNextTurn = builder.addGoldNextTurn;
         addCoffers = builder.addCoffers;
         addVillagers = builder.addVillagers;
+        addFavors = builder.addFavors;
         takeAnotherTurn = builder.takeAnotherTurn;
         takeAnotherTurnCardCount = builder.takeAnotherTurnCardCount;
         isOverpay   = builder.isOverpay;
@@ -138,6 +140,7 @@ public class CardImpl implements Card, Comparable<Card>{
         protected int addGoldNextTurn;
         protected int addCoffers;
         protected int addVillagers;
+        protected int addFavors;
         protected boolean takeAnotherTurn;
         protected int takeAnotherTurnCardCount;
         
@@ -266,6 +269,11 @@ public class CardImpl implements Card, Comparable<Card>{
         	addVillagers = val;
         	return this;
         }
+
+        public Builder addFavors(int val) {
+            addFavors = val;
+            return this;
+        }
         
         public Builder takeAnotherTurn(int val) {
             takeAnotherTurn = true;
@@ -355,6 +363,12 @@ public class CardImpl implements Card, Comparable<Card>{
         		return new CardImplRenaissance(this);
         	case Menagerie:
         		return new CardImplMenagerie(this);
+        	case Allies:
+        		return new CardImplAllies(this);
+        	case Plunder:
+        		return new CardImplPlunder(this);
+        	case RisingSun:
+        		return new CardImplRisingSun(this);
         	case Promo:
         		return new CardImplPromo(this);
         	default:
@@ -437,6 +451,15 @@ public class CardImpl implements Card, Comparable<Card>{
 	    	case Menagerie:
 	    		c = new CardImplMenagerie();
 	    		break;
+	    	case Allies:
+	    		c = new CardImplAllies();
+	    		break;
+	    	case Plunder:
+	    		c = new CardImplPlunder();
+	    		break;
+	    	case RisingSun:
+	    		c = new CardImplRisingSun();
+	    		break;
 	    	case Promo:
 	    		c = new CardImplPromo();
 	    		break;
@@ -474,6 +497,7 @@ public class CardImpl implements Card, Comparable<Card>{
         c.addGoldNextTurn = addGoldNextTurn;
         c.addCoffers = addCoffers;
         c.addVillagers = addVillagers;
+        c.addFavors = addFavors;
         c.takeAnotherTurn = takeAnotherTurn;
         c.takeAnotherTurnCardCount = takeAnotherTurnCardCount;
         c.isOverpay = isOverpay;
@@ -526,11 +550,19 @@ public class CardImpl implements Card, Comparable<Card>{
     }
         
     public Type[] getTypes(Player player) {
-        if (player == null || (!player.hasProject(Cards.capitalism) && (player.getInheritance() == null || !this.equals(Cards.estate)))) {
+        boolean isCharlatanCurse = this.equals(Cards.curse) && player != null && player.game != null && player.game.cardInGame(Cards.charlatan);
+        boolean isEnlightenment = player != null && player.game != null && player.game.isProphecyActive(Cards.enlightenment);
+        if (player == null || (!isCharlatanCurse && !isEnlightenment && !player.hasProject(Cards.capitalism) && (player.getInheritance() == null || !this.equals(Cards.estate)))) {
             return types;
         }
         Set<Type> typeSet = new HashSet<>(Arrays.asList(types));
-        boolean isPlayersTurn = player.game.getCurrentPlayer() == player;
+        boolean isPlayersTurn = player.game != null && player.game.getCurrentPlayer() == player;
+        if (isCharlatanCurse) {
+            typeSet.add(Type.Treasure);
+        }
+        if (isEnlightenment && typeSet.contains(Type.Treasure)) {
+            typeSet.add(Type.Action);
+        }
         if (player.getInheritance() != null && this.equals(Cards.estate) && isPlayersTurn) {
         	typeSet.add(Type.Action);
         }
@@ -580,6 +612,16 @@ public class CardImpl implements Card, Comparable<Card>{
         costModifier -= (context.game.isPlayerSupplyTokenOnPile(this,
         		context.game.getCurrentPlayer(), PlayerSupplyToken.MinusTwoCost)) ? 2 : 0;
         costModifier -= context.game.getCurrentPlayer().hasProject(Cards.canal) ? 1 : 0;
+        CardPile costPile = context.game.getPile(this);
+        if (costPile != null) {
+            costModifier -= costPile.getFavorTokens();
+        }
+        if (context.game.hasTrait(this, Cards.cheap)) {
+            costModifier -= 1;
+        }
+        if (context.game.isProphecyActive(Cards.flourishingTrade)) {
+            costModifier -= 1;
+        }
         
         int finalCost = Math.max(0, cost + costModifier + context.cardCostModifier/*bridge*/);
         
@@ -693,6 +735,11 @@ public class CardImpl implements Card, Comparable<Card>{
     }
 
     @Override
+    public int getAddFavors() {
+        return addFavors;
+    }
+
+    @Override
     public boolean takeAnotherTurn() {
         return takeAnotherTurn;
     }
@@ -748,6 +795,11 @@ public class CardImpl implements Card, Comparable<Card>{
             game.broadcastEvent(event);
         }
 
+        // Omen: +1 Sun always resolves FIRST before any other card instructions
+        if (this.is(Type.Omen, currentPlayer)) {
+            game.removeSunToken(context, this);
+        }
+
         //Standardized instructions
         //+Card
         for (int i = 0; i < addCards; ++i) {
@@ -762,6 +814,8 @@ public class CardImpl implements Card, Comparable<Card>{
             context.addCoins(addGold + context.coppersmithsPlayed, responsible, playContext);
         } else if (this.equals(Cards.silver) || this.equals(Cards.gold)) {
             context.addCoins(context.envious ? 1 : addGold, responsible, playContext);
+        } else if (this.equals(Cards.curse) && game.cardInGame(Cards.charlatan)) {
+            context.addCoins(1, responsible, playContext);
         } else {
             context.addCoins(addGold, responsible, playContext);
         }
@@ -775,7 +829,8 @@ public class CardImpl implements Card, Comparable<Card>{
         context.player.gainGuildsCoinTokens(addCoffers, context, this);
         //+Villagers
         context.player.takeVillagers(addVillagers, context, this);
-        //TODO: +Favors
+        //+Favors
+        context.player.gainFavors(addFavors, context, this);
 
         // Vanilla next-turn bonuses
         if (addCardsNextTurn > 0 || addBuysNextTurn > 0 || addActionsNextTurn > 0 || addGoldNextTurn > 0) {
@@ -805,12 +860,30 @@ public class CardImpl implements Card, Comparable<Card>{
         Player currentPlayer = context.getPlayer();
 
         boolean isAction = this.is(Type.Action, currentPlayer);
+        boolean isTreasure = this.is(Type.Treasure, currentPlayer, context);
+        boolean isEnlightenmentActionPlay = isTreasure && context.phase == MoveContext.TurnPhase.Action && game.isProphecyActive(Cards.enlightenment);
         boolean enchantressEffect = isAction && !context.enchantressAlreadyAffected && game.enchantressAttacks(currentPlayer);
         if (enchantressEffect) context.enchantressAlreadyAffected = true;
+        boolean highwaymanEffect = isTreasure && !context.highwaymanAlreadyAffected && game.highwaymanAttacks(currentPlayer);
+        if (highwaymanEffect) context.highwaymanAlreadyAffected = true;
+
+        boolean wasFirstCardThisTurn = !context.firstCardPlayedThisTurn && !isThronedPlay;
+        if (!isThronedPlay) {
+            context.firstCardPlayedThisTurn = true;
+        }
         
         int handIdx = currentPlayer.hand.indexOf(this.getId());
-        if (fromHand && handIdx >= 0)
+        if (fromHand && handIdx >= 0) {
             currentPlayer.hand.remove(handIdx);
+            if (context.voyageTurn) {
+                context.voyageCardsPlayedFromHand++;
+            }
+        } else if (fromHand && this.is(Type.Shadow, currentPlayer)) {
+            int deckIdx = currentPlayer.deck.indexOf(this.getId());
+            if (deckIdx >= 0) {
+                currentPlayer.deck.remove(deckIdx);
+            }
+        }
         if (!leaveThere && !isThronedPlay) {
             currentPlayer.playedCards.add(this);
         }
@@ -820,6 +893,19 @@ public class CardImpl implements Card, Comparable<Card>{
         event.card = this;
         event.newCard = !isThronedPlay;
         game.broadcastEvent(event);
+
+        // Good Harvest (Prophecy): first time you play each differently named Treasure each turn, first +1 Buy and +$1
+        if (isTreasure && game.isProphecyActive(Cards.goodHarvest)) {
+            if (!context.goodHarvestTreasuresPlayed.contains(this.getName())) {
+                context.goodHarvestTreasuresPlayed.add(this.getName());
+                context.buys += 1;
+                context.addCoins(1, Cards.goodHarvest, new PlayContext());
+            }
+        }
+        // Panic (Prophecy): when you play a Treasure, +2 Buys
+        if (isTreasure && game.isProphecyActive(Cards.panic)) {
+            context.buys += 2;
+        }
 
         if (isAction) {
             context.addActions(currentPlayer.championEffects, Cards.champion);
@@ -837,7 +923,11 @@ public class CardImpl implements Card, Comparable<Card>{
         
         // playing an action
         boolean playAgainWithCitadel = false;
+        int harborVillagePendingForThisAction = 0;
+        int coinsAddedBeforeAction = context.coinsAddedCount;
         if (isAction) {
+            harborVillagePendingForThisAction = context.harborVillagePending;
+            context.harborVillagePending = 0;
             context.actionsPlayedSoFar++;
             context.actionsPlayedThisTurnStillInPlay.add(this);
 	        if (context.actionsPlayedSoFar == 1 && context.player.hasProject(Cards.citadel)
@@ -857,7 +947,13 @@ public class CardImpl implements Card, Comparable<Card>{
         
         Card playUsingWay = selectWayToPlay(context, this);
         
-        if (playUsingWay != null) {
+        if (highwaymanEffect) {
+            // Highwayman: the first Treasure played each turn does nothing
+        } else if (isEnlightenmentActionPlay) {
+            // Enlightenment: Treasure played in Action phase gives +1 Card and +1 Action instead
+            game.drawToHand(context, Cards.enlightenment, 1, new PlayContext());
+            context.addActions(1, Cards.enlightenment);
+        } else if (playUsingWay != null) {
         	//play way ability...
             GameEvent wayEvent;
             wayEvent = new GameEvent(GameEvent.EventType.UsedWay, (MoveContext) context);
@@ -876,6 +972,27 @@ public class CardImpl implements Card, Comparable<Card>{
         	game.drawToHand(context, this, 1, new PlayContext());
         } else {
         	followInstructions(game, context, this, currentPlayer, isThronedPlay);
+            // Reckless trait: follow instructions a second time
+            if (game.hasTrait(this, Cards.reckless)) {
+                followInstructions(game, context, this, currentPlayer, true);
+            }
+        }
+
+        // Harbor Village: if the Action gave +Coins, +$1
+        if (isAction && harborVillagePendingForThisAction > 0 && context.coinsAddedCount > coinsAddedBeforeAction) {
+            context.addCoins(harborVillagePendingForThisAction, Cards.harborVillage, new PlayContext());
+        }
+
+        // Landing Party: the next time the first card you play on a turn is a Treasure, put Landing Party onto your deck
+        if (wasFirstCardThisTurn && isTreasure && !this.equals(Cards.landingParty)) {
+            game.triggerLandingParty(context, currentPlayer);
+        }
+
+        if ((this.equals(Cards.silver) || this.equals(Cards.gold)) && !context.corsairTrashedThisTurn && game.corsairAttacks(currentPlayer)) {
+            context.corsairTrashedThisTurn = true;
+            if (currentPlayer.isInPlay(this)) {
+                currentPlayer.trashFromPlay(this, Cards.corsair, context);
+            }
         }
     
         if (isAction || is(Type.Night)) {
@@ -891,6 +1008,84 @@ public class CardImpl implements Card, Comparable<Card>{
         // Citadel
         if (playAgainWithCitadel) {
         	this.play(game, context, false, true,true);
+        }
+
+        // Flagship (Plunder) & Daimyo (Rising Sun): replay non-Command Action card
+        if (isAction && !this.is(Type.Command, currentPlayer) && !isThronedPlay) {
+            if (game.consumeFlagshipEffect(currentPlayer)) {
+                this.play(game, context, false, true, true);
+            }
+            if (context.daimyoEffects > 0) {
+                context.daimyoEffects--;
+                this.play(game, context, false, true, true);
+            }
+        }
+
+        // Frigate (Plunder) attack: after another player plays an Action card, discard down to 4
+        if (isAction && !isThronedPlay && game.frigateAttacks(currentPlayer) && currentPlayer.hand.size() > 4) {
+            Card[] toDiscard = currentPlayer.controlPlayer.frigate_cardsToDiscard(context, currentPlayer.hand.size() - 4);
+            if (toDiscard != null) {
+                for (Card dc : toDiscard) {
+                    if (currentPlayer.hand.contains(dc)) {
+                        currentPlayer.hand.remove(dc);
+                        currentPlayer.discard(dc, Cards.frigate, context);
+                    }
+                }
+            }
+            while (currentPlayer.hand.size() > 4) {
+                Card dc = currentPlayer.hand.remove(0);
+                currentPlayer.discard(dc, Cards.frigate, context);
+            }
+        }
+
+        // Approaching Army (Prophecy): after you play an Attack card, +$1
+        if (this.is(Type.Attack, currentPlayer) && game.isProphecyActive(Cards.approachingArmy)) {
+            context.addCoins(1, Cards.approachingArmy, new PlayContext());
+        }
+
+        // Great Leader (Prophecy): after each Action card you play, +1 Action
+        if (isAction && game.isProphecyActive(Cards.greatLeader)) {
+            context.addActions(1, Cards.greatLeader);
+        }
+
+        // Inspiring (Trait): after playing an Inspiring card on your turn, you may play an Action from hand you don't have in play
+        if (!isThronedPlay && game.hasTrait(this, Cards.inspiring) && game.getCurrentPlayer() == currentPlayer) {
+            Card toPlay = currentPlayer.controlPlayer.inspiring_cardToPlay(context);
+            if (toPlay != null && toPlay.is(Type.Action, currentPlayer) && context.countCardsInPlayByName(toPlay) == 0
+                    && (currentPlayer.hand.contains(toPlay) || (toPlay.is(Type.Shadow, currentPlayer) && currentPlayer.deck.contains(toPlay)))) {
+                toPlay.play(game, context, true);
+            }
+        }
+
+        // Allies triggers after playing an Action or Liaison
+        if (isAction && game.cardInGame(Cards.fellowshipOfScribes) && currentPlayer.getHand().size() <= 4 && currentPlayer.getFavors() >= 1) {
+            if (currentPlayer.controlPlayer.fellowshipOfScribes_shouldSpendFavor(context)) {
+                currentPlayer.spendFavors(1, context, Cards.fellowshipOfScribes);
+                game.drawToHand(context, Cards.fellowshipOfScribes, 1, new PlayContext());
+            }
+        }
+        if (this.is(Type.Liaison, currentPlayer)) {
+            if (game.cardInGame(Cards.circleOfWitches) && currentPlayer.getFavors() >= 3) {
+                if (currentPlayer.controlPlayer.circleOfWitches_shouldSpendFavors(context)) {
+                    currentPlayer.spendFavors(3, context, Cards.circleOfWitches);
+                    for (Player other : game.getPlayersInTurnOrder()) {
+                        if (other != currentPlayer) {
+                            MoveContext otherCtx = new MoveContext(game, other);
+                            other.gainNewCard(Cards.curse, Cards.circleOfWitches, otherCtx);
+                        }
+                    }
+                }
+            }
+            if (game.cardInGame(Cards.leagueOfShopkeepers)) {
+                int f = currentPlayer.getFavors();
+                if (f >= 5) {
+                    context.addCoins(1, Cards.leagueOfShopkeepers, new PlayContext());
+                }
+                if (f >= 10) {
+                    context.addActions(1, Cards.leagueOfShopkeepers);
+                    context.buys += 1;
+                }
+            }
         }
         
         // check for cards to call after resolving action

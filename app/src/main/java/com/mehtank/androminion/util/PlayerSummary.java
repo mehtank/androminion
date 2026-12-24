@@ -24,6 +24,7 @@ public class PlayerSummary {
 	public int dt;
 	public int gct; // Guilds Coin Tokens (Coffers)
 	public int villagers;
+	public int favors;
 	public JourneyTokenState journeyToken;
 	public boolean minusOneCoinTokenOn;
 	public boolean minusOneCardTokenOn;
@@ -46,7 +47,7 @@ public class PlayerSummary {
 		this.name = name;
 	}
 	
-	public void set(String name, int turns, int deckSize, boolean stashOnDeck, int handSize, int stashesInHand, int numCards, int vp, int pt, int vt, int dt, int gct, int villagers, 
+	public void set(String name, int turns, int deckSize, boolean stashOnDeck, int handSize, int stashesInHand, int numCards, int vp, int pt, int vt, int dt, int gct, int villagers, int favors, 
 			boolean minusOneCoinTokenOn, boolean minusOneCardTokenOn, JourneyTokenState journeyToken,
 			boolean hasDeluded, boolean hasEnvious, boolean hasLostInTheWoods, boolean hasMiserable, boolean hasTwiceMiserable,
 			boolean hasFlag, boolean hasHorn, boolean hasKey, boolean hasLantern, boolean hasTreasureChest,
@@ -64,6 +65,7 @@ public class PlayerSummary {
 		this.dt = dt;
 		this.gct = gct;
 		this.villagers = villagers;
+		this.favors = favors;
 		this.journeyToken = journeyToken;
 		this.minusOneCoinTokenOn = minusOneCoinTokenOn;
 		this.minusOneCardTokenOn = minusOneCardTokenOn;

@@ -29,6 +29,14 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
     private static final String TAG = "RemotePlayer";
 
     static int nextPort = 2255;
+    static int basePort = 2255;
+
+    public static void setBasePort(int port) {
+        if (port >= 1024 && port <= 65535) {
+            basePort = port;
+            nextPort = port;
+        }
+    }
     static final int NUM_RETRIES = 3; // times to try anything before giving up.
     static int maxPause = 300000; // Maximum time to wait for new player to connect = 5 minutes in ms;
     private static VDomServer vdomServer = null; // points to the VDomServer object
@@ -150,6 +158,11 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
             card.isPrize = true;
         }
 
+        if (c.is(Type.Reward, null)) {
+            card.pile = MyCard.PRIZEPILE;
+            card.isReward = true;
+        }
+
         if (   c.equals(Cards.spoils)
             || c.equals(Cards.mercenary)
             || c.equals(Cards.madman)
@@ -247,6 +260,31 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
             card.isWay = true;
             card.pile = MyCard.EVENTPILE;
         }
+        if (c.is(Type.Ally, null)) {
+            card.isAlly = true;
+            card.pile = MyCard.EVENTPILE;
+        }
+        if (c.is(Type.Trait, null)) {
+            card.isTrait = true;
+            card.pile = MyCard.EVENTPILE;
+        }
+        if (c.is(Type.Prophecy, null)) {
+            card.isProphecy = true;
+            card.pile = MyCard.EVENTPILE;
+        }
+        if (c.is(Type.Loot, null)) {
+            card.isLoot = true;
+            card.pile = MyCard.NON_SUPPLY_PILE;
+        }
+        if (c.is(Type.Liaison, null)) card.isLiaison = true;
+        if (c.is(Type.Augur, null)) card.isAugur = true;
+        if (c.is(Type.Clash, null)) card.isClash = true;
+        if (c.is(Type.Fort, null)) card.isFort = true;
+        if (c.is(Type.Odyssey, null)) card.isOdyssey = true;
+        if (c.is(Type.Townsfolk, null)) card.isTownsfolk = true;
+        if (c.is(Type.Wizard, null)) card.isWizard = true;
+        if (c.is(Type.Omen, null)) card.isOmen = true;
+        if (c.is(Type.Shadow, null)) card.isShadow = true;
         if (c.equals(Cards.stash)) {
         	card.isStash = true;
         }
@@ -336,6 +374,9 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
             boolean isWayOfTheMouseCard = (c).equals(context.game.wayOfTheMouseCard);
             boolean uniqueCardPile = context.game.getPile(c).placeholderCard().equals(c);
             mc = makeMyCard(c, index, isBane, isObelisk, isWayOfTheMouseCard, isBlackMarket, uniqueCardPile);
+            if (context.game.ferrymanCard != null && context.game.cardsInSamePile(c, context.game.ferrymanCard)) {
+                mc.pile = MyCard.NON_SUPPLY_PILE;
+            }
             myCardsInPlayList.add(mc);
 
             cardNamesInPlay.put(c.getName(), index);
@@ -415,6 +456,7 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
         int debtTokens[] = new int[numPlayers];
         int guildsCoinTokens[] = new int[numPlayers];
         int villagers[] = new int[numPlayers];
+        int favors[] = new int[numPlayers];
         JourneyTokenState journeyToken[] = new JourneyTokenState[numPlayers];
         boolean minusOneCoinTokenOn[] = new boolean[numPlayers];
         boolean minusOneCardTokenOn[] = new boolean[numPlayers];
@@ -448,6 +490,7 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
             debtTokens[i] = p.getDebtTokenCount();
             guildsCoinTokens[i] = p.getGuildsCoinTokenCount();
             villagers[i] = p.getVillagers();
+            favors[i] = p.getFavors();
             journeyToken[i] = context.game.journeyTokenInPlay ? (p.getJourneyToken() ? JourneyTokenState.FACE_UP : JourneyTokenState.FACE_DOWN) : null;
             minusOneCoinTokenOn[i] = p.getMinusOneCoinToken();
             minusOneCardTokenOn[i] = p.getMinusOneCardToken();
@@ -544,6 +587,7 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
                 .setDebtTokens(debtTokens)
                 .setGuildsCoinTokens(guildsCoinTokens)
                 .setVillagers(villagers)
+                .setFavors(favors)
                 .setJourneyToken(journeyToken)
                 .setMinusOneCoinToken(minusOneCoinTokenOn)
                 .setMinusOneCardToken(minusOneCardTokenOn)
@@ -855,8 +899,11 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
     			event.getType() == EventType.GuildsTokenSpend ||
         		event.getType() == EventType.VillagersTokensObtained || 
         		event.getType() == EventType.VillagerSpend || 
+        		event.getType() == EventType.FavorsObtained || 
+        		event.getType() == EventType.FavorsSpend || 
         		event.getType() == EventType.SinisterPlotAdd ||
-        		event.getType() == EventType.SinisterPlotRemove) {
+        		event.getType() == EventType.SinisterPlotRemove ||
+        		event.getType() == EventType.SunTokenRemoved) {
         	extras.add(event.getAmount());
         } else if (event.getType() == EventType.TravellerExchanged || 
         		event.getType() == EventType.CardSetAside ||
