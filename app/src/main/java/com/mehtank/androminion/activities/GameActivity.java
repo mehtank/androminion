@@ -123,6 +123,7 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 	private volatile boolean activityPaused = false;
 	private volatile boolean pendingReconnect = false;
 	private volatile boolean reconnecting = false;
+	private int reconnectGeneration = 0;
 
 	private boolean gotQuit = false;
 
@@ -277,7 +278,7 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 				insetsController.show(WindowInsetsCompat.Type.statusBars());
 			}
 		}
-		if (pendingReconnect || (lastGamePort > 0 && !gotQuit && comm == null)) {
+		if ((pendingReconnect || (lastGamePort > 0 && !gotQuit && !gameRunning && comm == null)) && lastGamePort > 0 && !gotQuit) {
 			pendingReconnect = false;
 			attemptAutoReconnect();
 		} else if (gameRunning) {
@@ -379,10 +380,56 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 		stopService(new Intent(this, DominionServer.class));
 	}
 
+	private void clearReconnectState() {
+		reconnectGeneration++;
+		lastGamePort = 0;
+		pendingReconnect = false;
+		reconnecting = false;
+	}
+
+	private void ensureLocalServerAndRun(final int targetPort, final Runnable action) {
+		if (DominionServer.isServerRunning() && DominionServer.getRunningPort() == targetPort) {
+			action.run();
+			return;
+		}
+		startServer();
+		new Thread(new Runnable() {
+			@Override
+			public void run() {
+				long deadline = System.currentTimeMillis() + 3000;
+				while (System.currentTimeMillis() < deadline) {
+					if (DominionServer.isServerRunning() && DominionServer.getRunningPort() == targetPort) {
+						break;
+					}
+					try {
+						Thread.sleep(100);
+					} catch (InterruptedException ignored) {
+						break;
+					}
+				}
+				runOnUiThread(new Runnable() {
+					@Override
+					public void run() {
+						if (!isFinishing()) {
+							action.run();
+						}
+					}
+				});
+			}
+		}, "GameActivity-WaitServer").start();
+	}
+
 	public void quickstart() {
-		// startServer();
-		host = "localhost";
-		startGame(port);
+		clearReconnectState();
+		disconnect();
+		gotQuit = true;
+		isRemoteClient = false;
+		host = DEFAULT_HOST;
+		port = DominionServer.getConfiguredPort(this);
+		if (!DominionServer.isServerRunning() || DominionServer.getRunningPort() != port) {
+			startServer();
+		}
+		startNewGame(null);
 	}
 
 	@Override
@@ -485,6 +532,7 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 
 	@Override
 	public void onDestroy() {
+		clearReconnectState();
 		disconnect();
 		if (!isRemoteClient) {
 			stopServer();
@@ -551,6 +599,7 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 			// FROM RADIO --
 			// startup
 			case GAMESTATS:
+				clearReconnectState();
 				splash();
 				disconnect();
 				handshake(e);
@@ -563,6 +612,7 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 				saveLastCards(ng.cards, ng.druidBoons);
 				gt.newGame(ng.cards, ng.players, ng.druidBoons, ng.wayOfTheMouseCard);
 				gameRunning = true;
+				invalidateOptionsMenu();
 
 				// for (int i=0; i < ng.cards.length - 1; i++) {
 				// for (int j=i+1; j < ng.cards.length; j++) {
@@ -664,8 +714,22 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 
 			case STARTGAME: // Sent from GameActivity to itself to connect to
 							// VDomServer
-				if (start(port))
+				clearReconnectState();
+				if (!isRemoteClient) {
+					host = DEFAULT_HOST;
+					port = DominionServer.getConfiguredPort(top);
+					final Event startEvent = e;
+					final int targetPort = port;
+					ensureLocalServerAndRun(targetPort, new Runnable() {
+						@Override
+						public void run() {
+							if (start(targetPort))
+								put(startEvent);
+						}
+					});
+				} else if (start(port)) {
 					put(e);
+				}
 				break;
 
 			// Whenever the user made a choice and sent this to GameTable (or
@@ -695,7 +759,10 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 
 			case QUIT: // Server quit us
 				gotQuit = true;
+				clearReconnectState();
 				disconnect();
+				invalidateOptionsMenu();
+				break;
 			case GETNAME:
 				break;
 			case GETSERVER:
@@ -730,6 +797,12 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 		private void setStatus(Event e) {
 			GameStatus gs = e.o.gs;
 			gt.setStatus(gs, e.o.os, e);
+			if (gs != null && gs.isFinal) {
+				gotQuit = true;
+				clearReconnectState();
+				gameRunning = false;
+				invalidateOptionsMenu();
+			}
 			String name = gt.getPlayerAdapter().getItem(gs.whoseTurn).name;
 			String subtitle = buildHintString(gs, e.s, e.b);
 			ActionBar bar = getSupportActionBar();
@@ -890,12 +963,12 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 	}
 
 	private void attemptAutoReconnect() {
-		if (reconnecting || gotQuit || isFinishing()) {
+		if (reconnecting || gotQuit || isFinishing() || lastGamePort <= 0) {
 			return;
 		}
 		reconnecting = true;
+		final int gen = ++reconnectGeneration;
 		final int targetGamePort = lastGamePort;
-		final int targetLobbyPort = port > 0 ? port : DominionServer.getConfiguredPort(this);
 
 		new Thread(new Runnable() {
 			@Override
@@ -908,19 +981,14 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 					@Override
 					public void run() {
 						reconnecting = false;
-						if (gotQuit || isFinishing()) {
+						if (gen != reconnectGeneration || gotQuit || isFinishing() || gameRunning || comm != null || lastGamePort <= 0) {
 							return;
 						}
 						if (activityPaused) {
 							pendingReconnect = true;
 							return;
 						}
-						int portToJoin = targetGamePort > 0 ? targetGamePort : targetLobbyPort;
-						if (portToJoin > 0) {
-							startGame(portToJoin);
-						} else {
-							showReconnectDialog();
-						}
+						startGame(targetGamePort);
 					}
 				});
 			}
@@ -1085,11 +1153,8 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 	}
 
 	protected void startNewGame(Event e) {
-		// if (!NOTOASTS) Toast.makeText(top, "Starting game...",
-		// Toast.LENGTH_SHORT).show();
-		// handle(new Event(Event.EType.STARTGAME)
-		// .setObject(new String[] { "Random", "Human Player",
-		// "Drew (AI)", "Earl (AI)" }));
+		clearReconnectState();
+		gotQuit = true;
 
 		Intent i = new Intent(this, StartGameActivity.class);
 		if (getIntent().hasExtra("cards")) {

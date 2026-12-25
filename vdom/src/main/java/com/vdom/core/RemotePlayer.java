@@ -884,6 +884,7 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
             curPlayer = event.getPlayer();
             curContext = context;
             isFinal = true;
+            gameOver = true;
             newTurn = true;
             Map<Object, Integer> counts = curPlayer.getVictoryCardCounts();
             extras.add(curPlayer.getPlayerName());
@@ -1312,7 +1313,13 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
     public void sendQuit() {
         // There was a string being sent here with QUIT, but it was ignored on the receiving side,
         // so I got rid of it to remove a dependency on ui/Strings.java.
-        comm.put_ts(new Event(EType.QUIT));
+        gameOver = true;
+        if (comm != null) {
+            comm.put_ts(new Event(EType.QUIT));
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException ignored) {}
+        }
         disconnect();
     }
 

@@ -7,7 +7,7 @@ android {
     compileSdkVersion 36
 
     String versionNameEnv = System.getenv("VERSION_NAME") ?: "develop"
-    Integer versionCodeEnv = Integer.parseInt(new Date().format('yyMMdd'))
+    Integer versionCodeEnv = System.getenv("VERSION_CODE") ? Integer.parseInt(System.getenv("VERSION_CODE")) : Integer.parseInt(new Date().format('yyMMdd'))
 
     defaultConfig {
         applicationId "com.mehtank.androminion"

@@ -144,4 +144,84 @@ public class MultiplayerAndFavorsTest {
             VDomServer.setRemoteBasePort(2255);
         }
     }
+
+    @Test
+    public void testStartNewGameAfterPreviousGameEnds() throws Exception {
+        int testServerPort = 18351;
+        int testBasePort = 19355;
+
+        VDomServer.setServerPort(testServerPort);
+        VDomServer.setRemoteBasePort(testBasePort);
+        VDomServer.main(new String[] {
+            "Grandmaster (AI)", VDomPlayerGrandmaster.class.getName()
+        });
+
+        EventHandler dummyHandler = new EventHandler() {
+            @Override public boolean handle(Event e) { return false; }
+            @Override public void debug(String s) {}
+            @Override public void sendErrorHandler(Exception e) {}
+        };
+
+        try {
+            // Game 1: start and join
+            Comms lobby1 = new Comms(dummyHandler, "localhost", testServerPort);
+            Comms p1 = null;
+            try {
+                lobby1.put_ts(new Event(EType.STARTGAME).setObject(new EventObject(new String[] {
+                    "FirstGame", "Human Player", "Grandmaster (AI)"
+                })));
+                Event stats1 = lobby1.doWait();
+                assertNotNull(stats1);
+                assertEquals(EType.GAMESTATS, stats1.t);
+                assertTrue(stats1.b);
+                int port1 = Integer.parseInt(stats1.o.ss[0].split("\\|\\|")[1]);
+                lobby1.stop();
+
+                p1 = new Comms(dummyHandler, "localhost", port1);
+                p1.put_ts(new Event(EType.HELLO).setString("Player1"));
+                Event ng1 = p1.doWait();
+                assertNotNull(ng1);
+                assertEquals(EType.NEWGAME, ng1.t);
+
+                // End Game 1 cleanly
+                VDomServer.me.endGame();
+            } finally {
+                if (p1 != null) p1.stop();
+                lobby1.stop();
+            }
+
+            // Game 2: immediately start a new game on the same server (simulating 3-dot menu -> New Game)
+            Comms lobby2 = new Comms(dummyHandler, "localhost", testServerPort);
+            Comms p2 = null;
+            try {
+                lobby2.put_ts(new Event(EType.STARTGAME).setObject(new EventObject(new String[] {
+                    "FirstGame", "Human Player", "Grandmaster (AI)"
+                })));
+                Event stats2 = lobby2.doWait();
+                assertNotNull("Second game should return GAMESTATS", stats2);
+                assertEquals(EType.GAMESTATS, stats2.t);
+                assertTrue("Second game should be started", stats2.b);
+                int port2 = Integer.parseInt(stats2.o.ss[0].split("\\|\\|")[1]);
+                lobby2.stop();
+
+                p2 = new Comms(dummyHandler, "localhost", port2);
+                p2.put_ts(new Event(EType.HELLO).setString("Player1"));
+                Event ng2 = p2.doWait();
+                assertNotNull("Second game should deliver NEWGAME cleanly", ng2);
+                assertEquals(EType.NEWGAME, ng2.t);
+                assertNotNull(ng2.o.ng);
+                assertEquals(2, ng2.o.ng.players.length);
+            } finally {
+                if (p2 != null) p2.stop();
+                lobby2.stop();
+            }
+        } finally {
+            if (VDomServer.me != null) {
+                VDomServer.me.quit();
+            }
+            VDomServer.setServerPort(VDomServer.DEFAULT_PORT);
+            VDomServer.setRemoteBasePort(2255);
+        }
+    }
 }
+
