@@ -626,4 +626,6 @@
   <string name="innovation_set_aside_to_play">Apartar %1$s y jugar ahora</string>
 
   <string name="card_played_as_card">%1$s (jugado como %2$s)</string>
+	<string name="card_to_return">devolver a su pila [%1$s]</string>
+	<string name="card_to_bottomdeck">poner al fondo del mazo [%1$s]</string>
 </resources>

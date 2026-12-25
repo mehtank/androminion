@@ -1281,6 +1281,7 @@ public class GameTable extends LinearLayout implements OnItemClickListener, OnIt
 
         for (GameStatus.UpdateCardInfo uci : gs.cardUpdates) {
             supplyPile.updateCardInfo(uci);
+            nonSupplyPile.updateCardInfo(uci);
         }
 
         eventPile.setSunTokens(gs.sunTokens);

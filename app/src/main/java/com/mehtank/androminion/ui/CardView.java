@@ -388,7 +388,11 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
             return R.style.CardView_Landmark;
         } else if (c.isProphecy) {
             return R.style.CardView_Prophecy;
-        } else if (c.isWay || c.isAlly || c.isTrait) {
+        } else if (c.isAlly) {
+            return R.style.CardView_Ally;
+        } else if (c.isTrait) {
+            return R.style.CardView_Trait;
+        } else if (c.isWay) {
             return R.style.CardView_Way;
         } else {
             return R.style.CardView;

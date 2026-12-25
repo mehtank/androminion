@@ -5356,7 +5356,7 @@ public abstract class IndirectPlayer extends QuickPlayPlayer {
     @Override
     public Card archer_cardToHide(MoveContext context) {
         SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.KEEP)
-                .setCardResponsible(Cards.archer);
+                .setActionType(ActionType.KEEP).setCardResponsible(Cards.archer);
         return getCardFromHand(context, sco);
     }
 
@@ -5485,7 +5485,7 @@ public abstract class IndirectPlayer extends QuickPlayPlayer {
     @Override
     public Card[] coastalHaven_cardsToKeep(MoveContext context, int maxKeep) {
         SelectCardOptions sco = new SelectCardOptions().setCount(maxKeep).setPassable()
-                .setPickType(PickType.KEEP).setCardResponsible(Cards.coastalHaven);
+                .setPickType(PickType.KEEP).setActionType(ActionType.KEEP).setCardResponsible(Cards.coastalHaven);
         return getFromHand(context, sco);
     }
 

@@ -2252,6 +2252,22 @@ public class Strings {
 	}
 	
 	public static String getActionString(SelectCardOptions sco) {
+        if (sco.actionType == null) {
+            if (sco.pickType == PickType.KEEP) {
+                return Strings.format(R.string.cards_to_keep, getCardName(sco.cardResponsible));
+            } else if (sco.pickType == PickType.TRASH) {
+                return Strings.format(R.string.card_to_trash, getCardName(sco.cardResponsible));
+            } else if (sco.pickType == PickType.DISCARD) {
+                return Strings.format(R.string.card_to_discard, getCardName(sco.cardResponsible));
+            } else if (sco.pickType == PickType.PLAY) {
+                return Strings.format(R.string.card_to_play, getCardName(sco.cardResponsible));
+            } else if (sco.pickType == PickType.GIVE) {
+                return Strings.format(R.string.card_to_return, getCardName(sco.cardResponsible));
+            } else if (sco.pickType == PickType.EXILE) {
+                return Strings.format(R.string.card_to_exile, getCardName(sco.cardResponsible));
+            }
+            return getCardName(sco.cardResponsible);
+        }
         return getActionString(sco.actionType, sco.cardResponsible);
     }
 
@@ -2265,9 +2281,8 @@ public class Strings {
         // remove one of them (probably ActionType).  The only tricky thing is that ActionType
         // distinguishes between DISCARDFORCARD and DISCARDFORCOIN, while PickType doesn't.  But
         // this isn't necessary for the multiplayer stuff, so I'll leave it for later.
-        if( action == null )
-        {
-            return "WRONG TEXT" + Strings.format(R.string.card_to_discard, getCardName(cardResponsible));
+        if (action == null) {
+            return getCardName(cardResponsible);
         }
         switch (action) {
             case DISCARD: return Strings.format(R.string.card_to_discard, getCardName(cardResponsible));
@@ -2481,7 +2496,6 @@ public class Strings {
             getCardName(Cards.specialist),
             getCardName(Cards.swap),
             getCardName(Cards.acolyte),
-            getCardName(Cards.sibyl),
             getCardName(Cards.battlePlan),
             getCardName(Cards.archer),
             getCardName(Cards.hillFort),
@@ -2749,6 +2763,12 @@ public class Strings {
             	return getActionString(sco);
             } else {
             	return getString(R.string.church_part);
+            }
+        } else if (cardName.equals(getCardName(Cards.sibyl))) {
+            if (sco.actionType == ActionType.TOPDECK) {
+                return getActionString(sco);
+            } else {
+                return Strings.format(R.string.card_to_bottomdeck, cardName);
             }
         }
         

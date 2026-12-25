@@ -169,14 +169,37 @@ public class CardGroup extends BaseAdapter {
                 if (uci.cost >= 0) cs.c.cost = uci.cost;
                 if (uci.debtCost >= 0) cs.c.debtCost = uci.debtCost;
                 if (uci.count >= 0) supplySizes[cs.c.id] = uci.count;
+                cs.c.costPotion = uci.card.costPotion();
+                cs.c.isOverpay = uci.card.isOverpay(null);
                 cs.c.gold = uci.card.getAddGold();
-                cs.c.vp = uci.card.getAddVictoryTokens();
+                cs.c.vp = uci.card.getVictoryPoints();
                 cs.c.isVictory = uci.card.is(Type.Victory);
                 cs.c.isTreasure = uci.card.is(Type.Treasure);
                 cs.c.isAction = uci.card.is(Type.Action);
+                cs.c.isDuration = uci.card.is(Type.Duration);
+                cs.c.isReaction = uci.card.is(Type.Reaction);
+                cs.c.isReserve = uci.card.is(Type.Reserve);
+                cs.c.isNight = uci.card.is(Type.Night);
                 cs.c.isAttack = uci.card.is(Type.Attack);
+                cs.c.isCurse = uci.card.is(Type.Curse);
+                cs.c.isRuins = uci.card.is(Type.Ruins);
                 cs.c.isCastle = uci.card.is(Type.Castle);
                 cs.c.isKnight = uci.card.is(Type.Knight);
+                cs.c.isTraveller = uci.card.is(Type.Traveller);
+                cs.c.isGathering = uci.card.is(Type.Gathering);
+                cs.c.isCommand = uci.card.is(Type.Command);
+                cs.c.isFate = uci.card.is(Type.Fate);
+                cs.c.isDoom = uci.card.is(Type.Doom);
+                cs.c.isLiaison = uci.card.is(Type.Liaison);
+                cs.c.isOmen = uci.card.is(Type.Omen);
+                cs.c.isShadow = uci.card.is(Type.Shadow);
+                cs.c.isLoot = uci.card.is(Type.Loot);
+                cs.c.isAugur = uci.card.is(Type.Augur);
+                cs.c.isClash = uci.card.is(Type.Clash);
+                cs.c.isFort = uci.card.is(Type.Fort);
+                cs.c.isOdyssey = uci.card.is(Type.Odyssey);
+                cs.c.isTownsfolk = uci.card.is(Type.Townsfolk);
+                cs.c.isWizard = uci.card.is(Type.Wizard);
                 if (uci.card.getExpansion() != null) {
                     cs.c.expansion = uci.card.getExpansion().name();
                 }

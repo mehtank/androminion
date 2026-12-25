@@ -709,4 +709,6 @@
   <string name="plunder_bool_shy">Discard for +2 Cards</string>
   <string name="rs_bool_goldmine">Gain a Gold and +4 Debt</string>
   <string name="rs_bool_snakewitch">Reveal hand &amp; return to pile (others gain Curse)</string>
+	<string name="card_to_return">return to pile [%1$s]</string>
+	<string name="card_to_bottomdeck">put on bottom of deck [%1$s]</string>
 </resources>

@@ -106,5 +106,16 @@ public class KingdomPileCountAndLootTest {
         assertNotNull(removed);
         assertEquals(29, lootPile.getCount());
         assertEquals(1, lootPile.getCount(removed));
+
+        // Verify UI pile mapping: only virtualLoot is shown as a single NON_SUPPLY_PILE;
+        // individual Loot cards use VARIABLE_CARDS_PILE so they don't clutter the table as 15 piles.
+        com.vdom.comms.MyCard virtualLootUi = RemotePlayer.makeMyCard(Cards.virtualLoot, 1, false, false, false, false, true);
+        assertEquals(com.vdom.comms.MyCard.NON_SUPPLY_PILE, virtualLootUi.pile);
+        for (Card lootCard : Cards.lootCards) {
+            com.vdom.comms.MyCard itemUi = RemotePlayer.makeMyCard(lootCard, 2, false, false, false, false, false);
+            assertEquals("Individual Loot card should not appear as separate table pile: " + lootCard.getName(),
+                    com.vdom.comms.MyCard.VARIABLE_CARDS_PILE, itemUi.pile);
+            assertTrue(itemUi.isLoot);
+        }
     }
 }

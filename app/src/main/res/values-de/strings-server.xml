@@ -622,4 +622,6 @@
   <string name="plunder_bool_shy">Ablegen für +2 Karten</string>
   <string name="rs_bool_goldmine">Nimm ein Gold und +4 Schulden</string>
   <string name="rs_bool_snakewitch">Hand aufdecken &amp; zurücklegen (Mitspieler: Fluch)</string>
+	<string name="card_to_return">%1$s: Zurück auf den Stapel</string>
+	<string name="card_to_bottomdeck">%1$s: Unter den Nachziehstapel</string>
 </resources>

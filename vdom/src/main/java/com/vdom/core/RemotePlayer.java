@@ -279,7 +279,11 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
         }
         if (c.is(Type.Loot, null)) {
             card.isLoot = true;
-            card.pile = MyCard.NON_SUPPLY_PILE;
+            if (uniqueCardPile) {
+                card.pile = MyCard.NON_SUPPLY_PILE;
+            } else {
+                card.pile = MyCard.VARIABLE_CARDS_PILE;
+            }
         }
         if (c.is(Type.Liaison, null)) card.isLiaison = true;
         if (c.is(Type.Augur, null)) card.isAugur = true;
@@ -635,6 +639,9 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
         for (Card card : game.getCardsInGame(GetCardsInGameOptions.Placeholders, false)) {
             CardPile pile = game.getPile(card);
             Card placeholder = pile.placeholderCard();
+            if (placeholder.equals(Cards.virtualLoot)) {
+                continue;
+            }
             Card topCard = pile.topCard();
             int count = -1; //Don't change count unless it's final game view
             boolean showPlaceHolder = false;
