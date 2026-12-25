@@ -21,10 +21,13 @@ public class MultiplayerAndFavorsTest {
     @Test
     public void testGameStatusFavorsField() {
         GameStatus gs = new GameStatus();
+        assertEquals(-1, gs.sunTokens);
         int[] favors = new int[] { 3, 5 };
         gs.setFavors(favors);
+        gs.setSunTokens(5);
         assertNotNull(gs.favors);
         assertArrayEquals(favors, gs.favors);
+        assertEquals(5, gs.sunTokens);
     }
 
     @Test

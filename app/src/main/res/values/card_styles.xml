@@ -196,6 +196,10 @@
         <item name="card_background_color">@color/cardWay</item>
     </style>
 
+    <style name="CardView.Prophecy" parent="@style/CardView">
+        <item name="card_background_color">@color/cardProphecy</item>
+    </style>
+
     <style name="CardView.Reserve" parent="@style/CardView.InverseText">
         <item name="card_background_color">@color/cardReserve</item>
     </style>

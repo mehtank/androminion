@@ -174,4 +174,6 @@
 	<string name="custom_none_selected">Nog geen kaarten geselecteerd (tik op Kies kaarten…)</string>
 	<string name="custom_max_kingdom_toast">Maximaal 10 koninkrijkkaarten geselecteerd</string>
 	<string name="custom_dialog_title">Kaarten kiezen (%1$d/10)</string>
+	<string name="token_sun">Zonfiches</string>
+	<string name="token_sun_active">Actief</string>
 </resources>

@@ -379,4 +379,6 @@
     <string name="custom_max_kingdom_toast">Máximo 10 cartas de reino seleccionadas</string>
     <string name="custom_dialog_title">Seleccionar cartas (%1$d/10)</string>
     <string name="way_of_the_mouse_card">Carta de Camino del Ratón</string>
+	<string name="token_sun">Fichas de Sol</string>
+	<string name="token_sun_active">Activa</string>
 </resources>

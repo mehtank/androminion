@@ -3502,6 +3502,11 @@ public class Game {
     	if (boonDrawPile.isEmpty()) {
     		boonDrawPile.addAll(boonDiscardPile);
     		boonDiscardPile.clear();
+    		if (boonDrawPile.isEmpty()) {
+    			for (Card boon : Cards.boonCards) {
+    				boonDrawPile.add(boon.instantiate());
+    			}
+    		}
     		Collections.shuffle(boonDrawPile);
     	}
     }
@@ -3510,6 +3515,11 @@ public class Game {
     	if (hexDrawPile.isEmpty()) {
     		hexDrawPile.addAll(hexDiscardPile);
     		hexDiscardPile.clear();
+    		if (hexDrawPile.isEmpty()) {
+    			for (Card hex : Cards.hexCards) {
+    				hexDrawPile.add(hex.instantiate());
+    			}
+    		}
     		Collections.shuffle(hexDrawPile);
     	}
     }

@@ -38,6 +38,11 @@ public class CardGroup extends BaseAdapter {
     int[] pileTradeRouteTokens = null;
     int[][][] tokens = null;
     int[][] perPlayerTokens = null;
+    int sunTokens = -1;
+
+    public void setSunTokens(int sunTokens) {
+        this.sunTokens = sunTokens;
+    }
 
     public void updateCounts(int[] supplySizes, int[] embargos, int[] pileVpTokens, int[] pileDebtTokens, int[] pileTradeRouteTokens, int[][][] tokens, int[][] perPlayerTokens) {
         this.supplySizes = supplySizes;
@@ -134,6 +139,7 @@ public class CardGroup extends BaseAdapter {
                 cv.setPileDebtTokens(pileDebtTokens[cs.c.id]);
             if (pileTradeRouteTokens != null)
                 cv.setPileTradeRouteTokens(pileTradeRouteTokens[cs.c.id]);
+            cv.setPileSunTokens(cs.c.isProphecy ? sunTokens : -1);
             if (tokens != null)
             	cv.setTokens(tokens[cs.c.id], players, perPlayerTokens[cs.c.id]);
         } catch (ArrayIndexOutOfBoundsException e) {

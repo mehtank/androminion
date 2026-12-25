@@ -59,11 +59,12 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
 
     private TextView name;
     private View cardBox;
-    private TextView cost, debtCost, countLeft, embargos, pileVpTokens, pileDebtTokens, pileTradeRouteTokens;
+    private TextView cost, debtCost, countLeft, embargos, pileVpTokens, pileDebtTokens, pileTradeRouteTokens, pileSunTokens;
     private int numEmbargos;
     private int numPileVpTokens;
     private int numPileDebtTokens;
     private int numPileTradeRouteTokens;
+    private int numPileSunTokens = -1;
     private LinearLayout tokens;
     private TextView checked;
     private TextView cardDesc;
@@ -166,6 +167,7 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
         pileVpTokens = (TextView) findViewById(R.id.pileVpTokens);
         pileDebtTokens = (TextView) findViewById(R.id.pileDebtTokens);
         pileTradeRouteTokens = (TextView) findViewById(R.id.pileTradeRouteTokens);
+        pileSunTokens = (TextView) findViewById(R.id.pileSunTokens);
         tokens = (LinearLayout) findViewById(R.id.tokens);
         checked = (TextView) findViewById(R.id.checked);
         cardDesc = (TextView) findViewById(R.id.cardDesc);
@@ -384,7 +386,9 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
             return R.style.CardView_Project;
         } else if (c.isLandmark) {
             return R.style.CardView_Landmark;
-        } else if (c.isWay || c.isAlly || c.isTrait || c.isProphecy) {
+        } else if (c.isProphecy) {
+            return R.style.CardView_Prophecy;
+        } else if (c.isWay || c.isAlly || c.isTrait) {
             return R.style.CardView_Way;
         } else {
             return R.style.CardView;
@@ -484,6 +488,23 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
             pileTradeRouteTokens.setVisibility(VISIBLE);
         } else {
             pileTradeRouteTokens.setVisibility(GONE);
+        }
+    }
+
+    public void setPileSunTokens(int val) {
+        numPileSunTokens = val;
+        if (pileSunTokens == null) {
+            return;
+        }
+        if (state != null && state.c != null && state.c.isProphecy && val >= 0) {
+            if (countLeft != null && countLeft.getVisibility() == GONE) {
+                countLeft.setText(" ");
+                countLeft.setVisibility(INVISIBLE);
+            }
+            pileSunTokens.setText(val > 0 ? (" \u2600 " + val + " ") : " \u2600 \u2713 ");
+            pileSunTokens.setVisibility(VISIBLE);
+        } else {
+            pileSunTokens.setVisibility(GONE);
         }
     }
 
@@ -914,11 +935,19 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
             text += Strings.getCardName(mouseCard);
         }
         boolean hasPlayerTokens = players != null && currentTokens != null && countTokens(currentTokens) > 0;
-        if (hasPlayerTokens || numEmbargos > 0 || numPileVpTokens > 0 || numPileDebtTokens > 0 || numPileTradeRouteTokens > 0) {
+        boolean hasSunTokens = state.c != null && state.c.isProphecy && numPileSunTokens >= 0;
+        if (hasPlayerTokens || hasSunTokens || numEmbargos > 0 || numPileVpTokens > 0 || numPileDebtTokens > 0 || numPileTradeRouteTokens > 0) {
             if (text.length() > 0)
                 text += "\n\n";
             text += getContext().getString(R.string.token_header);
             text += "\n";
+            if (hasSunTokens) {
+                text += "\u2600 " + getContext().getString(R.string.token_sun) + getContext().getString(R.string.token_colon) + numPileSunTokens;
+                if (numPileSunTokens == 0) {
+                    text += " (" + getContext().getString(R.string.token_sun_active) + ")";
+                }
+                text += "\n";
+            }
             if (numEmbargos > 0) {
                 text += getContext().getString(R.string.token_embargo) + getContext().getString(R.string.token_colon) + numEmbargos;
                 text += "\n";

@@ -171,5 +171,7 @@
         <string name="custom_none_selected">Карты ещё не выбраны (нажмите «Выбрать карты…»)</string>
         <string name="custom_max_kingdom_toast">Выбрано максимум 10 карт королевства</string>
         <string name="custom_dialog_title">Выбор карт (%1$d/10)</string>
+	<string name="token_sun">Жетоны Солнца</string>
+	<string name="token_sun_active">Активно</string>
 </resources>
 

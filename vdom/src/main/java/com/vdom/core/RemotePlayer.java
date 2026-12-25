@@ -620,6 +620,7 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
                 .setHasTreasureChest(hasTreasureChest)
                 .setCardCostModifier(context.cardCostModifier)
                 .setPotions(context.getPotionsForStatus(player))
+                .setSunTokens(game.prophecyCard != null ? game.sunTokens : -1)
                 .setTavern(cardArrToIntArr(player.getTavern().sort(new Util.CardTavernComparator())))
                 .setExile(cardArrToIntArr(player.getExile().sort(new Util.CardExileComparator())))
                 .setPrince(cardArrToIntArr(princeStuff.toArray(new Card[princeStuff.size()])))

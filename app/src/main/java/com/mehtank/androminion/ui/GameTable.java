@@ -1283,6 +1283,7 @@ public class GameTable extends LinearLayout implements OnItemClickListener, OnIt
             supplyPile.updateCardInfo(uci);
         }
 
+        eventPile.setSunTokens(gs.sunTokens);
         setSupplySizes(gs.supplySizes, gs.embargos, gs.pileVpTokens, gs.pileDebtTokens, gs.pileTradeRouteTokens, gs.tokens, gs.perPlayerTokens);
         setCardStates(top.findViewById(android.R.id.content));
     }

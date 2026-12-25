@@ -374,4 +374,6 @@ Les <p><b>refuges</b> remplacent les domaines de départ lorsque vous le souhait
 	]]>
     </string>
 	
+	<string name="token_sun">Jetons Soleil</string>
+	<string name="token_sun_active">Active</string>
 </resources>

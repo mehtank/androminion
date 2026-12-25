@@ -197,4 +197,6 @@
     <string name="custom_max_kingdom_toast">王国カードは最大10枚まで選択できます</string>
     <string name="custom_dialog_title">カードを選択（%1$d/10）</string>
 
+	<string name="token_sun">太陽トークン</string>
+	<string name="token_sun_active">発動中</string>
 </resources>

@@ -212,4 +212,6 @@
     <string name="custom_max_kingdom_toast">最多只能选择 10 张王国牌</string>
     <string name="custom_dialog_title">选择卡牌（%1$d/10）</string>
 
+	<string name="token_sun">太阳指示物</string>
+	<string name="token_sun_active">已激活</string>
 </resources>

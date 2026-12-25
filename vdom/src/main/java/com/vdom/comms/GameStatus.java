@@ -93,6 +93,7 @@ public class GameStatus implements Serializable {
     public boolean envious;
     public int cardCostModifier;
     public int potions;
+    public int sunTokens = -1;
 
     public ArrayList<UpdateCardInfo> cardUpdates = new ArrayList<UpdateCardInfo>();
 
@@ -155,6 +156,7 @@ public class GameStatus implements Serializable {
     public GameStatus setHasTreasureChest(boolean[] is) {hasTreasureChest = is; return this;}
     public GameStatus setCardCostModifier(int i) {cardCostModifier = i; return this;}
     public GameStatus setPotions(int i) {potions = i; return this;}
+    public GameStatus setSunTokens(int i) {sunTokens = i; return this;}
     public GameStatus setTrash(int[] is) {trashPile = is; return this;}
     public GameStatus setBlackMarket(int[] is) {blackMarketPile = is; return this;}
 

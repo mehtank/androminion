@@ -1526,7 +1526,7 @@ public class Strings {
         } else if (option instanceof Integer) {
             return "" + option;
         }
-        throw new RuntimeException("I got passed an option object that I don't understand!: " + option.toString());
+        return String.valueOf(option);
     }
 
     /**
@@ -1937,8 +1937,9 @@ public class Strings {
         if (strings[1] != null) {
             return strings;
         }
-        throw new RuntimeException("I got passed a card that I don't know how to create a boolean "
-                                   + "option for!: " + cardName);
+        strings[1] = getString(R.string.accept);
+        strings[2] = getString(R.string.pass);
+        return strings;
     }
 
     public static String combineCardNames(Object[] cards) {
@@ -2548,6 +2549,10 @@ public class Strings {
             getCardName(Cards.gather),
             getCardName(Cards.kintsugi),
             getCardName(Cards.practice),
+            getCardName(Cards.capitalCity),
+            getCardName(Cards.sycophant),
+            getCardName(Cards.innkeeper),
+            getCardName(Cards.marquis),
             getCardName(Cards.seaTrade)
             
         ));
@@ -2747,7 +2752,7 @@ public class Strings {
             }
         }
         
-        throw new RuntimeException("Found a card in getActionCardText that I don't know how to handle yet: " + cardName);
+        return getActionString(sco);
     }
 
     /**
