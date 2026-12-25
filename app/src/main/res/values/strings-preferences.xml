@@ -12,15 +12,15 @@
 	<string name="userlang_pref_title">Language</string>
 	<string name="userlang_pref" tools:ignore="MissingTranslation">userlang</string>
 	<string-array name="userlang_names" tools:ignore="MissingTranslation">
-		<item>System default</item>
-		<item>English</item>
-		<item>German</item>
-		<item>Spanish</item>
-		<item>French</item>
-		<item>Chinese</item>
-		<item>Japanese</item>
-		<item>Dutch</item>
-		<item>Russian</item>
+		<item>🌐 System default</item>
+		<item>🇬🇧 English</item>
+		<item>🇩🇪 German (Deutsch)</item>
+		<item>🇪🇸 Spanish (Español)</item>
+		<item>🇫🇷 French (Français)</item>
+		<item>🇨🇳 Chinese (中文)</item>
+		<item>🇯🇵 Japanese (日本語)</item>
+		<item>🇳🇱 Dutch (Nederlands)</item>
+		<item>🇷🇺 Russian (Русский)</item>
 	</string-array>
 	<string name="faster_gameplay_pref_title">Faster gameplay</string>
 	<string name="quick_play_pref_title">Quick play</string>

@@ -140,7 +140,16 @@
 	<string name="game_type_random">Zufällig</string>
 	<string name="game_type_preset">Vorgefertigte</string>
 	<string name="game_type_last">Zuletzt gespielt</string>
+	<string name="game_type_custom">Karten auswählen</string>
 	<string name="game_type_specified">Ausgewählte Karten</string>
+	<string name="custom_choose_cards">Karten auswählen…</string>
+	<string name="custom_clear_cards">Leeren</string>
+	<string name="custom_fill_random">Restliche Plätze bis 10 zufällig auffüllen</string>
+	<string name="custom_search_hint">Karte suchen…</string>
+	<string name="custom_selected_summary">Ausgewählt (%1$d/10 Königreich): %2$s</string>
+	<string name="custom_none_selected">Noch keine Karten gewählt (auf „Karten auswählen…“ tippen)</string>
+	<string name="custom_max_kingdom_toast">Maximal 10 Königreichkarten auswählbar</string>
+	<string name="custom_dialog_title">Karten auswählen (%1$d/10)</string>
 	<string name="select_non_kingdom_cards">Zusatzkarten:</string>
 	<string name="random_non_kingdom_default">Vorgabe</string>
 	<string name="random_all_cards">Alle Karten</string>

@@ -7,17 +7,25 @@
     <string name="Intrigue">L\'Intrigue</string>
     <string name="Intrigue2E">L\'Intrigue 2E</string>
     <string name="Seaside">Rivages</string>
+    <string name="Seaside2E">Rivages 2E</string>
     <string name="Alchemy">Alchimie</string>
     <string name="Prosperity">Prospérité</string>
+    <string name="Prosperity2E">Prospérité 2E</string>
     <string name="Cornucopia">Abondance</string>
+    <string name="Cornucopia2E">Abondance 2E</string>
     <string name="Hinterlands">L\'Arrière-Pays</string>
+    <string name="Hinterlands2E">L\'Arrière-Pays 2E</string>
     <string name="DarkAges">L\'Âge des Ténèbres</string>
     <string name="Guilds">Guildes</string>
+    <string name="Guilds2E">Guildes 2E</string>
     <string name="Adventures">Aventures</string>
     <string name="Empires">Empires</string>
     <string name="Nocturne">Nocturne</string>
     <string name="Renaissance">Renaissance</string>
     <string name="Menagerie">Ménagerie</string>
+    <string name="Allies">Alliés</string>
     <string name="Promo">Promo</string>
+    <string name="Plunder">Pillage</string>
+    <string name="RisingSun">Soleil Levant</string>
     
 </resources>

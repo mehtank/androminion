@@ -125,8 +125,15 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 	Spinner mPlayer5;
 	Spinner mPlayer6;
 
+	private static final String CUSTOM_SELECTED_CARDS_PREF = "customSelectedCards";
+
 	Button mStartGame;
 	TextView mMultiplayerHostInfo;
+	LinearLayout mCustomCardsLayout;
+	TextView mCustomCardsSummary;
+	Button mChooseCustomCardsButton;
+	Button mClearCustomCardsButton;
+	CheckBox mFillRemainingRandomCheckbox;
 
 	// Options & Co
 	SharedPreferences mPrefs;
@@ -134,13 +141,14 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 	String[] mLastCards;
 	String[] mDruidBoons;
 	String[] mCardsPassOnStartup;
+	java.util.LinkedHashSet<String> mCustomSelectedCards = new java.util.LinkedHashSet<String>();
 
 	// TODO: find a better solution for these
 	static final String HUMANPLAYER = "Human Player";
 	static final String[] PLAYERTYPES = { HUMANPLAYER, "Grandmaster (AI)", "Drew (AI)", "Earl (AI)", "Mary (AI)", "Chuck (AI)", "Sarah (AI)", "Patrick (AI)", Player.RANDOM_AI, };
 
 	enum TypeOptions {
-		RANDOM, PRESET, LAST, SPECIFIED
+		RANDOM, PRESET, LAST, CUSTOM, SPECIFIED
 	};
 
 	TypeOptions mGameType;
@@ -210,6 +218,11 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 		mRandomExpansionsAllocationSpinner = (Spinner) mView.findViewById(R.id.spinnerRandomExpansionsAllocation);
 		
 		mGameCards = (TextView) mView.findViewById(R.id.gameCards);
+		mCustomCardsLayout = (LinearLayout) mView.findViewById(R.id.linearLayoutCustomCards);
+		mCustomCardsSummary = (TextView) mView.findViewById(R.id.txtCustomCardsSummary);
+		mChooseCustomCardsButton = (Button) mView.findViewById(R.id.butChooseCustomCards);
+		mClearCustomCardsButton = (Button) mView.findViewById(R.id.butClearCustomCards);
+		mFillRemainingRandomCheckbox = (CheckBox) mView.findViewById(R.id.checkboxFillRemainingRandom);
 
 		mRandomPlayersCheckbox = (CheckBox) mView.findViewById(R.id.checkboxRandomPlayers);
 		mRandomPlayersLayout = (LinearLayout) mView.findViewById(R.id.linearLayoutRandomPlayers);
@@ -226,6 +239,14 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 
 		// Init prefs
 		mPrefs = PreferenceManager.getDefaultSharedPreferences(getActivity());
+		loadCustomSelectedCards();
+		mChooseCustomCardsButton.setOnClickListener(v -> showCustomCardPickerDialog());
+		mClearCustomCardsButton.setOnClickListener(v -> {
+			mCustomSelectedCards.clear();
+			saveCustomSelectedCards();
+			updateCustomCardsSummary();
+		});
+		updateCustomCardsSummary();
 
 		completeSets = new HashMap<Expansion, ToggleButton>();
 		completeSets.put(getBaseEdition(), mRandomBase = (ToggleButton) mView.findViewById(R.id.toggleButtonBaseSet));
@@ -265,6 +286,7 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 		ArrayList<String> cardspinnerlist = new ArrayList<String>();
 		cardspinnerlist.add(getResources().getString(R.string.game_type_random));
 		cardspinnerlist.add(getResources().getString(R.string.game_type_preset));
+		cardspinnerlist.add(getResources().getString(R.string.game_type_custom));
 		if (mLastCards != null) {
 			cardspinnerlist.add(getResources().getString(R.string.game_type_last));
 		}
@@ -273,7 +295,11 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 			mCardsPassOnStartup = getArguments().getStringArray("cards");
 			mGameType = TypeOptions.SPECIFIED;
 		} else {
-			mGameType = TypeOptions.valueOf(mPrefs.getString("gameType", TypeOptions.PRESET.name()));
+			try {
+				mGameType = TypeOptions.valueOf(mPrefs.getString("gameType", TypeOptions.PRESET.name()));
+			} catch (IllegalArgumentException ex) {
+				mGameType = TypeOptions.PRESET;
+			}
 		}
 
 		ArrayAdapter<String> cardsetAdapter = createArrayAdapter(cardspinnerlist);
@@ -286,6 +312,9 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 			break;
 		case PRESET:
 			mCardsetSpinner.setSelection(cardspinnerlist.indexOf(getResources().getString(R.string.game_type_preset)));
+			break;
+		case CUSTOM:
+			mCardsetSpinner.setSelection(cardspinnerlist.indexOf(getResources().getString(R.string.game_type_custom)));
 			break;
 		case LAST:
 			mCardsetSpinner.setSelection(cardspinnerlist.indexOf(getResources().getString(R.string.game_type_last)));
@@ -832,6 +861,11 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 		mPresetSpinner.setVisibility(presetVisibility);
 		mGameCards.setVisibility(presetVisibility);
 
+		int customVisibility = mGameType == TypeOptions.CUSTOM ? View.VISIBLE : View.GONE;
+		if (mCustomCardsLayout != null) {
+			mCustomCardsLayout.setVisibility(customVisibility);
+		}
+
 		int includeCardsVisibility = mGameType == TypeOptions.PRESET || mGameType == TypeOptions.RANDOM ? View.VISIBLE : View.GONE;
 		mPlatColonyLayout.setVisibility(includeCardsVisibility);
 		mSheltersLayout.setVisibility(includeCardsVisibility);
@@ -1045,6 +1079,13 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 			druidBoonsSpecified = mDruidBoons;
 			strs.add("Random");
 			break;
+		case CUSTOM:
+			edit.putString("gameType", TypeOptions.CUSTOM.name());
+			saveCustomSelectedCards();
+			cardsSpecified = buildCustomCardLaunchList();
+			druidBoonsSpecified = null;
+			strs.add("Random");
+			break;
 		case SPECIFIED:
 			cardsSpecified = mCardsPassOnStartup;
 			druidBoonsSpecified = null;
@@ -1224,16 +1265,287 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 
 	@Override
 	public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
-		if (parent.getItemAtPosition(pos) == getResources().getString(R.string.game_type_random)) {
+		Object selected = parent.getItemAtPosition(pos);
+		if (getResources().getString(R.string.game_type_random).equals(selected)) {
 			mGameType = TypeOptions.RANDOM;
-		} else if (parent.getItemAtPosition(pos) == getResources().getString(R.string.game_type_preset)) {
+		} else if (getResources().getString(R.string.game_type_preset).equals(selected)) {
 			mGameType = TypeOptions.PRESET;
-		} else if (parent.getItemAtPosition(pos) == getResources().getString(R.string.game_type_last)) {
+		} else if (getResources().getString(R.string.game_type_custom).equals(selected)) {
+			mGameType = TypeOptions.CUSTOM;
+		} else if (getResources().getString(R.string.game_type_last).equals(selected)) {
 			mGameType = TypeOptions.LAST;
-		} else if (parent.getItemAtPosition(pos) == getResources().getString(R.string.game_type_specified)) {
+		} else if (getResources().getString(R.string.game_type_specified).equals(selected)) {
 			mGameType = TypeOptions.SPECIFIED;
 		}
 		updateVisibility();
+	}
+
+	private void loadCustomSelectedCards() {
+		mCustomSelectedCards.clear();
+		String saved = mPrefs.getString(CUSTOM_SELECTED_CARDS_PREF, "");
+		if (saved != null && !saved.isEmpty()) {
+			for (String s : saved.split(",")) {
+				String trimmed = s.trim();
+				if (!trimmed.isEmpty() && Cards.cardNameToCard.containsKey(trimmed)) {
+					mCustomSelectedCards.add(trimmed);
+				}
+			}
+		}
+	}
+
+	private void saveCustomSelectedCards() {
+		StringBuilder sb = new StringBuilder();
+		for (String s : mCustomSelectedCards) {
+			if (sb.length() > 0) sb.append(",");
+			sb.append(s);
+		}
+		mPrefs.edit().putString(CUSTOM_SELECTED_CARDS_PREF, sb.toString()).apply();
+	}
+
+	private boolean isSidewaysLandscape(com.vdom.api.Card c) {
+		return c != null && (c.is(com.vdom.core.Type.Event)
+				|| c.is(com.vdom.core.Type.Project)
+				|| c.is(com.vdom.core.Type.Landmark)
+				|| c.is(com.vdom.core.Type.Way)
+				|| c.is(com.vdom.core.Type.Ally)
+				|| c.is(com.vdom.core.Type.Trait)
+				|| c.is(com.vdom.core.Type.Prophecy));
+	}
+
+	private int countSelectedKingdomCards() {
+		int count = 0;
+		for (String name : mCustomSelectedCards) {
+			com.vdom.api.Card c = Cards.cardNameToCard.get(name);
+			if (c != null && !isSidewaysLandscape(c)) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	private void updateCustomCardsSummary() {
+		if (mCustomCardsSummary == null) return;
+		if (mCustomSelectedCards.isEmpty()) {
+			mCustomCardsSummary.setText(R.string.custom_none_selected);
+			return;
+		}
+		StringBuilder names = new StringBuilder();
+		for (String safeName : mCustomSelectedCards) {
+			com.vdom.api.Card c = Cards.cardNameToCard.get(safeName);
+			if (c != null) {
+				if (names.length() > 0) names.append(", ");
+				names.append(Strings.getCardName(c));
+			}
+		}
+		mCustomCardsSummary.setText(getString(R.string.custom_selected_summary, countSelectedKingdomCards(), names.toString()));
+	}
+
+	private String[] buildCustomCardLaunchList() {
+		ArrayList<String> result = new ArrayList<String>();
+		java.util.HashSet<com.vdom.api.Card> chosenKingdom = new java.util.HashSet<com.vdom.api.Card>();
+		for (String safeName : mCustomSelectedCards) {
+			com.vdom.api.Card c = Cards.cardNameToCard.get(safeName);
+			if (c != null) {
+				result.add(c.getSafeName());
+				if (!isSidewaysLandscape(c)) {
+					chosenKingdom.add(c);
+				}
+			}
+		}
+		boolean fillRandom = mFillRemainingRandomCheckbox == null || mFillRemainingRandomCheckbox.isChecked();
+		if (fillRandom && chosenKingdom.size() < 10) {
+			ArrayList<com.vdom.api.Card> pool = new ArrayList<com.vdom.api.Card>();
+			for (com.vdom.api.Card c : Cards.actionCards) {
+				if (!chosenKingdom.contains(c) && !isSidewaysLandscape(c)) {
+					pool.add(c);
+				}
+			}
+			java.util.Collections.shuffle(pool);
+			for (com.vdom.api.Card c : pool) {
+				if (chosenKingdom.size() >= 10) break;
+				chosenKingdom.add(c);
+				result.add(c.getSafeName());
+			}
+		}
+		return result.toArray(new String[0]);
+	}
+
+	private static class ExpansionCardGroup {
+		final String title;
+		final List<com.vdom.api.Card> allCards;
+		final List<com.vdom.api.Card> filteredCards = new ArrayList<com.vdom.api.Card>();
+		ExpansionCardGroup(String title, List<com.vdom.api.Card> cards) {
+			this.title = title;
+			this.allCards = cards;
+			this.filteredCards.addAll(cards);
+		}
+	}
+
+	private void showCustomCardPickerDialog() {
+		if (getActivity() == null) return;
+		final List<ExpansionCardGroup> allGroups = new ArrayList<ExpansionCardGroup>();
+
+		// Add every non-aggregate expansion as a collapsible submenu containing its kingdom + landscape cards
+		for (Expansion exp : Expansion.values()) {
+			if (exp.isAggregate()) continue;
+			java.util.LinkedHashSet<com.vdom.api.Card> cardsInExp = new java.util.LinkedHashSet<com.vdom.api.Card>();
+			cardsInExp.addAll(exp.getKingdomCards());
+			cardsInExp.addAll(exp.getEventCards());
+			cardsInExp.addAll(exp.getProjectCards());
+			cardsInExp.addAll(exp.getLandmarkCards());
+			cardsInExp.addAll(exp.getWayCards());
+			cardsInExp.addAll(exp.getTraitCards());
+			if (exp == Expansion.Allies) {
+				cardsInExp.addAll(Cards.allyCards);
+			} else if (exp == Expansion.RisingSun) {
+				cardsInExp.addAll(Cards.prophecyCards);
+			}
+			if (cardsInExp.isEmpty()) continue;
+			List<com.vdom.api.Card> sorted = new ArrayList<com.vdom.api.Card>(cardsInExp);
+			java.util.Collections.sort(sorted, (a, b) -> {
+				boolean la = isSidewaysLandscape(a);
+				boolean lb = isSidewaysLandscape(b);
+				if (la != lb) return la ? 1 : -1;
+				return Strings.getCardName(a).compareToIgnoreCase(Strings.getCardName(b));
+			});
+			allGroups.add(new ExpansionCardGroup(Strings.getExpansionName(exp), sorted));
+		}
+
+		final List<ExpansionCardGroup> visibleGroups = new ArrayList<ExpansionCardGroup>(allGroups);
+
+		LinearLayout container = new LinearLayout(getActivity());
+		container.setOrientation(LinearLayout.VERTICAL);
+		int pad = (int) (10 * getResources().getDisplayMetrics().density);
+		container.setPadding(pad, pad / 2, pad, pad / 2);
+
+		final android.widget.EditText searchBox = new android.widget.EditText(getActivity());
+		searchBox.setSingleLine();
+		searchBox.setHint(R.string.custom_search_hint);
+		container.addView(searchBox);
+
+		final android.widget.ExpandableListView expList = new android.widget.ExpandableListView(getActivity());
+		LinearLayout.LayoutParams listParams = new LinearLayout.LayoutParams(
+				LinearLayout.LayoutParams.MATCH_PARENT,
+				(int) (420 * getResources().getDisplayMetrics().density));
+		expList.setLayoutParams(listParams);
+		container.addView(expList);
+
+		final android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(getActivity())
+				.setTitle(getString(R.string.custom_dialog_title, countSelectedKingdomCards()))
+				.setView(container)
+				.setPositiveButton(android.R.string.ok, (d, w) -> {
+					saveCustomSelectedCards();
+					updateCustomCardsSummary();
+				})
+				.setNeutralButton(R.string.custom_clear_cards, (d, w) -> {
+					mCustomSelectedCards.clear();
+					saveCustomSelectedCards();
+					updateCustomCardsSummary();
+				})
+				.create();
+
+		final android.widget.BaseExpandableListAdapter adapter = new android.widget.BaseExpandableListAdapter() {
+			@Override public int getGroupCount() { return visibleGroups.size(); }
+			@Override public int getChildrenCount(int groupPos) { return visibleGroups.get(groupPos).filteredCards.size(); }
+			@Override public Object getGroup(int groupPos) { return visibleGroups.get(groupPos); }
+			@Override public Object getChild(int groupPos, int childPos) { return visibleGroups.get(groupPos).filteredCards.get(childPos); }
+			@Override public long getGroupId(int groupPos) { return groupPos; }
+			@Override public long getChildId(int groupPos, int childPos) { return childPos; }
+			@Override public boolean hasStableIds() { return false; }
+			@Override public boolean isChildSelectable(int groupPos, int childPos) { return true; }
+
+			@Override
+			public View getGroupView(int groupPos, boolean isExpanded, View convertView, ViewGroup parent) {
+				TextView tv = (convertView instanceof TextView) ? (TextView) convertView : new TextView(getActivity());
+				ExpansionCardGroup grp = visibleGroups.get(groupPos);
+				int selInGroup = 0;
+				for (com.vdom.api.Card c : grp.allCards) {
+					if (mCustomSelectedCards.contains(c.getSafeName())) selInGroup++;
+				}
+				String label = grp.title + " (" + grp.filteredCards.size() + ")";
+				if (selInGroup > 0) {
+					label += "  [" + selInGroup + " ✓]";
+				}
+				tv.setText(label);
+				tv.setTextSize(16);
+				tv.setTypeface(null, android.graphics.Typeface.BOLD);
+				int leftPad = (int) (36 * getResources().getDisplayMetrics().density);
+				int vPad = (int) (10 * getResources().getDisplayMetrics().density);
+				tv.setPadding(leftPad, vPad, vPad, vPad);
+				return tv;
+			}
+
+			@Override
+			public View getChildView(int groupPos, int childPos, boolean isLastChild, View convertView, ViewGroup parent) {
+				CheckBox cb = (convertView instanceof CheckBox) ? (CheckBox) convertView : new CheckBox(getActivity());
+				final com.vdom.api.Card card = visibleGroups.get(groupPos).filteredCards.get(childPos);
+				String costText;
+				if (isSidewaysLandscape(card)) {
+					costText = card.getCost(null) > 0 ? " ($" + card.getCost(null) + ")" : "";
+				} else {
+					costText = " ($" + card.getCost(null) + (card.costPotion() ? "P" : "") + (card.getDebtCost(null) > 0 ? "+" + card.getDebtCost(null) + "D" : "") + ")";
+				}
+				cb.setOnCheckedChangeListener(null);
+				cb.setText(Strings.getCardName(card) + costText);
+				cb.setChecked(mCustomSelectedCards.contains(card.getSafeName()));
+				int leftPad = (int) (28 * getResources().getDisplayMetrics().density);
+				int vPad = (int) (6 * getResources().getDisplayMetrics().density);
+				cb.setPadding(leftPad, vPad, vPad, vPad);
+				cb.setOnCheckedChangeListener((btn, isChecked) -> {
+					if (isChecked) {
+						if (!isSidewaysLandscape(card) && countSelectedKingdomCards() >= 10) {
+							btn.setChecked(false);
+							android.widget.Toast.makeText(getActivity(), R.string.custom_max_kingdom_toast, android.widget.Toast.LENGTH_SHORT).show();
+							return;
+						}
+						mCustomSelectedCards.add(card.getSafeName());
+					} else {
+						mCustomSelectedCards.remove(card.getSafeName());
+					}
+					dialog.setTitle(getString(R.string.custom_dialog_title, countSelectedKingdomCards()));
+					notifyDataSetChanged();
+				});
+				return cb;
+			}
+		};
+
+		expList.setAdapter(adapter);
+
+		searchBox.addTextChangedListener(new android.text.TextWatcher() {
+			@Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+			@Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+			@Override
+			public void afterTextChanged(android.text.Editable s) {
+				String q = s != null ? s.toString().trim().toLowerCase(Locale.getDefault()) : "";
+				visibleGroups.clear();
+				for (ExpansionCardGroup grp : allGroups) {
+					grp.filteredCards.clear();
+					if (q.isEmpty()) {
+						grp.filteredCards.addAll(grp.allCards);
+					} else {
+						boolean groupMatch = grp.title.toLowerCase(Locale.getDefault()).contains(q);
+						for (com.vdom.api.Card c : grp.allCards) {
+							if (groupMatch
+									|| Strings.getCardName(c).toLowerCase(Locale.getDefault()).contains(q)
+									|| c.getName().toLowerCase(Locale.US).contains(q)) {
+								grp.filteredCards.add(c);
+							}
+						}
+					}
+					if (!grp.filteredCards.isEmpty()) {
+						visibleGroups.add(grp);
+					}
+				}
+				adapter.notifyDataSetChanged();
+				if (!q.isEmpty()) {
+					for (int i = 0; i < visibleGroups.size(); i++) {
+						expList.expandGroup(i);
+					}
+				}
+			}
+		});
+
+		dialog.show();
 	}
 
 	@Override

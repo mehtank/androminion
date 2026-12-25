@@ -18,4 +18,12 @@
     <string name="Renaissance">Renacimiento</string>
     <string name="Menagerie">Casa de Fieras</string>
     <string name="Promo">Promoción</string>
+    <string name="Seaside2E">Terramar 2E</string>
+    <string name="Prosperity2E">Prosperidad 2E</string>
+    <string name="Cornucopia2E">Cornucopia 2E</string>
+    <string name="Hinterlands2E">Comarcas 2E</string>
+    <string name="Guilds2E">Gremios 2E</string>
+    <string name="Allies">Aliados</string>
+    <string name="Plunder">Saqueo</string>
+    <string name="RisingSun">Sol Naciente</string>
 </resources>

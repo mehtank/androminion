@@ -19,12 +19,14 @@
         app:iconSpaceReserved="false"/>
     <ListPreference
         android:defaultValue="default"
+        android:dialogIcon="@drawable/ic_language"
         android:entries="@array/userlang_names"
         android:entryValues="@array/userlang_keys"
+        android:icon="@drawable/ic_language"
         android:key="userlang"
         android:summary="%s"
         android:title="@string/userlang_pref_title"
-        app:iconSpaceReserved="false"/>
+        app:iconSpaceReserved="true"/>
     <PreferenceCategory
         android:title="@string/faster_gameplay_pref_title"
         app:iconSpaceReserved="false">

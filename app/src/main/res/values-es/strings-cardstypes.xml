@@ -31,4 +31,18 @@
     <string name="type_command">Mando</string>
     <string name="type_way">Camino</string>
     <string name="type_curse">Maldición</string>
+    <string name="type_reward">Recompensa</string>
+    <string name="type_ally">Aliado</string>
+    <string name="type_liaison">Enlace</string>
+    <string name="type_augur">Augur</string>
+    <string name="type_clash">Contienda</string>
+    <string name="type_fort">Fuerte</string>
+    <string name="type_odyssey">Odisea</string>
+    <string name="type_townsfolk">Lugareño</string>
+    <string name="type_wizard">Mago</string>
+    <string name="type_loot">Botín</string>
+    <string name="type_trait">Rasgo</string>
+    <string name="type_omen">Presagio</string>
+    <string name="type_prophecy">Profecía</string>
+    <string name="type_shadow">Sombra</string>
 </resources>

@@ -27,4 +27,24 @@
     <string name="type_state">状态</string>
     <string name="type_zombie">僵尸</string>
     <string name="type_curse">诅咒</string>
+
+    <string name="type_reward">奖赏</string>
+    <string name="type_artifact">圣物</string>
+    <string name="type_project">工程</string>
+    <string name="type_command">指令</string>
+    <string name="type_way">之道</string>
+    <string name="type_ally">盟友</string>
+    <string name="type_liaison">联络</string>
+    <string name="type_augur">占卜师</string>
+    <string name="type_clash">冲突</string>
+    <string name="type_fort">要塞</string>
+    <string name="type_odyssey">远航</string>
+    <string name="type_townsfolk">镇民</string>
+    <string name="type_wizard">巫师</string>
+    <string name="type_loot">战利品</string>
+    <string name="type_trait">特性</string>
+    <string name="type_omen">征兆</string>
+    <string name="type_prophecy">预言</string>
+    <string name="type_shadow">暗影</string>
+
 </resources>

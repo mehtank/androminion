@@ -29,7 +29,8 @@ import com.vdom.comms.Event.EType;
  */
 
 public class Comms {
-    final static int TIMEOUT = 15000; // 15 seconds in ms
+    final static int TIMEOUT = 60000; // 60 seconds in ms (screen-off resilient)
+    final static int MAX_MISSED_PINGS = 3;
     final static boolean DEBUGGING = false;
 
     String host;
@@ -456,7 +457,8 @@ public class Comms {
                 pclient.connect(new InetSocketAddress(host, port), 8000);
             }
 
-            // Set read timeout, double for servers than for clients
+            // Set read timeout, double for servers than for clients, and enable TCP keepalive
+            pclient.setKeepAlive(true);
             pclient.setSoTimeout(TIMEOUT * (isServer ? 2 : 1)); 
 
             // open I/O streams for objects
@@ -513,6 +515,7 @@ public class Comms {
             }
 
             boolean timeout, disconnect = false;
+            int missedPings = 0;
             Event p = null;
 
             while (!done) {
@@ -520,6 +523,7 @@ public class Comms {
                 if (p == null) { // if p is not null, we handle p without receiving
                     try {
                         p = get();
+                        missedPings = 0;
                     } catch (SocketTimeoutException e) {
                         debug("Connection timed out...");
                         timeout = true;
@@ -562,9 +566,13 @@ public class Comms {
                 }
                 if (timeout) {  // If we timed out:
                     p = ping(); // send a ping.
-                    if (p == null) { // if ping unsuccessful: disconnect
-                        disconnect = true;
+                    if (p == null) { // if ping unsuccessful: retry up to MAX_MISSED_PINGS before disconnect
+                        missedPings++;
+                        if (missedPings >= MAX_MISSED_PINGS) {
+                            disconnect = true;
+                        }
                     } else {
+                        missedPings = 0;
                         if (p.t == EType.PONG) { // if it is successful and we received PONG: delete p
                             p = null;			 // OTHERWISE: keep p for next round! This solves a race condition
                         }

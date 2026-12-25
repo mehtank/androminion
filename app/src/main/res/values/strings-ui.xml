@@ -142,7 +142,16 @@
     <string name="game_type_random">Random</string>
     <string name="game_type_preset">Preset</string>
     <string name="game_type_last">Last played</string>
+    <string name="game_type_custom">Select cards</string>
     <string name="game_type_specified">Specified cards</string>
+    <string name="custom_choose_cards">Choose cards…</string>
+    <string name="custom_clear_cards">Clear</string>
+    <string name="custom_fill_random">Fill remaining slots up to 10 randomly</string>
+    <string name="custom_search_hint">Search card…</string>
+    <string name="custom_selected_summary">Selected (%1$d/10 kingdom): %2$s</string>
+    <string name="custom_none_selected">No cards selected yet (tap Choose cards…)</string>
+    <string name="custom_max_kingdom_toast">Maximum 10 kingdom cards selected</string>
+    <string name="custom_dialog_title">Select cards (%1$d/10)</string>
     <string name="select_non_kingdom_cards">Non-Kingdom cards:</string>
     <string name="random_non_kingdom_default">Default</string>
     <string name="random_all_cards">All cards</string>

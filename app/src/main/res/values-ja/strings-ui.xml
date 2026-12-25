@@ -170,4 +170,31 @@
     <string name="order_cards_summary">ドラッグアンドドロップで\nカードを並び替え</string>
     <string name="trash_header">廃棄:</string>
 
+    <!-- Multiplayer Server & Custom Game -->
+    <string name="server_config_menu">マルチプレイヤーサーバー</string>
+    <string name="server_info_menu">サーバー情報</string>
+    <string name="server_status_running">%1$s:%2$d で稼働中</string>
+    <string name="server_status_stopped">停止中（設定ポート: %1$d）</string>
+    <string name="server_local_ip">ローカルIP（Wi-Fi/LAN）:</string>
+    <string name="server_port_label">サーバーポート（1024–65535）:</string>
+    <string name="server_base_port_label">プレイヤー席ベースポート:</string>
+    <string name="server_enable_hosting">人間プレイヤーを許可（スロット 2–6）</string>
+    <string name="server_start_restart">保存してサーバーを開始</string>
+    <string name="server_stop">サーバーを停止</string>
+    <string name="server_invalid_port">無効なポート番号です（1024–65535 の範囲で指定してください）</string>
+    <string name="server_started_toast">サーバー稼働中: %1$s:%2$d</string>
+    <string name="server_stopped_toast">サーバーを停止しました</string>
+    <string name="server_host_banner">LANホスト: %1$s:%2$d（ポート %2$d）</string>
+    <string name="server_waiting_players">%1$s:%2$d でマルチプレイヤーをホスト中 — 他のプレイヤーは「ゲームに参加」から参加できます！</string>
+    <string name="status_favor_tokens">好意: %1$s</string>
+    <string name="game_type_custom">カードを選択</string>
+    <string name="custom_choose_cards">カードを選ぶ…</string>
+    <string name="custom_clear_cards">クリア</string>
+    <string name="custom_fill_random">残りの枠を10枚までランダムに埋める</string>
+    <string name="custom_search_hint">カードを検索…</string>
+    <string name="custom_selected_summary">選択済み（王国 %1$d/10）: %2$s</string>
+    <string name="custom_none_selected">カードが選択されていません（「カードを選ぶ…」をタップ）</string>
+    <string name="custom_max_kingdom_toast">王国カードは最大10枚まで選択できます</string>
+    <string name="custom_dialog_title">カードを選択（%1$d/10）</string>
+
 </resources>

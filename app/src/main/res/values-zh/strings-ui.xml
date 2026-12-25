@@ -185,5 +185,31 @@
 	<string name="status_debt_tokens">负债指示物：%1$s个</string>
 	<string name="status_victory_tokens">分数指示物：%1$s个</string>
 	<string name="card_more_info">更多信息</string>
-	
+
+    <string name="server_config_menu">多人游戏服务器</string>
+    <string name="server_info_menu">服务器信息</string>
+    <string name="server_status_running">正在运行：%1$s:%2$d</string>
+    <string name="server_status_stopped">已停止（配置端口：%1$d）</string>
+    <string name="server_local_ip">本机 IP（Wi-Fi/局域网）：</string>
+    <string name="server_port_label">服务器端口（1024–65535）：</string>
+    <string name="server_base_port_label">玩家席位起始端口：</string>
+    <string name="server_enable_hosting">允许人类玩家加入（席位 2–6）</string>
+    <string name="server_start_restart">保存并启动服务器</string>
+    <string name="server_stop">停止服务器</string>
+    <string name="server_invalid_port">端口无效（须在 1024–65535 之间）</string>
+    <string name="server_started_toast">服务器已启动：%1$s:%2$d</string>
+    <string name="server_stopped_toast">服务器已停止</string>
+    <string name="server_host_banner">局域网主机：%1$s:%2$d（端口 %2$d）</string>
+    <string name="server_waiting_players">多人游戏已托管于 %1$s:%2$d — 其他玩家可通过“加入游戏”进入！</string>
+    <string name="status_favor_tokens">人情：%1$s</string>
+    <string name="game_type_custom">自选卡牌</string>
+    <string name="custom_choose_cards">选择卡牌…</string>
+    <string name="custom_clear_cards">清空</string>
+    <string name="custom_fill_random">随机补足至 10 张王国牌</string>
+    <string name="custom_search_hint">搜索卡牌…</string>
+    <string name="custom_selected_summary">已选（%1$d/10 张王国牌）：%2$s</string>
+    <string name="custom_none_selected">尚未选择卡牌（点击“选择卡牌…”）</string>
+    <string name="custom_max_kingdom_toast">最多只能选择 10 张王国牌</string>
+    <string name="custom_dialog_title">选择卡牌（%1$d/10）</string>
+
 </resources>

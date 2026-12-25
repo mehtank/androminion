@@ -6,7 +6,26 @@
         <string name="Alchemy">Алхимия</string>    
         <string name="Prosperity">Процветание</string>    
         <string name="Cornucopia">Рог изобилия</string>    
-        <string name="Hinterlands">Внутренние земли</string>    
+        <string name="Hinterlands">Внутренние земли</string>
+        <string name="Base2E">База (2-е изд.)</string>
+        <string name="BaseSet">Базовый набор</string>
+        <string name="Intrigue2E">Интриги (2-е изд.)</string>
+        <string name="Seaside2E">Побережье (2-е изд.)</string>
+        <string name="Prosperity2E">Процветание (2-е изд.)</string>
+        <string name="Cornucopia2E">Рог изобилия (2-е изд.)</string>
+        <string name="Hinterlands2E">Внутренние земли (2-е изд.)</string>
+        <string name="DarkAges">Тёмные века</string>
+        <string name="Guilds">Гильдии</string>
+        <string name="Guilds2E">Гильдии (2-е изд.)</string>
+        <string name="Adventures">Приключения</string>
+        <string name="Empires">Империи</string>
+        <string name="Nocturne">Ноктюрн</string>
+        <string name="Renaissance">Возрождение</string>
+        <string name="Menagerie">Зверинец</string>
+        <string name="Allies">Союзники</string>
+        <string name="Promo">Промо</string>
+        <string name="Plunder">Добыча</string>
+        <string name="RisingSun">Восходящее солнце</string>
 </resources>
 
 

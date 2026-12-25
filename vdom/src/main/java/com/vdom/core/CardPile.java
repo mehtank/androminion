@@ -66,6 +66,17 @@ public class CardPile  {
 		return cards.size();
 	}
 
+	public int getCount(Card card) {
+		if (card == null) return 0;
+		int n = 0;
+		for (Card c : cards) {
+			if (card.equals(c)) {
+				n++;
+			}
+		}
+		return n;
+	}
+
 	public boolean isEmpty() {
 		return cards.isEmpty();
 	}

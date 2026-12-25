@@ -7,6 +7,21 @@
     <!-- Menu Activity -->
     <string name="start_game_menu">Commencer à jouer</string>
     <string name="join_game_menu">Rejoindre une partie</string>
+    <string name="server_config_menu">Serveur multijoueur</string>
+    <string name="server_info_menu">Infos serveur</string>
+    <string name="server_status_running">Actif sur %1$s:%2$d</string>
+    <string name="server_status_stopped">Arrêté (port configuré : %1$d)</string>
+    <string name="server_local_ip">IP locale (Wi-Fi/LAN) :</string>
+    <string name="server_port_label">Port du serveur (1024–65535) :</string>
+    <string name="server_base_port_label">Port de base des joueurs :</string>
+    <string name="server_enable_hosting">Autoriser les joueurs humains (places 2–6)</string>
+    <string name="server_start_restart">Enregistrer &amp; démarrer le serveur</string>
+    <string name="server_stop">Arrêter le serveur</string>
+    <string name="server_invalid_port">Port invalide (doit être entre 1024 et 65535)</string>
+    <string name="server_started_toast">Serveur actif sur %1$s:%2$d</string>
+    <string name="server_stopped_toast">Serveur arrêté</string>
+    <string name="server_host_banner">Hôte LAN : %1$s:%2$d (Port %2$d)</string>
+    <string name="server_waiting_players">Partie multijoueur hébergée sur %1$s:%2$d — les autres peuvent rejoindre via Rejoindre une partie !</string>
     <string name="stats_menu">Statistiques</string>
     <string name="settings_menu">Paramètres</string>
     <string name="about_menu">À propos</string>
@@ -127,7 +142,16 @@
     <string name="game_type_random">Aléatoire</string>
     <string name="game_type_preset">Présélection</string>
     <string name="game_type_last">Dernière jouée</string>
+    <string name="game_type_custom">Choisir les cartes</string>
     <string name="game_type_specified">Cartes spécifiées</string>
+    <string name="custom_choose_cards">Choisir des cartes…</string>
+    <string name="custom_clear_cards">Effacer</string>
+    <string name="custom_fill_random">Compléter aléatoirement jusqu\'à 10</string>
+    <string name="custom_search_hint">Rechercher une carte…</string>
+    <string name="custom_selected_summary">Sélectionnées (%1$d/10 Royaume) : %2$s</string>
+    <string name="custom_none_selected">Aucune carte sélectionnée (touchez Choisir des cartes…)</string>
+    <string name="custom_max_kingdom_toast">Maximum de 10 cartes Royaume sélectionnées</string>
+    <string name="custom_dialog_title">Choisir les cartes (%1$d/10)</string>
     <string name="select_non_kingdom_cards">Cartes autre que Royaume:</string>
     <string name="random_non_kingdom_default">Défaut</string>
     <string name="random_all_cards">Toutes les cartes</string>
@@ -295,6 +319,7 @@
 	<string name="way_of_the_mouse_card_header">- Carte mise de côté -</string>
 	<string name="status_pirate_tokens">Jetons Pièces du Bateau Pirate: %1$s</string>
 	<string name="status_debt_tokens">Jetons Dette: %1$s</string>
+	<string name="status_favor_tokens">Faveurs : %1$s</string>
 	<string name="status_victory_tokens">Jetons Victoire: %1$s</string>
 	<string name="card_more_info">Plus d\'info</string>
 	

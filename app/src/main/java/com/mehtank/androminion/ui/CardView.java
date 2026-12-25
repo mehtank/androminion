@@ -256,7 +256,11 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
         int countColor = cardStyle.getColor(1, getResources().getColor(R.color.cardDefaultTextColor));
         cardStyle.recycle();
 
-        cardBox.setBackgroundColor(bgColor);
+        if (c.isDuration && c.isTreasure) {
+            cardBox.setBackgroundResource(R.drawable.card_treasure_duration_bg);
+        } else {
+            cardBox.setBackgroundColor(bgColor);
+        }
         name.setTextColor(textColor);
         name.setBackgroundColor(nameBgColor);
         countLeft.setTextColor(countColor);
@@ -313,6 +317,8 @@ public class CardView extends FrameLayout implements OnLongClickListener, Checka
             return R.style.CardView_Night_Duration;
         } else if (c.isDuration && c.isAttack) {
             return R.style.CardView_Duration_Attack;
+        } else if (c.isDuration && c.isTreasure) {
+            return R.style.CardView_Treasure_Duration;
         } else if (c.isDuration) {
             return R.style.CardView_Duration;
         } else if (c.isReserve && c.isVictory) {

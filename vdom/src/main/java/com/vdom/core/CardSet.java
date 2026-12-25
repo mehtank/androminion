@@ -281,15 +281,18 @@ public class CardSet {
 			findWayOfTheMouseIfNeeded = true;
 		}
 		
-		ArrayList<Card> possibleCards = new ArrayList<Card>();
+		LinkedHashSet<Card> uniquePossible = new LinkedHashSet<Card>();
 		for (List<Card> cards : kingdomCardsByExpansion) {
-			possibleCards.addAll(cards);
+			uniquePossible.addAll(cards);
 		}
+		ArrayList<Card> possibleCards = new ArrayList<Card>(uniquePossible);
 		shuffle(possibleCards);
 		
 		if (expansionAllocation == ExpansionAllocation.Random) {
 			for (Card c : possibleCards) {
-				cardSetList.add(c);
+				if (!cardSetList.contains(c)) {
+					cardSetList.add(c);
+				}
 				if (cardSetList.size() == count) {
 					break;
 				}
@@ -299,10 +302,16 @@ public class CardSet {
 				shuffle(cards);
 			}
 			int i = 0;
-			while (cardSetList.size() < count) {
+			boolean madeProgress = true;
+			while (cardSetList.size() < count && madeProgress) {
+				madeProgress = false;
 				for(List<Card> cards : kingdomCardsByExpansion) {
 					if (i < cards.size()) {
-						cardSetList.add(cards.get(i));
+						madeProgress = true;
+						Card candidate = cards.get(i);
+						if (!cardSetList.contains(candidate)) {
+							cardSetList.add(candidate);
+						}
 					}
 					if (cardSetList.size() == count)
 						break;
@@ -314,13 +323,33 @@ public class CardSet {
 			for(List<Card> cards : kingdomCardsByExpansion) {
 				totalCards += cards.size();
 			}
-			for(List<Card> cards : kingdomCardsByExpansion) {
-				int numToPick = (int) Math.round((cards.size() / ((double)totalCards)) * count);
-				shuffle(cards);
-				for (int i = 0; i < numToPick; ++i) {
-					cardSetList.add(cards.get(i));
+			if (totalCards > 0) {
+				for(List<Card> cards : kingdomCardsByExpansion) {
+					int numToPick = (int) Math.round((cards.size() / ((double)totalCards)) * count);
+					shuffle(cards);
+					int picked = 0;
+					for (Card candidate : cards) {
+						if (picked >= numToPick || cardSetList.size() >= count) break;
+						if (!cardSetList.contains(candidate)) {
+							cardSetList.add(candidate);
+							picked++;
+						}
+					}
 				}
 			}
+		}
+
+		// Guarantee exact 'count' unique kingdom cards regardless of rounding or overlapping editions
+		if (cardSetList.size() < count) {
+			for (Card c : possibleCards) {
+				if (!cardSetList.contains(c)) {
+					cardSetList.add(c);
+					if (cardSetList.size() == count) break;
+				}
+			}
+		}
+		while (cardSetList.size() > count) {
+			cardSetList.remove(cardSetList.size() - 1);
 		}
 		
 		
@@ -479,7 +508,7 @@ public class CardSet {
 	public static CardSet getRandomCardSet(List<Card> possibleCards, int count, int maxNumSidewaysCards, boolean adjustForAlchemy) {
 		final List<Card> cardSetList = new ArrayList<Card>();
 		List<Card> sidewaysCards = new ArrayList<Card>();
-		possibleCards = new ArrayList<Card>(possibleCards);
+		possibleCards = new ArrayList<Card>(new LinkedHashSet<Card>(possibleCards));
 		shuffle(possibleCards);
 		
 		Card baneCard = null;
@@ -493,10 +522,11 @@ public class CardSet {
 		}
 		
 		for (Card c : possibleCards) {
-			if (c.is(Type.Event) || c.is(Type.Project) || c.is(Type.Landmark) || c.is(Type.Way)) {
-				if (sidewaysCards.size() < maxNumSidewaysCards)
+			if (c.is(Type.Event) || c.is(Type.Project) || c.is(Type.Landmark) || c.is(Type.Way)
+					|| c.is(Type.Trait) || c.is(Type.Ally) || c.is(Type.Prophecy)) {
+				if (sidewaysCards.size() < maxNumSidewaysCards && !sidewaysCards.contains(c))
 					sidewaysCards.add(c);
-			} else {
+			} else if (!cardSetList.contains(c)) {
 				cardSetList.add(c);
 				if (cardSetList.size() == count) {
 					break;

@@ -210,4 +210,9 @@
         <item name="card_name_background_color">@color/cardReserve</item>
     </style>
 
+    <style name="CardView.Treasure.Duration" parent="@style/CardView.InverseText">
+        <item name="card_background_color">@color/cardTreasure</item>
+        <item name="card_name_background_color">@color/cardDefaultTextBackgroundColor</item>
+    </style>
+
 </resources>

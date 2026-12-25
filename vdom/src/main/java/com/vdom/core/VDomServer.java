@@ -85,7 +85,7 @@ public class VDomServer implements EventHandler {
     }
 
     public static VDomServer me;  // will be the only instance of this class
-    public static int maxPause = 300000; // 5 minutes in ms
+    public static int maxPause = 3600000; // 60 minutes in ms (allows long screen-off pauses)
     static boolean debugOutput = false;
 
     String gameType;

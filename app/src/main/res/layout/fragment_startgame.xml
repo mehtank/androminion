@@ -39,6 +39,50 @@
 	        android:layout_height="wrap_content"
 	        android:visibility="gone"
 	        android:textAppearance="?android:attr/textAppearanceSmall" />
+
+        <LinearLayout
+            android:id="@+id/linearLayoutCustomCards"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="6dp"
+            android:visibility="gone" >
+
+            <TextView
+                android:id="@+id/txtCustomCardsSummary"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:paddingBottom="6dp"
+                android:textAppearance="?android:attr/textAppearanceSmall" />
+
+            <LinearLayout
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" >
+
+                <Button
+                    android:id="@+id/butChooseCustomCards"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="2"
+                    android:text="@string/custom_choose_cards" />
+
+                <Button
+                    android:id="@+id/butClearCustomCards"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/custom_clear_cards" />
+            </LinearLayout>
+
+            <CheckBox
+                android:id="@+id/checkboxFillRemainingRandom"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/custom_fill_random" />
+        </LinearLayout>
 	       
 	    <LinearLayout
 	        android:id="@+id/linearLayoutRandomOptions"

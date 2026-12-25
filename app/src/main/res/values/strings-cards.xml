@@ -1531,7 +1531,7 @@
     <string name="BuriedTreasure_name">Buried Treasure</string>
     <string name="BuriedTreasure_desc">When you gain this, play it.</string>
     <string name="CabinBoy_name">Cabin Boy</string>
-    <string name="CabinBoy_desc">+1 Card, +1 Action. At the start of your next turn, choose one: +$2; or trash this to gain a Duration card.</string>
+    <string name="CabinBoy_desc">At the start of your next turn, choose one: +$2; or trash this to gain a Duration card.</string>
     <string name="Cage_name">Cage</string>
     <string name="Cage_desc">Set aside up to 4 cards from your hand face down (on this). The next time you gain a Victory card, trash this, and put the set aside cards into your hand at end of turn.</string>
     <string name="Crew_name">Crew</string>

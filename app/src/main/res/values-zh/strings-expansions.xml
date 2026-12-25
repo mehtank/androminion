@@ -18,5 +18,15 @@
     <string name="Nocturne">午夜狂曲</string>
     <string name="Renaissance">再生</string>
     <string name="Promo">推广卡片</string>
-    
+
+    <string name="Seaside2E">海国图志第二版</string>
+    <string name="Prosperity2E">荣华富贵第二版</string>
+    <string name="Cornucopia2E">丰收祭典第二版</string>
+    <string name="Hinterlands2E">内陆迷情第二版</string>
+    <string name="Guilds2E">同业公会第二版</string>
+    <string name="Menagerie">珍奇动物园</string>
+    <string name="Allies">盟友</string>
+    <string name="Plunder">掠夺</string>
+    <string name="RisingSun">旭日东升</string>
+
 </resources>

@@ -416,7 +416,13 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
         for (int i = 0; i < cardsInPlay.size(); i++) {
             if (!isFinal)
             {
-                supplySizes[i] = context.getCardsLeftInPile(intToCard(i));
+                Card c = intToCard(i);
+                if (c != null && c.is(Type.Loot, null) && !c.equals(Cards.virtualLoot)) {
+                    CardPile lootPile = game.piles.get(Cards.virtualLoot.getName());
+                    supplySizes[i] = (lootPile != null) ? lootPile.getCount(c) : 0;
+                } else {
+                    supplySizes[i] = context.getCardsLeftInPile(c);
+                }
             }
             else
             {
@@ -752,7 +758,7 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
 
     private Event query(MoveContext context, Event tosend, EType resp) {
         Event reply;
-        for (int connections = 0; connections < NUM_RETRIES; connections++) {
+        for (int connections = 0; connections < 30; connections++) {
             try {
                 //sendWithAck(fullStatusPacket(context, null, false), EType.Success);
                 comm.put_ts(fullStatusPacket(context, null, false));
@@ -1208,6 +1214,9 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
 
             //	try {
             comm.put_ts(new Event(EType.NEWGAME).setObject(new EventObject(new NewGame(myCardsInPlay, players, druidBoons, wayOfTheMouseCard))));
+            if (curContext != null && curPlayer != null) {
+                comm.put_ts(fullStatusPacket(curContext, curPlayer, gameOver));
+            }
             playerJoined();
             //	} catch (Exception e1) {
             // TODO:Because put_ts is asynchronous, this will not work the way it was intended. Is that bad?
@@ -1221,11 +1230,19 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
             vdomServer.say(name + ": " + e.s);
             return true;
         }
-        //		if (e.t == EType.DISCONNECT) {
-        //			debug("Comms issued disconnect");
-        //			comm.doWait(); // clear notification
-        //			reconnect("Comms issued disconnect.");
-        //		}
+        if (e.t == EType.DISCONNECT && !gameOver && vdomServer != null) {
+            debug("Client disconnected while game active; reopening listener for reconnect.");
+            hasJoined = false;
+            Thread reconnector = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    reconnect("Client disconnected (screen off / network drop)");
+                }
+            }, "RemotePlayer-Reconnect");
+            reconnector.setDaemon(true);
+            reconnector.start();
+            return false; // also wake any blocked query() via doNotify
+        }
         return false;
     }
 
@@ -1237,9 +1254,19 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
         return candidate;
     }
 
-    private int connect() {
+    private int connectOnPort(int preferredPort) {
         int port = 0;
         hasJoined = false;
+        if (preferredPort >= 1024 && preferredPort <= 65535) {
+            try {
+                comm = new Comms(this, preferredPort);
+                port = comm.getPort();
+                System.out.println("Remote player re-listening on same port " + port);
+                return port;
+            } catch (IOException e) {
+                debug("Could not rebind previous port " + preferredPort + ", allocating new port: " + e.getMessage());
+            }
+        }
         for (int connections = 0; connections < NUM_RETRIES; connections++) {
             try {
                 comm = new Comms(this, allocateNextPort());
@@ -1254,6 +1281,10 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
         }
         return port;
     }
+
+    private int connect() {
+        return connectOnPort(0);
+    }
     private void disconnect() {
         if (comm != null)
             comm.stop();
@@ -1261,12 +1292,15 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
         hasJoined = false;
         myPort = 0;
     }
-    private void reconnect(String s) {
+    private synchronized void reconnect(String s) {
+        if (hasJoined && comm != null) {
+            return;
+        }
         if (vdomServer != null) {
-            // TODO reconnect
+            int previousPort = myPort;
             debug("Reconnecting... " + s);
             disconnect();
-            myPort = connect();
+            myPort = connectOnPort(previousPort);
             if (myPort == 0)
                 quit(s + "; Could not recreate server");
         } else {

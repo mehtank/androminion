@@ -119,6 +119,10 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 														// messages.
 
 	private boolean isRemoteClient = false;
+	private int lastGamePort = 0;
+	private volatile boolean activityPaused = false;
+	private volatile boolean pendingReconnect = false;
+	private volatile boolean reconnecting = false;
 
 	private boolean gotQuit = false;
 
@@ -250,6 +254,7 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 
 	@Override
 	protected void onPause() {
+		activityPaused = true;
 		super.onPause();
 		if (gameRunning)
 			gt.pauseGameTimer();
@@ -257,6 +262,7 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 
 	@Override
 	public void onResume() {
+		activityPaused = false;
 		super.onResume();
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(top);
 		ThemeSetter.setTheme(this, prefs.getBoolean("show_action_bar", "true".equals(getString(R.string.pref_showactionbar_default))));
@@ -271,7 +277,10 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 				insetsController.show(WindowInsetsCompat.Type.statusBars());
 			}
 		}
-		if (gameRunning) {
+		if (pendingReconnect || (lastGamePort > 0 && !gotQuit && comm == null)) {
+			pendingReconnect = false;
+			attemptAutoReconnect();
+		} else if (gameRunning) {
 			Game.processUserPrefArgs(getUserPrefs().toArray(new String[0]));
 			gt.setGameScrollerVisibilityFromPrefs();
 			gt.resumeGameTimer();
@@ -865,8 +874,70 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 	}
 
 	private void lostConnection() {
-		alert("Error!", "Connection lost... Use the menu to try to reconnect.");
 		disconnect();
+		if (gotQuit || isFinishing()) {
+			return;
+		}
+		if (lastGamePort > 0) {
+			if (activityPaused) {
+				pendingReconnect = true;
+				return;
+			}
+			attemptAutoReconnect();
+			return;
+		}
+		showReconnectDialog();
+	}
+
+	private void attemptAutoReconnect() {
+		if (reconnecting || gotQuit || isFinishing()) {
+			return;
+		}
+		reconnecting = true;
+		final int targetGamePort = lastGamePort;
+		final int targetLobbyPort = port > 0 ? port : DominionServer.getConfiguredPort(this);
+
+		new Thread(new Runnable() {
+			@Override
+			public void run() {
+				// Give RemotePlayer a brief moment to reopen its listener socket after disconnect
+				try {
+					Thread.sleep(600);
+				} catch (InterruptedException ignored) {}
+				runOnUiThread(new Runnable() {
+					@Override
+					public void run() {
+						reconnecting = false;
+						if (gotQuit || isFinishing()) {
+							return;
+						}
+						if (activityPaused) {
+							pendingReconnect = true;
+							return;
+						}
+						int portToJoin = targetGamePort > 0 ? targetGamePort : targetLobbyPort;
+						if (portToJoin > 0) {
+							startGame(portToJoin);
+						} else {
+							showReconnectDialog();
+						}
+					}
+				});
+			}
+		}, "GameActivity-AutoReconnect").start();
+	}
+
+	private void showReconnectDialog() {
+		if (isFinishing()) return;
+		new AlertDialog.Builder(this)
+				.setTitle(R.string.connection_failed)
+				.setMessage("Connection lost. Tap OK to reconnect.")
+				.setPositiveButton(android.R.string.ok, (dialog, which) -> {
+					dialog.dismiss();
+					attemptAutoReconnect();
+				})
+				.setNegativeButton(android.R.string.cancel, (dialog, which) -> dialog.dismiss())
+				.show();
 	}
 
 	private void put(Event e) {
@@ -879,7 +950,8 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 
 		// maybe this will help?
 		if (comm == null) {
-			if (!connect(port)) {
+			int reconnectPort = (lastGamePort > 0) ? lastGamePort : port;
+			if (!connect(reconnectPort)) {
 				lostConnection();
 				return;
 			}
@@ -894,7 +966,7 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 	@Override
 	public void sendErrorHandler(Exception e) {
 		// need to asynchronously tell the UI-thread to call lostConnection().
-		Message m = Message.obtain(mHandler, MESSAGE_EVENT);
+		Message m = Message.obtain(mHandler, MESSAGE_LOSTCONNECTION);
 		mHandler.sendMessage(m);
 	}
 
@@ -957,6 +1029,9 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 			}
 
 			if (e.t == EType.GAMESTATS || e.t == EType.NEWGAME) {
+				if (e.t == EType.NEWGAME) {
+					lastGamePort = p;
+				}
 				Message m = Message.obtain(mHandler, MESSAGE_EVENT, e);
 				mHandler.handleMessage(m);
 			} else {
@@ -972,7 +1047,11 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 
 		} catch (final IOException e) {
 			readyForMessages = true;
-			alert("Connection failed!", "Reported error was: " + e.getLocalizedMessage());
+			if (lastGamePort > 0 && !gotQuit) {
+				showReconnectDialog();
+			} else {
+				alert("Connection failed!", "Reported error was: " + e.getLocalizedMessage());
+			}
 		}
 	}
 
