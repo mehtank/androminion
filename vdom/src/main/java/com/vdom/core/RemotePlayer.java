@@ -37,7 +37,12 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
             nextPort = port;
         }
     }
-    static final int NUM_RETRIES = 3; // times to try anything before giving up.
+
+    public static synchronized void resetNextPort() {
+        nextPort = basePort;
+    }
+
+    static final int NUM_RETRIES = 10; // times to try anything before giving up.
     static int maxPause = 300000; // Maximum time to wait for new player to connect = 5 minutes in ms;
     private static VDomServer vdomServer = null; // points to the VDomServer object
 
@@ -1185,11 +1190,21 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
 //            //MyCard[] cardranking = e.o.ng.cards;
 //        }
         if (e.t == EType.HELLO) {
-            name = (e.s == "" ? "Remote player" : e.s);
+            name = (e.s == null || e.s.trim().isEmpty() ? "Remote player" : e.s.trim());
             debug("Name set: " + name);
+            if (Game.players != null) {
+                for (Player gp : Game.players) {
+                    if (gp != null && !allPlayers.contains(gp)) {
+                        allPlayers.add(gp);
+                    }
+                }
+            }
             String[] players = new String[allPlayers.size()];
-            for (Player p : allPlayers)
-                players[allPlayers.indexOf(p)] = p.getPlayerName();
+            for (int idx = 0; idx < allPlayers.size(); idx++) {
+                Player p = allPlayers.get(idx);
+                String pn = p != null ? p.getPlayerName() : null;
+                players[idx] = (pn == null || pn.isEmpty()) ? ("Player " + (idx + 1)) : pn;
+            }
 
             //	try {
             comm.put_ts(new Event(EType.NEWGAME).setObject(new EventObject(new NewGame(myCardsInPlay, players, druidBoons, wayOfTheMouseCard))));
@@ -1214,12 +1229,20 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
         return false;
     }
 
+    private static synchronized int allocateNextPort() {
+        int candidate = nextPort++;
+        if (nextPort > 65535) {
+            nextPort = basePort;
+        }
+        return candidate;
+    }
+
     private int connect() {
         int port = 0;
         hasJoined = false;
         for (int connections = 0; connections < NUM_RETRIES; connections++) {
             try {
-                comm = new Comms(this, nextPort++);
+                comm = new Comms(this, allocateNextPort());
                 port = comm.getPort();
                 System.out.println("Remote player now listening on port " + port);
                 return port;

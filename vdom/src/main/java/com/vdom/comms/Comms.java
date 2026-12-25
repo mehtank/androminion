@@ -6,6 +6,7 @@ import java.io.ObjectOutputStream;
 import java.io.IOException;
 import java.io.OptionalDataException;
 import java.io.StreamCorruptedException;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
@@ -191,7 +192,7 @@ public class Comms {
 
         new Thread(networkThread).start();
 
-        waitForThreadInit(2000);
+        waitForThreadInit(8000);
 
         if (networkThread.thrownUnknownHostException != null ) {throw networkThread.thrownUnknownHostException; }
         if (networkThread.thrownStreamCorruptedException != null)  {throw networkThread.thrownStreamCorruptedException; }
@@ -267,7 +268,9 @@ public class Comms {
         private void CreateServer() throws IOException {
             debug("Opening server socket...");
 
-            pserver = new ServerSocket(port);
+            pserver = new ServerSocket();
+            pserver.setReuseAddress(true);
+            pserver.bind(new InetSocketAddress(port));
             host = pserver.getInetAddress().getHostAddress();
             debug("Opened: " + host + " / " + port);
         }
@@ -446,16 +449,19 @@ public class Comms {
                 return;
 
             // open a socket connection
-            if (isServer)
+            if (isServer) {
                 pclient = pserver.accept();
-            else
-                pclient = new Socket(host, port);
+            } else {
+                pclient = new Socket();
+                pclient.connect(new InetSocketAddress(host, port), 8000);
+            }
 
             // Set read timeout, double for servers than for clients
             pclient.setSoTimeout(TIMEOUT * (isServer ? 2 : 1)); 
 
             // open I/O streams for objects
             oos = new ObjectOutputStream(pclient.getOutputStream());
+            oos.flush();
             ois = new ObjectInputStream(pclient.getInputStream());
             toSendQueue.clear();
             sendingThread = new SendingThread();

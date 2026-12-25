@@ -36,10 +36,10 @@ public class JoinGameDialog implements DialogInterface.OnClickListener {
         int pad = (int) (16 * top.getResources().getDisplayMetrics().density);
         vg.setPadding(pad, pad / 2, pad, pad / 2);
 
-        String[] strs = e.o.ss;
+        String[] strs = (e != null && e.o != null && e.o.ss != null) ? e.o.ss : new String[0];
         boolean canConnect = false;
         for (String s : strs)
-            if (s.contains("||"))
+            if (s != null && s.contains("||"))
                 canConnect = true;
 
         name = new EditText(top);
@@ -55,9 +55,10 @@ public class JoinGameDialog implements DialogInterface.OnClickListener {
         }
 
         int numOptions = 0;
-        int port = 0;
+        int openPort = 0;
 
         for (String s : strs) {
+            if (s == null) continue;
             String[] parts = s.split("\\|\\|");
             if (parts.length == 1) {
                 TextView tv = new TextView(top);
@@ -65,6 +66,7 @@ public class JoinGameDialog implements DialogInterface.OnClickListener {
                 tv.setTextSize((float) (tv.getTextSize() * 1.5));
                 vg.addView(tv);
             } else if (parts.length == 2) {
+                int port;
                 try {
                     port = Integer.parseInt(parts[1]);
                 } catch (NumberFormatException e1) {
@@ -77,6 +79,7 @@ public class JoinGameDialog implements DialogInterface.OnClickListener {
                     vg.addView(tv);
                 } else {
                     numOptions++;
+                    openPort = port;
                     Button tv = new Button(top);
                     tv.setText("Join: " + parts[0]);
                     tv.setId(port);
@@ -91,11 +94,11 @@ public class JoinGameDialog implements DialogInterface.OnClickListener {
             }
         }
 
-        if (numOptions == 1 && port != 0)
-            joinGame(port, prefs.getString("name", GameActivity.DEFAULT_NAME));
+        if (numOptions == 1 && openPort != 0)
+            joinGame(openPort, prefs.getString("name", GameActivity.DEFAULT_NAME));
         else
             a = new AlertDialog.Builder(top)
-                    .setTitle("Game " + e.s + " running")
+                    .setTitle("Game " + (e != null && e.s != null ? e.s : "") + " running")
                     .setView(vg)
                     .setPositiveButton("Refresh", this)
                     .setNegativeButton(android.R.string.cancel, this)

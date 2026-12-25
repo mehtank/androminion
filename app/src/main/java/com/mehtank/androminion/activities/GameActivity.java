@@ -118,6 +118,8 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 														// when we may receive
 														// messages.
 
+	private boolean isRemoteClient = false;
+
 	private boolean gotQuit = false;
 
 	public static final String DEFAULT_NAME = "You";
@@ -194,7 +196,10 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 			}
 			if (host != null && port != 0) {
 				if ("localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host)) {
+					isRemoteClient = false;
 					startServer();
+				} else {
+					isRemoteClient = true;
 				}
 				handle(new Event(Event.EType.SETHOST).setString(host).setInteger(port));
 				// debug("Wants to connect to dom://" + host + ":" + port);
@@ -472,7 +477,9 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 	@Override
 	public void onDestroy() {
 		disconnect();
-		stopServer();
+		if (!isRemoteClient) {
+			stopServer();
+		}
 		super.onDestroy();
 		// System.exit(0);
 	}
@@ -536,8 +543,8 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 			// startup
 			case GAMESTATS:
 				splash();
-				handshake(e);
 				disconnect();
+				handshake(e);
 				break;
 
 			case NEWGAME:
@@ -937,8 +944,13 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 			// serverPort = DEFAULT_PORT;
 
 			readyForMessages = false; // HACK
-			put(new Event(EType.HELLO).setString(name));
-			Event e = comm.doWait(); // Wait for response within timeout
+			Event e;
+			try {
+				put(new Event(EType.HELLO).setString(name));
+				e = comm.doWait(); // Wait for response within timeout
+			} finally {
+				readyForMessages = true;
+			}
 
 			if (e == null) {
 				throw new IOException("No response received. Expected " + EType.GAMESTATS + " or " + EType.NEWGAME);
@@ -950,7 +962,6 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 			} else {
 				throw new IOException("Unknown response received. Event was " + e);
 			}
-			readyForMessages = true;
 			if (comm == null) { // This is the case when we connect to
 								// VDomServer
 				return;
@@ -960,6 +971,7 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 			}
 
 		} catch (final IOException e) {
+			readyForMessages = true;
 			alert("Connection failed!", "Reported error was: " + e.getLocalizedMessage());
 		}
 	}

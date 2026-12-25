@@ -1,6 +1,12 @@
 package com.vdom.core;
 
+import java.io.EOFException;
 import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -87,10 +93,14 @@ public class VDomServer implements EventHandler {
     ArrayList<RemotePlayer> remotePlayers = new ArrayList<RemotePlayer>();
 
     Thread gt;
-    boolean isStarted = false;
-    boolean isRunning = false;
+    volatile boolean isStarted = false;
+    volatile boolean isRunning = false;
     Comms comm;
     Thread commThread;
+    private volatile ServerSocket lobbyServerSocket;
+    private volatile boolean serverActive = false;
+    private volatile int boundPort = 0;
+    private volatile String boundHost = null;
 
     @Override
     public void debug(String str) {
@@ -102,14 +112,10 @@ public class VDomServer implements EventHandler {
     }
 
     public int getPort() {
-        if (comm == null)
-            return 0;
-        return comm.getPort();
+        return boundPort;
     }
     public String getHost() {
-        if (comm == null)
-            return null;
-        return comm.getHost();
+        return boundHost;
     }
 
     /**
@@ -153,24 +159,122 @@ public class VDomServer implements EventHandler {
         RemotePlayer.setVdomserver(this);
         connect();
     }
+
     private void connect() {
         try {
-            comm = new Comms(this, serverPort);
+            ServerSocket ss = new ServerSocket();
+            ss.setReuseAddress(true);
+            ss.bind(new InetSocketAddress(serverPort));
+            lobbyServerSocket = ss;
+            boundPort = ss.getLocalPort();
+            boundHost = ss.getInetAddress().getHostAddress();
+            serverActive = true;
+
+            commThread = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    acceptLoop(ss);
+                }
+            }, "VDomServer-Accept-" + boundPort);
+            commThread.setDaemon(true);
+            commThread.start();
+            debug("VDomServer listening persistently on " + boundHost + ":" + boundPort);
         } catch (IOException e) {
             e.printStackTrace();
             error("Could not start server on port " + serverPort + ": " + e.getMessage());
+            lobbyServerSocket = null;
+            boundPort = 0;
+            boundHost = null;
+            serverActive = false;
+        }
+    }
+
+    private void acceptLoop(final ServerSocket ss) {
+        while (serverActive && !ss.isClosed()) {
+            try {
+                final Socket clientSocket = ss.accept();
+                Thread clientWorker = new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        handleClientConnection(clientSocket);
+                    }
+                }, "VDomServer-Client");
+                clientWorker.setDaemon(true);
+                clientWorker.start();
+            } catch (IOException e) {
+                if (serverActive && !ss.isClosed()) {
+                    debug("Accept error on VDomServer: " + e.getMessage());
+                }
+            }
+        }
+    }
+
+    private void handleClientConnection(Socket clientSocket) {
+        ObjectOutputStream oos = null;
+        ObjectInputStream ois = null;
+        try {
+            clientSocket.setSoTimeout(30000);
+            oos = new ObjectOutputStream(clientSocket.getOutputStream());
+            oos.flush();
+            ois = new ObjectInputStream(clientSocket.getInputStream());
+
+            while (serverActive && !clientSocket.isClosed()) {
+                Object obj;
+                try {
+                    obj = ois.readObject();
+                } catch (EOFException eof) {
+                    break;
+                }
+                if (!(obj instanceof Event)) {
+                    continue;
+                }
+                Event e = (Event) obj;
+                if (e.t == EType.PING) {
+                    oos.writeObject(new Event(EType.PONG));
+                    oos.flush();
+                } else if (e.t == EType.GETSERVER) {
+                    oos.writeObject(new Event(EType.SERVER).setString(boundHost).setInteger(boundPort));
+                    oos.flush();
+                } else if (e.t == EType.STARTGAME) {
+                    startGame(e.o.ss);
+                    Event stats = gameStats();
+                    oos.writeObject(stats);
+                    oos.flush();
+                } else if (e.t == EType.HELLO) {
+                    Event stats = gameStats();
+                    oos.writeObject(stats);
+                    oos.flush();
+                } else if (e.t == EType.DISCONNECT || e.t == EType.QUIT) {
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            debug("VDomServer client connection closed: " + e.getMessage());
+        } finally {
+            try { if (oos != null) oos.close(); } catch (Exception ignored) {}
+            try { if (ois != null) ois.close(); } catch (Exception ignored) {}
+            try { clientSocket.close(); } catch (Exception ignored) {}
+        }
+    }
+
+    private void disconnect() {
+        serverActive = false;
+        ServerSocket ss = lobbyServerSocket;
+        lobbyServerSocket = null;
+        boundPort = 0;
+        boundHost = null;
+        if (ss != null) {
+            try {
+                ss.close();
+            } catch (Exception ignored) {}
+        }
+        if (comm != null) {
+            comm.stop();
             comm = null;
         }
-    }
-    private void disconnect() {
-        if (comm == null) {
-            return;
-        }
-
-        comm.stop();
-        comm = null;
         commThread = null;
     }
+
     private void reconnect() {
         disconnect();
         connect();
@@ -196,22 +300,28 @@ public class VDomServer implements EventHandler {
             int currentHuman = 0;
             ArrayList<String> runningStrings = new ArrayList<String>();
 
-            for (String s : gamePlayers) {  // We infer gamePlayers from the Game.java-command line arguments we received via the STARTGAME event.
-                if (s.equals(remotePlayerString)) {   // the player is human
-                    //while (remotePlayers.size() <= currentHuman); // WE SOLVE THIS WITH THE COUNTDOWN LATCH
-                    RemotePlayer rp = remotePlayers.get(currentHuman++);
-                    String name = "Human player";
-                    if (rp.getPlayerName() != "")
-                        name += ": " + rp.getPlayerName(); // name is now "Human player: <chosen player name>"
-                    if (rp.hasJoined())
-                        runningStrings.add(name + " (playing)");
-                    else if (rp.getPort() > 0)
-                        runningStrings.add(name + " (seat open)||" + rp.getPort());
-                    else
-                        runningStrings.add(name + " (not connected)");
+            synchronized (this) {
+                for (String s : gamePlayers) {  // We infer gamePlayers from the Game.java-command line arguments we received via the STARTGAME event.
+                    if (s.equals(remotePlayerString)) {   // the player is human
+                        if (currentHuman >= remotePlayers.size()) {
+                            runningStrings.add("Human player (not connected)");
+                            continue;
+                        }
+                        RemotePlayer rp = remotePlayers.get(currentHuman++);
+                        String name = "Human player";
+                        String rpName = rp.getPlayerName();
+                        if (rpName != null && !rpName.isEmpty())
+                            name += ": " + rpName; // name is now "Human player: <chosen player name>"
+                        if (rp.hasJoined())
+                            runningStrings.add(name + " (playing)");
+                        else if (rp.getPort() > 0)
+                            runningStrings.add(name + " (seat open)||" + rp.getPort());
+                        else
+                            runningStrings.add(name + " (not connected)");
 
-                } else
-                    runningStrings.add(s);
+                    } else
+                        runningStrings.add(s);
+                }
             }
             // runningStrings: list of strings "Human player: <player name> (playing|seat open|not connected)"
             // (not connected) happens only in race conditions, since the RemotePlayer thread sets its port shortly after setting
@@ -231,21 +341,12 @@ public class VDomServer implements EventHandler {
      * @param args the event's eventobject string list
      * args[0]: gameType
      */
-    private void startGame(String[] args) {
-        /*
-           Cards cs = new Cards();
-           int cardNum = 0;
-           for (Field f : cs.getClass().getFields()) {
-           try {
-           Object o = f.get(null);
-           if (o instanceof Card) {
-           Card c = (Card) o;
-           System.out.println(c.getName());
-           comm.send(RemotePlayer.cardPacket(c, cardNum++));
-           }
-           } catch (Exception e) {}
-           }
-           */
+    private synchronized void startGame(String[] args) {
+        if (isStarted) {
+            endGame();
+        }
+        RemotePlayer.setVdomserver(this);
+        RemotePlayer.resetNextPort();
         gamePlayers.clear();
         remotePlayers.clear();
 
@@ -288,46 +389,15 @@ public class VDomServer implements EventHandler {
     }
     @Override
     public boolean handle(Event e) {
-        boolean reconnect = true;
-        switch (e.t) {
-            case STARTGAME:
-                startGame(e.o.ss);  // execute Game.main()
-                //$FALL-THROUGH$
-                // !!!!!!!! NO BREAK !!!!!!!!!!!
-            case HELLO:
-                /*
-                 * The following try/catch block is made obsolete by the addition of sendErrorHandler.
-                 */
-                //            try {
-                comm.put_ts(gameStats());
-                reconnect = false;
-                //            } catch (IOException e1) {
-                //                debug("Error sending game stats, restarting server.");
-                //            }
-                break;
-
-            case DISCONNECT:
-                reconnect = true;
-                break;
-
-            default:
-                reconnect = false;
-        }
-        if (!reconnect)
-            return true;
-
-        reconnect();
-        return true;
+        return false;
     }
 
     @Override
     public void sendErrorHandler(Exception e) {
-        debug("Error while sending something; restarting server.");
-        reconnect(); // Yes, this is thread-safe, so it may be executed from here, even though
-        // sendErrorHandler is executed in a different thread from the rest.
+        debug("Error while sending something on VDomServer: " + (e != null ? e.getMessage() : "unknown"));
     }
 
-    public void endGame() {
+    public synchronized void endGame() {
         if (isStarted) {
             for (RemotePlayer rp : remotePlayers) {
                 try {

@@ -63,14 +63,72 @@ public class MultiplayerAndFavorsTest {
                 assertEquals("Should report 3 player slots (2 Human + 1 AI)", 3, resp.o.ss.length);
 
                 int openSeats = 0;
+                int seat1Port = 0;
                 for (String seat : resp.o.ss) {
+                    assertFalse("Seat label should not contain 'null': " + seat, seat.contains("null"));
                     if (seat.contains("||")) {
                         openSeats++;
                         int seatPort = Integer.parseInt(seat.split("\\|\\|")[1]);
                         assertTrue("Seat port should be >= configured base port", seatPort >= testBasePort);
+                        if (seat1Port == 0) seat1Port = seatPort;
                     }
                 }
                 assertEquals("Both Human Player seats should be open with valid ports", 2, openSeats);
+
+                // Close lobby client just like Host's GameActivity does after GAMESTATS
+                client.stop();
+
+                // 1) Host connects to Seat 1 RemotePlayer and sends HELLO -> receives NEWGAME
+                Comms player1 = new Comms(dummyHandler, "localhost", seat1Port);
+                Comms player2Lobby = null;
+                Comms player2 = null;
+                try {
+                    player1.put_ts(new Event(EType.HELLO).setString("HostAlice"));
+                    Event p1NewGame = player1.doWait();
+                    assertNotNull("Player 1 should receive NEWGAME", p1NewGame);
+                    assertEquals(EType.NEWGAME, p1NewGame.t);
+                    assertNotNull(p1NewGame.o.ng);
+                    assertEquals("NEWGAME should list all 3 players immediately", 3, p1NewGame.o.ng.players.length);
+
+                    // 2) Player 2 connects to persistent VDomServer lobby on testServerPort and sends HELLO
+                    player2Lobby = new Comms(dummyHandler, "localhost", testServerPort);
+                    player2Lobby.put_ts(new Event(EType.HELLO).setString("GuestBob"));
+                    Event p2Stats = player2Lobby.doWait();
+                    assertNotNull("Player 2 should receive GAMESTATS from persistent VDomServer", p2Stats);
+                    assertEquals(EType.GAMESTATS, p2Stats.t);
+                    assertTrue("Game should still be started", p2Stats.b);
+
+                    int remainingOpenSeats = 0;
+                    int seat2Port = 0;
+                    boolean sawAlicePlaying = false;
+                    for (String seat : p2Stats.o.ss) {
+                        if (seat.contains("HostAlice") && seat.contains("(playing)")) {
+                            sawAlicePlaying = true;
+                        }
+                        if (seat.contains("||")) {
+                            remainingOpenSeats++;
+                            seat2Port = Integer.parseInt(seat.split("\\|\\|")[1]);
+                        }
+                    }
+                    assertTrue("Player 2 should see HostAlice already playing", sawAlicePlaying);
+                    assertEquals("Exactly 1 seat should remain open for Player 2", 1, remainingOpenSeats);
+                    assertTrue("Seat 2 port should differ from Seat 1 port", seat2Port >= testBasePort && seat2Port != seat1Port);
+                    player2Lobby.stop();
+                    player2Lobby = null;
+
+                    // 3) Player 2 connects to Seat 2 RemotePlayer and sends HELLO -> receives NEWGAME
+                    player2 = new Comms(dummyHandler, "localhost", seat2Port);
+                    player2.put_ts(new Event(EType.HELLO).setString("GuestBob"));
+                    Event p2NewGame = player2.doWait();
+                    assertNotNull("Player 2 should receive NEWGAME", p2NewGame);
+                    assertEquals(EType.NEWGAME, p2NewGame.t);
+                    assertNotNull(p2NewGame.o.ng);
+                    assertEquals(3, p2NewGame.o.ng.players.length);
+                } finally {
+                    if (player2 != null) player2.stop();
+                    if (player2Lobby != null) player2Lobby.stop();
+                    player1.stop();
+                }
             } finally {
                 client.stop();
             }
