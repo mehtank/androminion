@@ -376,11 +376,16 @@ public class CardImplRisingSun extends CardImpl {
         if (currentPlayer.hand.size() < 2) return;
         Card[] toDiscard = currentPlayer.controlPlayer.rusticVillage_cardsToDiscard(context);
         if (toDiscard != null && toDiscard.length >= 2) {
+            ArrayList<Card> handCopy = new ArrayList<Card>();
+            for (Card h : currentPlayer.hand) {
+                handCopy.add(h);
+            }
             ArrayList<Card> valid = new ArrayList<Card>();
             for (Card c : toDiscard) {
                 if (valid.size() >= 2) break;
-                if (currentPlayer.hand.contains(c) && !valid.contains(c)) {
-                    valid.add(c);
+                int idx = handCopy.indexOf(c);
+                if (idx >= 0) {
+                    valid.add(handCopy.remove(idx));
                 }
             }
             if (valid.size() == 2) {

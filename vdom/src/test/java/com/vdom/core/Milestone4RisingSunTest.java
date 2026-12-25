@@ -235,4 +235,44 @@ public class Milestone4RisingSunTest {
                     "prophecy+" + pr);
         }
     }
+
+    @Test
+    public void testRusticVillageDiscardsTwoIdenticalCards() throws Exception {
+        Game game = createTestGame(2,
+                "RusticVillage", "Village", "Smithy", "Market", "Moat",
+                "Cellar", "Chapel", "Festival", "Mine", "Witch",
+                "prophecy+GreatLeader");
+        Player p1 = Game.players[0];
+        p1.hand.clear();
+        p1.discard.clear();
+        p1.deck.clear();
+        // Put 2 cards in deck (1 drawn by Rustic Village's +1 Card, 1 drawn after discarding 2 Coppers)
+        p1.deck.add(Cards.silver.instantiate());
+        p1.deck.add(Cards.gold.instantiate());
+        // Hand has Rustic Village + 2 identical Coppers
+        Card rv = Cards.rusticVillage.instantiate();
+        p1.hand.add(rv);
+        p1.hand.add(Cards.copper.instantiate());
+        p1.hand.add(Cards.copper.instantiate());
+
+        // Override controlPlayer to explicitly discard two identical Coppers
+        Player origCtrl = p1.controlPlayer;
+        p1.controlPlayer = new com.vdom.players.VDomPlayerSarah() {
+            @Override
+            public Card[] rusticVillage_cardsToDiscard(MoveContext context) {
+                return new Card[] { Cards.copper, Cards.copper };
+            }
+        };
+        try {
+            MoveContext ctx = new MoveContext(game, p1);
+            rv.play(game, ctx, true);
+            assertEquals("Both identical Coppers should be discarded", 2, p1.discard.size());
+            assertTrue(p1.discard.get(0).equals(Cards.copper));
+            assertTrue(p1.discard.get(1).equals(Cards.copper));
+            // Hand started with RV + 2 Coppers -> played RV, drew Silver (+1 Card), discarded 2 Coppers, drew Gold (+1 Card) -> 2 cards in hand!
+            assertEquals("Should have drawn 1 card from Rustic Village + 1 card for discarding 2 identical Coppers", 2, p1.hand.size());
+        } finally {
+            p1.controlPlayer = origCtrl;
+        }
+    }
 }

@@ -7088,13 +7088,20 @@ public abstract class BasePlayer extends Player implements GameEventListener {
     public Card[] foray_cardsToDiscard(MoveContext context) {
         ArrayList<Card> res = new ArrayList<Card>();
         HashSet<String> names = new HashSet<String>();
-        for (Card c : context.getPlayer().getHand()) {
-            if (res.size() >= 3) break;
-            if (names.add(c.getName())) res.add(c);
+        HashSet<Integer> pickedIdx = new HashSet<Integer>();
+        CardList hand = context.getPlayer().getHand();
+        for (int i = 0; i < hand.size() && res.size() < 3; i++) {
+            Card c = hand.get(i);
+            if (names.add(c.getName())) {
+                res.add(c);
+                pickedIdx.add(i);
+            }
         }
-        for (Card c : context.getPlayer().getHand()) {
-            if (res.size() >= 3) break;
-            if (!res.contains(c)) res.add(c);
+        for (int i = 0; i < hand.size() && res.size() < 3; i++) {
+            if (!pickedIdx.contains(i)) {
+                res.add(hand.get(i));
+                pickedIdx.add(i);
+            }
         }
         return res.toArray(new Card[0]);
     }
