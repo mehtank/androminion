@@ -547,6 +547,6 @@
   <string name="boon_name_and_desc">%1$s（%2$s）</string>
 
   <string name="card_played_as_card">%1$s（作为%2$s被打出）</string>
-	<string name="card_to_return">放回牌堆[%1$s]</string>
-	<string name="card_to_bottomdeck">放到牌堆底[%1$s]</string>
+	<string name="card_to_return">归还[%1$s]</string>
+	<string name="card_to_bottomdeck">置于牌堆底[%1$s]</string>
 </resources>

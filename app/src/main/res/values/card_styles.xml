@@ -200,7 +200,7 @@
         <item name="card_background_color">@color/cardProphecy</item>
     </style>
 
-    <style name="CardView.Ally" parent="@style/CardView">
+    <style name="CardView.Ally" parent="@style/CardView.InverseText">
         <item name="card_background_color">@color/cardAlly</item>
     </style>
 

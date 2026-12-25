@@ -72,7 +72,7 @@
 	<string name="select_from_table_max_non_vp_action">%2$s eine Aktionskarte vom Vorrat, die bis zu (%1$s) kostet und keine Punktekarte ist.</string>
 	<string name="select_from_table_max_vp">%2$s eine Punktekarte vom Vorrat, die bis zu (%1$s) kostet</string>
 	<string name="select_from_table_max_action">%2$s eine Aktionskarte vom Vorrat, die bis zu (%1$s) kostet</string>
-	<string name="select_from_table_max_except">%3$s eine Karte vom Vorrat, ausser %1$s, die maximal (%2$s) kostet</string>
+	<string name="select_from_table_max_except">%3$s eine Karte vom Vorrat (außer %1$s), die bis zu (%2$s) kostet</string>
 	<string name="select_from_table_between">%3$s eine Karte vom Vorrat, die zwischen (%1$s) und (%2$s) kostet</string>
 	<string name="select_from_table_min">%2$s eine Karte vom Vorrat, die mindestens (%1$s) kostet</string>	
 	<string name="select_from_table_less">%2$s eine Karte vom Vorrat, die weniger als (%1$s) kostet</string>
@@ -622,6 +622,6 @@
   <string name="plunder_bool_shy">Ablegen für +2 Karten</string>
   <string name="rs_bool_goldmine">Nimm ein Gold und +4 Schulden</string>
   <string name="rs_bool_snakewitch">Hand aufdecken &amp; zurücklegen (Mitspieler: Fluch)</string>
-	<string name="card_to_return">%1$s: Zurück auf den Stapel</string>
-	<string name="card_to_bottomdeck">%1$s: Unter den Nachziehstapel</string>
+	<string name="card_to_return">%1$s: Wähle zum Zurücklegen</string>
+	<string name="card_to_bottomdeck">%1$s: Wähle zum Unterlegen</string>
 </resources>
