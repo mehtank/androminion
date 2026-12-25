@@ -204,7 +204,7 @@
         <item name="card_background_color">@color/cardAlly</item>
     </style>
 
-    <style name="CardView.Trait" parent="@style/CardView">
+    <style name="CardView.Trait" parent="@style/CardView.InverseText">
         <item name="card_background_color">@color/cardTrait</item>
     </style>
 
