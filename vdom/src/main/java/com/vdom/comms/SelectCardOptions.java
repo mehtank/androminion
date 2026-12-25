@@ -2,6 +2,8 @@ package com.vdom.comms;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 
 import com.vdom.api.Card;
 import com.vdom.core.Cards;
@@ -75,6 +77,7 @@ public class SelectCardOptions implements Serializable {
     public boolean lessThanMax = false;
     public boolean fromPrizes = false;
     public Card except = null;
+    public HashSet<Card> exceptCards = null;
     public Type[] atLeastOneOfTypes = null;
 
     public boolean isAction = false;
@@ -85,6 +88,7 @@ public class SelectCardOptions implements Serializable {
     public boolean isNonVictory = false;
     public boolean isNonDuration = false;
     public boolean isNonCommand = false;
+    public boolean isNonReward = false;
     public boolean isAttack = false;
     public boolean isCastle = false;
     public boolean isNonShelter = false;
@@ -143,6 +147,7 @@ public class SelectCardOptions implements Serializable {
     public SelectCardOptions maxDebtCost(int c) {maxDebtCost = c; return this;}
     public SelectCardOptions copperCountInPlay(int c) {copperCountInPlay = c; return this; }
     public SelectCardOptions not(Card c) {except = c; return this; }
+    public SelectCardOptions notIn(Collection<Card> cards) {exceptCards = cards != null ? new HashSet<Card>(cards) : null; return this; }
     public SelectCardOptions atLeastOneOfTypes(Type[] types) {atLeastOneOfTypes = types; return this; }
     public SelectCardOptions allowNonSupply() {allowNonSupply = true; return this;}
     public SelectCardOptions notInPlay() {notInPlay = true; return this;}
@@ -155,6 +160,7 @@ public class SelectCardOptions implements Serializable {
     public SelectCardOptions isNonVictory() {isNonVictory = true; return this;}
     public SelectCardOptions isNonDuration() {isNonDuration = true; return this;}
     public SelectCardOptions isNonCommand() {isNonCommand = true; return this;}
+    public SelectCardOptions isNonReward() {isNonReward = true; return this;}
     public SelectCardOptions isAttack() {isAttack = true; return this;}
     public SelectCardOptions isSupplyCard() {isSupplyCard = true; return this;}
     public SelectCardOptions noTokens() {noTokens = true; return this;}
@@ -210,6 +216,9 @@ public class SelectCardOptions implements Serializable {
     	
     	if (c.is(Type.Landmark, null)) return false;
     	if (c.is(Type.Way, null)) return false;
+    	if (c.is(Type.Ally, null)) return false;
+    	if (c.is(Type.Trait, null)) return false;
+    	if (c.is(Type.Prophecy, null)) return false;
     	
     	Player p = context != null ? context.player : null;
     	p = fromTable ? null : p;
@@ -217,6 +226,7 @@ public class SelectCardOptions implements Serializable {
     	int potionCost = c.costPotion() ? 1 : 0;
 
     	if (except != null && except.equals(c)) return false;
+    	if (exceptCards != null && exceptCards.contains(c)) return false;
     	if (atLeastOneOfTypes != null && !hasType(atLeastOneOfTypes, c, p)) return false;
     	if (pickType == PickType.BUY && c.equals(Cards.animalFair)) {
     		if (!context.game.canPayAnimalFairByTrashing(context) && ((maxCost >= 0) && (cost > maxCost))) return false;
@@ -238,8 +248,10 @@ public class SelectCardOptions implements Serializable {
         if (isNonVictory && cardIsVictory) return false;
         if (isNonDuration && (c.is(Type.Duration, p, context))) return false;
         if (isNonCommand && (c.is(Type.Command, p, context))) return false;
+        if (isNonReward && c.is(Type.Reward, null)) return false;
         if (fromPrizes && !c.is(Type.Prize, null)) return false;
         if (fromTable && !fromPrizes && c.is(Type.Prize, null)) return false;
+        if (fromTable && c.is(Type.Reward, null)) return false;
         if (isNonRats && c.equals(Cards.rats)) return false;
         if (c.equals(Cards.grandMarket) && copperCountInPlay > 0) return false;
         if (isNonShelter && c.is(Type.Shelter, p)) return false;
@@ -255,6 +267,7 @@ public class SelectCardOptions implements Serializable {
         
         if (isBuyPhase && !Cards.isSupplyCard(c) && !(c.is(Type.Event) || c.is(Type.Project))) return false;
         if (isSupplyCard && !Cards.isSupplyCard(c)) return false;
+        if (isSupplyCard && context != null && context.game != null && context.game.getPile(c) != null && !context.game.getPile(c).isSupply()) return false;
 
         return true;
     }

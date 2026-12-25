@@ -1178,7 +1178,8 @@ public class GameTable extends LinearLayout implements OnItemClickListener, OnIt
         for (int i=0; i<players.getCount(); i++) {
         	int color = GameTable.getPlayerTextBackgroundColor(getContext(), i);
         	boolean showColor = hasTokens(i, gs.tokens);
-            players.getItem(i).set(players.getItem(i).name, gs.turnCounts[i], gs.deckSizes[i], gs.stashOnDeck[i], gs.handSizes[i], gs.stashesInHand[i], gs.numCards[i], gs.vp[i], gs.pirates[i], gs.victoryTokens[i], gs.debtTokens[i], gs.guildsCoinTokens[i], gs.villagers[i],
+            int favors = (gs.favors != null && i < gs.favors.length) ? gs.favors[i] : 0;
+            players.getItem(i).set(players.getItem(i).name, gs.turnCounts[i], gs.deckSizes[i], gs.stashOnDeck[i], gs.handSizes[i], gs.stashesInHand[i], gs.numCards[i], gs.vp[i], gs.pirates[i], gs.victoryTokens[i], gs.debtTokens[i], gs.guildsCoinTokens[i], gs.villagers[i], favors,
             		gs.minusOneCoinTokenOn[i], gs.minusOneCardTokenOn[i], gs.journeyTokens[i],
             		gs.hasDeluded[i], gs.hasEnvious[i], gs.hasLostInTheWoods[i], gs.hasMiserable[i], gs.hasTwiceMiserable[i],
             		gs.hasFlag[i], gs.hasHorn[i], gs.hasKey[i], gs.hasLantern[i], gs.hasTreasureChest[i],
@@ -1280,8 +1281,10 @@ public class GameTable extends LinearLayout implements OnItemClickListener, OnIt
 
         for (GameStatus.UpdateCardInfo uci : gs.cardUpdates) {
             supplyPile.updateCardInfo(uci);
+            nonSupplyPile.updateCardInfo(uci);
         }
 
+        eventPile.setSunTokens(gs.sunTokens);
         setSupplySizes(gs.supplySizes, gs.embargos, gs.pileVpTokens, gs.pileDebtTokens, gs.pileTradeRouteTokens, gs.tokens, gs.perPlayerTokens);
         setCardStates(top.findViewById(android.R.id.content));
     }

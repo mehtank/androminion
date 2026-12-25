@@ -39,6 +39,50 @@
 	        android:layout_height="wrap_content"
 	        android:visibility="gone"
 	        android:textAppearance="?android:attr/textAppearanceSmall" />
+
+        <LinearLayout
+            android:id="@+id/linearLayoutCustomCards"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="6dp"
+            android:visibility="gone" >
+
+            <TextView
+                android:id="@+id/txtCustomCardsSummary"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:paddingBottom="6dp"
+                android:textAppearance="?android:attr/textAppearanceSmall" />
+
+            <LinearLayout
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" >
+
+                <Button
+                    android:id="@+id/butChooseCustomCards"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="2"
+                    android:text="@string/custom_choose_cards" />
+
+                <Button
+                    android:id="@+id/butClearCustomCards"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/custom_clear_cards" />
+            </LinearLayout>
+
+            <CheckBox
+                android:id="@+id/checkboxFillRemainingRandom"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/custom_fill_random" />
+        </LinearLayout>
 	       
 	    <LinearLayout
 	        android:id="@+id/linearLayoutRandomOptions"
@@ -233,6 +277,35 @@
 		        	android:layout_height="wrap_content"
 		        	android:orientation="horizontal">
 			        
+			        <ToggleButton 
+			            android:id="@+id/toggleButtonAllies"
+			            android:layout_width="fill_parent"
+			            android:layout_height="wrap_content"
+			            android:layout_weight="1"
+			            android:textOff="@string/Allies"
+			            android:textOn="@string/Allies"/>
+			        <ToggleButton 
+			            android:id="@+id/toggleButtonPlunder"
+			            android:layout_width="fill_parent"
+			            android:layout_height="wrap_content"
+			            android:layout_weight="1"
+			            android:textOff="@string/Plunder"
+			            android:textOn="@string/Plunder"/>
+			        
+			    </LinearLayout>
+
+			    <LinearLayout
+			        android:layout_width="fill_parent"
+		        	android:layout_height="wrap_content"
+		        	android:orientation="horizontal">
+
+			        <ToggleButton 
+			            android:id="@+id/toggleButtonRisingSun"
+			            android:layout_width="fill_parent"
+			            android:layout_height="wrap_content"
+			            android:layout_weight="1"
+			            android:textOff="@string/RisingSun"
+			            android:textOn="@string/RisingSun"/>
 			        <ToggleButton 
 			            android:id="@+id/toggleButtonPromo"
 			            android:layout_width="fill_parent"
@@ -540,7 +613,16 @@
 						android:layout_height="wrap_content" />
 				</LinearLayout>
 			</LinearLayout>
-			
+
+			<TextView
+				android:id="@+id/txtMultiplayerHostInfo"
+				android:layout_width="fill_parent"
+				android:layout_height="wrap_content"
+				android:padding="6dp"
+				android:textAppearance="?android:attr/textAppearanceSmall"
+				android:textStyle="bold"
+				android:visibility="gone" />
+
 			<LinearLayout
 				android:id="@+id/linearLayoutPlayer1"
 				android:layout_width="fill_parent"

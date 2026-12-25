@@ -50,6 +50,12 @@ public class CardImplGuilds extends CardImpl {
         case Taxman:
             taxman(game, context, currentPlayer);
             break;
+        case Footpad:
+            footpad(game, context, currentPlayer);
+            break;
+        case Infirmary:
+            infirmary(context, currentPlayer);
+            break;
 		default:
 			break;
 		}
@@ -70,6 +76,12 @@ public class CardImplGuilds extends CardImpl {
             break;
         case Masterpiece:
             masterpiece(context);
+            break;
+        case Farrier:
+            context.player.farrierDraw += context.overpayAmount;
+            break;
+        case Infirmary:
+            context.infirmaryOverpay = context.overpayAmount;
             break;
         default:
             break;
@@ -422,6 +434,35 @@ public class CardImplGuilds extends CardImpl {
                 		&& context.isCardOnTop(newCard)) {
                     currentPlayer.gainNewCard(newCard, this, context);
                 }
+            }
+        }
+    }
+
+    private void footpad(Game game, MoveContext context, Player currentPlayer) {
+        for (Player player : game.getPlayersInTurnOrder()) {
+            if (player != currentPlayer && !Util.isDefendedFromAttack(game, player, this)) {
+                player.attacked(this, context);
+                MoveContext playerContext = new MoveContext(game, player);
+                playerContext.attackedPlayer = player;
+                int keepCardCount = 3;
+                if (player.hand.size() > keepCardCount) {
+                    Card[] cardsToKeep = player.controlPlayer.footpad_attack_cardsToKeep(playerContext);
+                    player.discardRemainingCardsFromHand(playerContext, cardsToKeep, this, keepCardCount);
+                }
+            }
+        }
+    }
+
+    private void infirmary(MoveContext context, Player currentPlayer) {
+        if (currentPlayer.hand.size() == 0) {
+            return;
+        }
+        Card toTrash = currentPlayer.controlPlayer.infirmary_cardToTrash(context);
+        if (toTrash != null) {
+            if (currentPlayer.hand.contains(toTrash)) {
+                currentPlayer.trashFromHand(toTrash, this, context);
+            } else {
+                Util.playerError(currentPlayer, "Infirmary card to trash error, ignoring.");
             }
         }
     }

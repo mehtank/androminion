@@ -146,5 +146,32 @@
         <string name="game_type_preset">Настройка</string>
         <string name="game_type_last">Последняя сыгранная</string>
         <string name="game_type_specified">Указать карты</string>
+        <string name="server_config_menu">Сетевой сервер</string>
+        <string name="server_info_menu">Информация о сервере</string>
+        <string name="server_status_running">Запущен на %1$s:%2$d</string>
+        <string name="server_status_stopped">Остановлен (порт: %1$d)</string>
+        <string name="server_local_ip">Локальный IP (Wi-Fi/LAN):</string>
+        <string name="server_port_label">Порт сервера (1024–65535):</string>
+        <string name="server_base_port_label">Базовый порт для игроков:</string>
+        <string name="server_enable_hosting">Разрешить игроков-людей (слоты 2–6)</string>
+        <string name="server_start_restart">Сохранить и запустить сервер</string>
+        <string name="server_stop">Остановить сервер</string>
+        <string name="server_invalid_port">Неверный порт (должен быть 1024–65535)</string>
+        <string name="server_started_toast">Сервер активен на %1$s:%2$d</string>
+        <string name="server_stopped_toast">Сервер остановлен</string>
+        <string name="server_host_banner">LAN-хост: %1$s:%2$d (порт %2$d)</string>
+        <string name="server_waiting_players">Сетевая игра запущена на %1$s:%2$d — другие могут подключиться через «Присоединиться»!</string>
+        <string name="status_favor_tokens">Благосклонность: %1$s</string>
+        <string name="game_type_custom">Выбрать карты</string>
+        <string name="custom_choose_cards">Выбрать карты…</string>
+        <string name="custom_clear_cards">Очистить</string>
+        <string name="custom_fill_random">Заполнить оставшиеся слоты до 10 случайно</string>
+        <string name="custom_search_hint">Поиск карты…</string>
+        <string name="custom_selected_summary">Выбрано (%1$d/10 королевства): %2$s</string>
+        <string name="custom_none_selected">Карты ещё не выбраны (нажмите «Выбрать карты…»)</string>
+        <string name="custom_max_kingdom_toast">Выбрано максимум 10 карт королевства</string>
+        <string name="custom_dialog_title">Выбор карт (%1$d/10)</string>
+	<string name="token_sun">Жетоны Солнца</string>
+	<string name="token_sun_active">Активно</string>
 </resources>
 

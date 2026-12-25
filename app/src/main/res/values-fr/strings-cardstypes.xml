@@ -9,6 +9,7 @@
     <string name="type_looter">Pillard</string>
     <string name="type_ruins">Ruines</string>
     <string name="type_prize">Prix</string>
+    <string name="type_reward">Récompense</string>
     <string name="type_knight">Chevalier</string>
     <string name="type_shelter">Refuge</string>
     <string name="type_event">Événement</string>
@@ -30,5 +31,19 @@
     <string name="type_project">Projet</string>
     <string name="type_command">Ordre</string>
     <string name="type_way">Voie</string>
+    <string name="type_ally">Allié</string>
+    <string name="type_liaison">Liaison</string>
+    <string name="type_augur">Augure</string>
+    <string name="type_clash">Affrontement</string>
+    <string name="type_fort">Fort</string>
+    <string name="type_odyssey">Odyssée</string>
+    <string name="type_townsfolk">Citadin</string>
+    <string name="type_wizard">Magicien</string>
     <string name="type_curse">Malédiction</string>
+
+    <string name="type_loot">Butin</string>
+    <string name="type_trait">Trait</string>
+    <string name="type_omen">Présage</string>
+    <string name="type_prophecy">Prophétie</string>
+    <string name="type_shadow">Ombre</string>
 </resources>

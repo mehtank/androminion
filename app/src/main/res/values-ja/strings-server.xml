@@ -301,4 +301,6 @@
   <string name="madman_option">狂人を戻す</string>
 
 
+	<string name="card_to_return">山に戻す [%1$s]</string>
+	<string name="card_to_bottomdeck">山札の一番下に置く [%1$s]</string>
 </resources>

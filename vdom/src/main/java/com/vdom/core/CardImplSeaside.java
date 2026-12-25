@@ -76,6 +76,27 @@ public class CardImplSeaside extends CardImpl {
 		case Warehouse:
             warehouse(context, currentPlayer);
             break;
+		case Blockade:
+            blockade(game, context, currentPlayer, isThronedEffect);
+            break;
+		case Corsair:
+            durationAttack(game, context, currentPlayer);
+            break;
+		case Pirate:
+            currentPlayer.addStartTurnDurationEffect(this, 1, isThronedEffect);
+            break;
+		case Sailor:
+            context.sailorEffects++;
+            break;
+		case SeaChart:
+            seaChart(game, context, currentPlayer);
+            break;
+		case SeaWitch:
+            witchFamiliar(game, context, currentPlayer);
+            break;
+		case TidePools:
+            currentPlayer.addStartTurnDurationEffect(this, 1, isThronedEffect);
+            break;
 		default:
 			break;
 		}
@@ -625,5 +646,32 @@ public class CardImplSeaside extends CardImpl {
 
     protected void takePirateShipTreasure(MoveContext context, PlayContext playContext) {
         context.addCoins(context.getPlayer().pirateShipTreasure, this, playContext);
+    }
+
+    private void blockade(Game game, MoveContext context, Player currentPlayer, boolean isThronedEffect) {
+        durationAttack(game, context, currentPlayer);
+        Card card = currentPlayer.controlPlayer.blockade_cardToObtain(context);
+        if (card != null) {
+            if (card.getCost(context) <= 4 && card.getDebtCost(context) == 0 && !card.costPotion()
+                    && Cards.isSupplyCard(card) && context.isCardOnTop(card)) {
+                context.blockadeEffectPending = new Player.DurationEffect(this, 1, isThronedEffect);
+                currentPlayer.gainNewCard(card, this, context);
+                context.blockadeEffectPending = null;
+            } else {
+                Util.playerError(currentPlayer, "Blockade card to obtain error, ignoring.");
+            }
+        }
+    }
+
+    private void seaChart(Game game, MoveContext context, Player currentPlayer) {
+        Card draw = game.draw(context, Cards.seaChart, 1);
+        if (draw != null) {
+            currentPlayer.reveal(draw, this, context);
+            if (currentPlayer.hasCopyInPlay(draw)) {
+                currentPlayer.hand.add(draw);
+            } else {
+                currentPlayer.putOnTopOfDeck(draw, context, false);
+            }
+        }
     }
 }

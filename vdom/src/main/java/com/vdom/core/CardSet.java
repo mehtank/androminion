@@ -45,19 +45,17 @@ public class CardSet {
 	private final Card obelisk;
 	private final List<Card> druidBoons;
 	private final Card wayOfTheMouseCard;
+	private final Card ferrymanCard;
 
 	private CardSet(final List<Card> cards, final Card baneCard) {
-		this.cards = cards;
-		this.baneCard = baneCard;
-		this.isRandom = false;
-		this.usePlatColony = UseOptionalCards.Random;
-		this.useShelters = UseOptionalCards.Random;
-		this.obelisk = null;
-		this.druidBoons = null;
-		this.wayOfTheMouseCard = null;
+		this(cards, baneCard, null, null);
 	}
 	
 	private CardSet(final List<Card> cards, final Card baneCard, final Card wayOfTheMouseCard) {
+		this(cards, baneCard, wayOfTheMouseCard, null);
+	}
+
+	private CardSet(final List<Card> cards, final Card baneCard, final Card wayOfTheMouseCard, final Card ferrymanCard) {
 		this.cards = cards;
 		this.baneCard = baneCard;
 		this.isRandom = false;
@@ -66,6 +64,7 @@ public class CardSet {
 		this.obelisk = null;
 		this.druidBoons = null;
 		this.wayOfTheMouseCard = wayOfTheMouseCard;
+		this.ferrymanCard = ferrymanCard;
 	}
 	
 	private CardSet(final Card[] cardsArray) {
@@ -85,6 +84,7 @@ public class CardSet {
 		this.obelisk = null;
 		this.druidBoons = null;
 		this.wayOfTheMouseCard = null;
+		this.ferrymanCard = null;
 	}
 	
 	private CardSet(final Card[] cardsArray, final Card baneCard, UseOptionalCards usePlatColony, UseOptionalCards useShelters) {
@@ -96,6 +96,7 @@ public class CardSet {
 		this.obelisk = null;
 		this.druidBoons = null;
 		this.wayOfTheMouseCard = null;
+		this.ferrymanCard = null;
 	}
 	
 	public CardSet(final Card[] cardsArray, final Card baneCard, UseOptionalCards usePlatColony, UseOptionalCards useShelters, Card[] druidBoons) {
@@ -107,6 +108,7 @@ public class CardSet {
 		this.obelisk = null;
 		this.druidBoons = druidBoons != null ? Arrays.asList(druidBoons) : null;
 		this.wayOfTheMouseCard = null;
+		this.ferrymanCard = null;
 	}
 	
 	public CardSet(final Card[] cardsArray, final Card baneCard, UseOptionalCards usePlatColony, UseOptionalCards useShelters, Card[] druidBoons, Card wayOfTheMouseCard) {
@@ -118,6 +120,7 @@ public class CardSet {
 		this.obelisk = null;
 		this.druidBoons = druidBoons != null ? Arrays.asList(druidBoons) : null;
 		this.wayOfTheMouseCard = wayOfTheMouseCard;
+		this.ferrymanCard = null;
 	}
 	
 	public CardSet(final Card[] cardsArray, final Card baneCard, UseOptionalCards usePlatColony, UseOptionalCards useShelters, Card obelisk, Card[] druidBoons, Card wayOfTheMouseCard) {
@@ -129,6 +132,7 @@ public class CardSet {
 		this.obelisk = obelisk;
 		this.druidBoons = druidBoons != null ? Arrays.asList(druidBoons) : null;
 		this.wayOfTheMouseCard = wayOfTheMouseCard;
+		this.ferrymanCard = null;
 	}
 
 	private CardSet(final List<Card> cards, final boolean isRandom) {
@@ -140,6 +144,7 @@ public class CardSet {
 		this.obelisk = null;
 		this.druidBoons = null;
 		this.wayOfTheMouseCard = null;
+		this.ferrymanCard = null;
 	}
 	
 	public static CardSet getCardSet(final GameType type, int count) {
@@ -176,6 +181,7 @@ public class CardSet {
 							cardSet.addAll(expansion.getProjectCards());
 							cardSet.addAll(expansion.getLandmarkCards());
 							cardSet.addAll(expansion.getWayCards());
+							cardSet.addAll(expansion.getTraitCards());
 						}
 					}
 					cards = new ArrayList<Card>();
@@ -195,6 +201,8 @@ public class CardSet {
 							cardSet.addAll(expansion.getEventCards());
 							cardSet.addAll(expansion.getProjectCards());
 							cardSet.addAll(expansion.getLandmarkCards());
+							cardSet.addAll(expansion.getWayCards());
+							cardSet.addAll(expansion.getTraitCards());
 						}
 					}
 					cards = new ArrayList<Card>();
@@ -205,6 +213,7 @@ public class CardSet {
 					cards.addAll(Cards.projectCards);
 					cards.addAll(Cards.landmarkCards);
 					cards.addAll(Cards.wayCards);
+					cards.addAll(Cards.traitCards);
 				}
 				set = CardSet.getRandomCardSet(cards, count, Math.abs(numRandomEvents), adjustRandomForAlchemy);
 			} else {
@@ -215,6 +224,8 @@ public class CardSet {
 					possibleExpansions = randomExpansions.toArray(new Expansion[randomExpansions.size()]);
 				}
 				for (Expansion expansion : possibleExpansions) {
+					if ((randomExpansions == null || randomExpansions.size() == 0) && expansion.isAggregate())
+						continue;
 					if (randomExcludedExpansions != null && randomExcludedExpansions.contains(expansion))
 						continue;
 					kingdomCardsByExpansion.add(new ArrayList<Card>(expansion.getKingdomCards()));
@@ -270,15 +281,18 @@ public class CardSet {
 			findWayOfTheMouseIfNeeded = true;
 		}
 		
-		ArrayList<Card> possibleCards = new ArrayList<Card>();
+		LinkedHashSet<Card> uniquePossible = new LinkedHashSet<Card>();
 		for (List<Card> cards : kingdomCardsByExpansion) {
-			possibleCards.addAll(cards);
+			uniquePossible.addAll(cards);
 		}
+		ArrayList<Card> possibleCards = new ArrayList<Card>(uniquePossible);
 		shuffle(possibleCards);
 		
 		if (expansionAllocation == ExpansionAllocation.Random) {
 			for (Card c : possibleCards) {
-				cardSetList.add(c);
+				if (!cardSetList.contains(c)) {
+					cardSetList.add(c);
+				}
 				if (cardSetList.size() == count) {
 					break;
 				}
@@ -288,10 +302,16 @@ public class CardSet {
 				shuffle(cards);
 			}
 			int i = 0;
-			while (cardSetList.size() < count) {
+			boolean madeProgress = true;
+			while (cardSetList.size() < count && madeProgress) {
+				madeProgress = false;
 				for(List<Card> cards : kingdomCardsByExpansion) {
 					if (i < cards.size()) {
-						cardSetList.add(cards.get(i));
+						madeProgress = true;
+						Card candidate = cards.get(i);
+						if (!cardSetList.contains(candidate)) {
+							cardSetList.add(candidate);
+						}
 					}
 					if (cardSetList.size() == count)
 						break;
@@ -303,13 +323,33 @@ public class CardSet {
 			for(List<Card> cards : kingdomCardsByExpansion) {
 				totalCards += cards.size();
 			}
-			for(List<Card> cards : kingdomCardsByExpansion) {
-				int numToPick = (int) Math.round((cards.size() / ((double)totalCards)) * count);
-				shuffle(cards);
-				for (int i = 0; i < numToPick; ++i) {
-					cardSetList.add(cards.get(i));
+			if (totalCards > 0) {
+				for(List<Card> cards : kingdomCardsByExpansion) {
+					int numToPick = (int) Math.round((cards.size() / ((double)totalCards)) * count);
+					shuffle(cards);
+					int picked = 0;
+					for (Card candidate : cards) {
+						if (picked >= numToPick || cardSetList.size() >= count) break;
+						if (!cardSetList.contains(candidate)) {
+							cardSetList.add(candidate);
+							picked++;
+						}
+					}
 				}
 			}
+		}
+
+		// Guarantee exact 'count' unique kingdom cards regardless of rounding or overlapping editions
+		if (cardSetList.size() < count) {
+			for (Card c : possibleCards) {
+				if (!cardSetList.contains(c)) {
+					cardSetList.add(c);
+					if (cardSetList.size() == count) break;
+				}
+			}
+		}
+		while (cardSetList.size() > count) {
+			cardSetList.remove(cardSetList.size() - 1);
 		}
 		
 		
@@ -336,6 +376,7 @@ public class CardSet {
 		List<Card> possibleProjectCards = new ArrayList<Card>();
 		List<Card> possibleLandmarkCards = new ArrayList<Card>();
 		List<Card> possibleWayCards = new ArrayList<Card>();
+		List<Card> possibleTraitCards = new ArrayList<Card>();
 		if (keepSidewaysCardsWithExpansion) {
 			for (List<Card> cards : kingdomCardsByExpansion) {
 				Expansion expansion = cards.get(0).getExpansion();
@@ -343,6 +384,7 @@ public class CardSet {
 				possibleProjectCards.addAll(expansion.getProjectCards());
 				possibleLandmarkCards.addAll(expansion.getLandmarkCards());
 				possibleWayCards.addAll(expansion.getWayCards());
+				possibleTraitCards.addAll(expansion.getTraitCards());
 			}
 		} else {
 			for (Expansion expansion : Expansion.values()) {
@@ -350,6 +392,7 @@ public class CardSet {
 				possibleProjectCards.addAll(expansion.getProjectCards());
 				possibleLandmarkCards.addAll(expansion.getLandmarkCards());
 				possibleWayCards.addAll(expansion.getWayCards());
+				possibleTraitCards.addAll(expansion.getTraitCards());
 			}
 		}
 		
@@ -361,6 +404,7 @@ public class CardSet {
 				possibleSidewaysCards.addAll(possibleProjectCards);
 				possibleSidewaysCards.addAll(possibleLandmarkCards);
 				possibleSidewaysCards.addAll(possibleWayCards);
+				possibleSidewaysCards.addAll(possibleTraitCards);
 				if (numSidewaysCards < 0)
 					numSidewaysCards = calcMaxSidewaysCards(Math.abs(numSidewaysCards), count);
 				shuffleAndAddFromList(cardSetList, possibleSidewaysCards, numSidewaysCards);
@@ -386,7 +430,20 @@ public class CardSet {
 			}
 		}
 
-		return new CardSet(cardSetList, baneCard, wayOfTheMouseCard);
+		// pick a Ferryman card if needed
+		Card ferrymanCard = null;
+		if (findBaneIfNeeded && cardSetList.contains(Cards.ferryman)) {
+			for (Card c : possibleCards) {
+				if (cardSetList.contains(c) || c.equals(baneCard) || c.equals(wayOfTheMouseCard))
+					continue;
+				if (isValidFerrymanCard(c)) {
+					ferrymanCard = c;
+					break;
+				}
+			}
+		}
+
+		return new CardSet(cardSetList, baneCard, wayOfTheMouseCard, ferrymanCard);
 	}
 
 	private static int calcMaxSidewaysCards(int maxSidewaysCards, int count) {
@@ -394,10 +451,12 @@ public class CardSet {
 		int numKingdomCards = 0;
 		for (Expansion e : Expansion.values()) {
 			if (e.isAggregate()) continue;
-			if (e == Expansion.Base || e == Expansion.Intrigue) continue;
+			if (e == Expansion.Base || e == Expansion.Intrigue || e == Expansion.Seaside
+					|| e == Expansion.Prosperity || e == Expansion.Cornucopia
+					|| e == Expansion.Hinterlands || e == Expansion.Guilds) continue;
 			numKingdomCards += e.getKingdomCards().size();
 		}
-		int numSidewaysCards = Cards.eventsCards.size() + Cards.projectCards.size() + Cards.landmarkCards.size() + Cards.wayCards.size();
+		int numSidewaysCards = Cards.eventsCards.size() + Cards.projectCards.size() + Cards.landmarkCards.size() + Cards.wayCards.size() + Cards.traitCards.size();
 		int total = numKingdomCards + numSidewaysCards;
 		List<Boolean> deck = new ArrayList<Boolean>(Collections.nCopies(total, false));
 		for (int i = 0; i < numSidewaysCards; ++i) deck.set(i, true);
@@ -449,7 +508,7 @@ public class CardSet {
 	public static CardSet getRandomCardSet(List<Card> possibleCards, int count, int maxNumSidewaysCards, boolean adjustForAlchemy) {
 		final List<Card> cardSetList = new ArrayList<Card>();
 		List<Card> sidewaysCards = new ArrayList<Card>();
-		possibleCards = new ArrayList<Card>(possibleCards);
+		possibleCards = new ArrayList<Card>(new LinkedHashSet<Card>(possibleCards));
 		shuffle(possibleCards);
 		
 		Card baneCard = null;
@@ -463,10 +522,11 @@ public class CardSet {
 		}
 		
 		for (Card c : possibleCards) {
-			if (c.is(Type.Event) || c.is(Type.Project) || c.is(Type.Landmark) || c.is(Type.Way)) {
-				if (sidewaysCards.size() < maxNumSidewaysCards)
+			if (c.is(Type.Event) || c.is(Type.Project) || c.is(Type.Landmark) || c.is(Type.Way)
+					|| c.is(Type.Trait) || c.is(Type.Ally) || c.is(Type.Prophecy)) {
+				if (sidewaysCards.size() < maxNumSidewaysCards && !sidewaysCards.contains(c))
 					sidewaysCards.add(c);
-			} else {
+			} else if (!cardSetList.contains(c)) {
 				cardSetList.add(c);
 				if (cardSetList.size() == count) {
 					break;
@@ -508,7 +568,20 @@ public class CardSet {
 			}
 		}
 
-		return new CardSet(cardSetList, baneCard, wayOfTheMouseCard);
+		// pick a Ferryman card if needed
+		Card ferrymanCard = null;
+		if (findBaneIfNeeded && cardSetList.contains(Cards.ferryman)) {
+			for (Card c : possibleCards) {
+				if (cardSetList.contains(c) || c.equals(baneCard) || c.equals(wayOfTheMouseCard))
+					continue;
+				if (isValidFerrymanCard(c)) {
+					ferrymanCard = c;
+					break;
+				}
+			}
+		}
+
+		return new CardSet(cardSetList, baneCard, wayOfTheMouseCard, ferrymanCard);
 	}
 	
 	public static Card getBaneCard(List<Card> cards) {
@@ -650,6 +723,11 @@ public class CardSet {
 		return c.is(Type.Action) && !c.costPotion() && (cost == 2 || cost == 3) && !c.is(Type.Event) && !c.is(Type.Project) && !c.is(Type.Landmark) && !c.is(Type.Way);
 	}
 
+	public static boolean isValidFerrymanCard(Card c) {
+		int cost = c.getCost(null);
+		return !c.costPotion() && c.getDebtCost(null) == 0 && (cost == 3 || cost == 4) && !c.is(Type.Event) && !c.is(Type.Project) && !c.is(Type.Landmark) && !c.is(Type.Way);
+	}
+
 	private static <T> void shuffle(List<T> cards) {
 		int numCards = cards.size();
 		for (int i = 0; i < numCards; ++i) {
@@ -696,6 +774,10 @@ public class CardSet {
 		return wayOfTheMouseCard;
 	}
 
+	public Card getFerrymanCard() {
+		return ferrymanCard;
+	}
+
 	static {
 		CardSetMap.put(GameType.Random, new CardSet(Cards.actionCards, true));
 		CardSetMap.put(GameType.RandomBaseGame, new CardSet(Cards.actionCardsBaseGame, true));
@@ -712,6 +794,9 @@ public class CardSet {
 		CardSetMap.put(GameType.RandomNocturne, new CardSet(Cards.actionCardsNocturne, true));
 		CardSetMap.put(GameType.RandomRenaissance, new CardSet(Cards.actionCardsRenaissance, true));
 		CardSetMap.put(GameType.RandomMenagerie, new CardSet(Cards.actionCardsMenagerie, true));
+		CardSetMap.put(GameType.RandomAllies, new CardSet(Cards.actionCardsAllies, true));
+		CardSetMap.put(GameType.RandomPlunder, new CardSet(Cards.actionCardsPlunder, true));
+		CardSetMap.put(GameType.RandomRisingSun, new CardSet(Cards.actionCardsRisingSun, true));
 		// Dominion
 		CardSetMap.put(GameType.FirstGame, new CardSet(new Card[]{Cards.cellar, Cards.market, Cards.militia, Cards.mine, Cards.moat, Cards.remodel, Cards.smithy, Cards.village, Cards.woodcutter, Cards.workshop}));
 		CardSetMap.put(GameType.BigMoney, new CardSet(new Card[]{Cards.adventurer, Cards.bureaucrat, Cards.chancellor, Cards.chapel, Cards.feast, Cards.laboratory, Cards.market, Cards.mine, Cards.moneyLender, Cards.throneRoom}));

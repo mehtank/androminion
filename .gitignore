@@ -5,3 +5,5 @@ build
 debug
 release
 local.properties
+*.jks
+*.apk

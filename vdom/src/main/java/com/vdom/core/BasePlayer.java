@@ -506,7 +506,7 @@ public abstract class BasePlayer extends Player implements GameEventListener {
 
         for (Card c : getHand()) {
         	Card a = c;
-            if (a.equals(Cards.moat) && !defended && !moatSelected) {
+            if ((a.equals(Cards.moat) || a.equals(Cards.shield)) && !defended && !moatSelected) {
                 reactionCards.add(c);
                 moatSelected = true;
             } else if (a.equals(Cards.secretChamber) && !secretChamberSelected) {
@@ -515,6 +515,7 @@ public abstract class BasePlayer extends Player implements GameEventListener {
             } else if (   a.equals(Cards.horseTraders)
             		   || a.equals(Cards.beggar)
             		   || a.equals(Cards.caravanGuard)
+            		   || a.equals(Cards.guardDog)
                        || a.equals(Cards.diplomat) && getHand().size() >= 5
             		  ) {
                 reactionCards.add(c);
@@ -526,10 +527,12 @@ public abstract class BasePlayer extends Player implements GameEventListener {
     protected boolean isAttackReaction(Card c) {
 		return c != null && (
 			c.equals(Cards.moat)
+			|| c.equals(Cards.shield)
 			|| c.equals(Cards.secretChamber)
 			|| c.equals(Cards.horseTraders)
 			|| c.equals(Cards.beggar)
-			|| c.equals(Cards.caravanGuard));
+			|| c.equals(Cards.caravanGuard)
+			|| c.equals(Cards.guardDog));
 	}
 
 	protected boolean containsCardCostingAtLeast(MoveContext context, Iterable<Card> toSearch, Card[] toLookFor, int cost) {
@@ -3449,6 +3452,12 @@ public abstract class BasePlayer extends Player implements GameEventListener {
             || card.equals(Cards.doctor) ) {
         	return availableAmount;
         }
+        if (card.equals(Cards.farrier) && context.getBuysLeft() == 0) {
+            return availableAmount;
+        }
+        if (card.equals(Cards.infirmary) && context.getBuysLeft() == 0) {
+            return Math.min(availableAmount, 2);
+        }
         // TODO: Implement stonemason, herald
         return 0;
     }
@@ -5754,5 +5763,1638 @@ public abstract class BasePlayer extends Player implements GameEventListener {
     @Override
     public boolean villageGreen_shouldPlay(MoveContext context) {
     	return true;
+    }
+
+    // ////////////////////////////////////////////
+    // Card interactions - 2nd Edition Updates & Marchland (Baseline AI)
+    // ////////////////////////////////////////////
+    @Override
+    public Card blockade_cardToObtain(MoveContext context) {
+        return bestCardInPlay(context, 4, true);
+    }
+
+    @Override
+    public Card pirate_cardToObtain(MoveContext context) {
+        ArrayList<Card> treasures = new ArrayList<Card>();
+        for (Card c : context.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true)) {
+            if (Cards.isSupplyCard(c) && c.is(Type.Treasure, context.getPlayer(), context)
+                    && c.getCost(context) <= 6 && c.getDebtCost(context) == 0 && !c.costPotion()
+                    && context.isCardOnTop(c) && !c.equals(Cards.curse)) {
+                treasures.add(c);
+            }
+        }
+        return highestCard(context, treasures);
+    }
+
+    @Override
+    public boolean pirate_shouldPlay(MoveContext context) {
+        return true;
+    }
+
+    @Override
+    public boolean sailor_shouldPlayDuration(MoveContext context, Card card) {
+        return true;
+    }
+
+    @Override
+    public Card sailor_cardToTrash(MoveContext context) {
+        return pickOutCard(context.getPlayer().getHand(), getTrashCards());
+    }
+
+    @Override
+    public Card anvil_treasureToDiscard(MoveContext context) {
+        Player p = context.getPlayer();
+        if (p.hand.contains(Cards.copper)) {
+            return Cards.copper;
+        }
+        if (context.game.cardInGame(Cards.charlatan) && p.hand.contains(Cards.curse)) {
+            return Cards.curse;
+        }
+        return null;
+    }
+
+    @Override
+    public Card anvil_cardToObtain(MoveContext context) {
+        return bestCardInPlay(context, 4, true);
+    }
+
+    @Override
+    public Card clerk_cardToPutBackOnDeck(MoveContext context) {
+        return courtyard_cardToPutBackOnDeck(context);
+    }
+
+    @Override
+    public boolean clerk_shouldPlay(MoveContext context) {
+        return true;
+    }
+
+    @Override
+    public CrystalBallOption crystalBall_chooseOption(MoveContext context, Card card) {
+        Player p = context.getPlayer();
+        boolean lateGame = context.game.pileSize(Cards.province) <= 4;
+        if (card.equals(Cards.curse) || (card.equals(Cards.estate) && !lateGame)
+                || (card.equals(Cards.copper) && getCurrencyTotal(context) > 6)) {
+            return CrystalBallOption.Trash;
+        }
+        if (card.is(Type.Action, p) || card.is(Type.Treasure, p, context)) {
+            return CrystalBallOption.Play;
+        }
+        if (isOnlyVictory(card, p)) {
+            return CrystalBallOption.Discard;
+        }
+        return CrystalBallOption.PutBack;
+    }
+
+    @Override
+    public Card investment_cardToTrash(MoveContext context) {
+        Card c = pickOutCard(context.getPlayer().getHand(), getTrashCards());
+        if (c == null) {
+            c = lowestCard(context, context.getPlayer().getHand(), false);
+        }
+        return c;
+    }
+
+    @Override
+    public InvestmentOption investment_chooseOption(MoveContext context) {
+        Player p = context.getPlayer();
+        HashSet<String> treasures = new HashSet<String>();
+        for (Card c : p.getHand()) {
+            if (c.is(Type.Treasure, p, context)) {
+                treasures.add(c.getName());
+            }
+        }
+        boolean lateGame = context.game.pileSize(Cards.province) <= 4;
+        if (treasures.size() >= 3 || (lateGame && treasures.size() >= 2)) {
+            return InvestmentOption.TrashForVP;
+        }
+        return InvestmentOption.AddCoin;
+    }
+
+    @Override
+    public Card tiara_treasureToPlay(MoveContext context) {
+        return crown_treasureToPlay(context);
+    }
+
+    @Override
+    public Card warChest_cardToName(MoveContext context) {
+        Card best = bestCardInPlay(context, 5, false, false, false, false, true);
+        if (best != null) {
+            return best;
+        }
+        return Cards.silver;
+    }
+
+    @Override
+    public Card warChest_cardToObtain(MoveContext context) {
+        ArrayList<Card> candidates = new ArrayList<Card>();
+        for (Card c : context.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true)) {
+            if (Cards.isSupplyCard(c) && c.getCost(context) <= 5 && c.getDebtCost(context) == 0 && !c.costPotion()
+                    && !context.warChestNamedCards.contains(c) && context.isCardOnTop(c) && !c.equals(Cards.curse)) {
+                candidates.add(c);
+            }
+        }
+        if (candidates.isEmpty()) {
+            for (Card c : context.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true)) {
+                if (Cards.isSupplyCard(c) && c.getCost(context) <= 5 && c.getDebtCost(context) == 0 && !c.costPotion()
+                        && !context.warChestNamedCards.contains(c) && context.isCardOnTop(c)) {
+                    candidates.add(c);
+                }
+            }
+        }
+        return highestCard(context, candidates);
+    }
+
+    @Override
+    public Card berserker_cardToObtain(MoveContext context, int maxCost) {
+        return bestCardInPlay(context, maxCost, true);
+    }
+
+    @Override
+    public Card[] berserker_attack_cardsToKeep(MoveContext context) {
+        return militia_attack_cardsToKeep(context);
+    }
+
+    @Override
+    public Card[] souk_cardsToTrash(MoveContext context) {
+        return pickOutCards(context.getPlayer().getHand(), 2, getTrashCards());
+    }
+
+    @Override
+    public boolean trail_shouldPlay(MoveContext context) {
+        return true;
+    }
+
+    @Override
+    public WeaverOption weaver_chooseOption(MoveContext context) {
+        Card best = bestCardInPlay(context, 4, true);
+        if (best != null && best.getCost(context) == 4 && !best.equals(Cards.silver)) {
+            return WeaverOption.GainCard;
+        }
+        return WeaverOption.GainTwoSilvers;
+    }
+
+    @Override
+    public Card weaver_cardToObtain(MoveContext context) {
+        return bestCardInPlay(context, 4, true);
+    }
+
+    @Override
+    public boolean weaver_shouldPlay(MoveContext context) {
+        return true;
+    }
+
+    @Override
+    public Card wheelwright_cardToDiscard(MoveContext context) {
+        Player p = context.getPlayer();
+        for (Card c : p.getHand()) {
+            if (isOnlyVictory(c, p) && c.getCost(context) >= 2) {
+                return c;
+            }
+        }
+        if (p.hand.contains(Cards.estate)) {
+            return Cards.estate;
+        }
+        return null;
+    }
+
+    @Override
+    public Card wheelwright_cardToObtain(MoveContext context, int maxCost, int maxDebtCost, boolean potion) {
+        return bestCardInPlay(context, maxCost, false, maxDebtCost, potion, true, false, true);
+    }
+
+    @Override
+    public Card[] witchsHut_cardsToDiscard(MoveContext context) {
+        Player p = context.getPlayer();
+        ArrayList<Card> actions = new ArrayList<Card>();
+        for (Card c : p.getHand()) {
+            if (c.is(Type.Action, p)) {
+                actions.add(c);
+            }
+        }
+        if (actions.size() >= 2 && context.game.pileSize(Cards.curse) > 0 && context.getActionsLeft() == 0) {
+            Collections.sort(actions, new Util.CardCostComparator());
+            return new Card[] { actions.get(0), actions.get(1) };
+        }
+        return discardMultiple_cardsToDiscard(context, Cards.witchsHut, 2);
+    }
+
+    @Override
+    public Card farmhands_cardToSetAside(MoveContext context) {
+        Player p = context.getPlayer();
+        ArrayList<Card> candidates = new ArrayList<Card>();
+        for (Card c : p.getHand()) {
+            if (c.is(Type.Action, p) || c.is(Type.Treasure, p, context)) {
+                candidates.add(c);
+            }
+        }
+        return highestCard(context, candidates);
+    }
+
+    @Override
+    public Card ferryman_cardToDiscard(MoveContext context) {
+        return oasis_cardToDiscard(context);
+    }
+
+    @Override
+    public boolean joust_shouldSetAsideProvince(MoveContext context) {
+        for (Card reward : Cards.rewardCards) {
+            if (context.game.pileSize(reward) > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public Card joust_chooseReward(MoveContext context, Card[] rewards) {
+        Card[] priority = new Card[] { Cards.demesne, Cards.courser, Cards.coronet, Cards.housecarl, Cards.renown, Cards.hugeTurnip };
+        for (Card pref : priority) {
+            for (Card r : rewards) {
+                if (r.equals(pref)) {
+                    return r;
+                }
+            }
+        }
+        return rewards[0];
+    }
+
+    @Override
+    public Card shop_actionToPlay(MoveContext context, Card[] playableActions) {
+        return highestCard(context, Arrays.asList(playableActions));
+    }
+
+    @Override
+    public Card coronet_actionToPlay(MoveContext context, Card[] playableActions) {
+        return highestCard(context, Arrays.asList(playableActions));
+    }
+
+    @Override
+    public Card coronet_treasureToPlay(MoveContext context, Card[] playableTreasures) {
+        Card best = null;
+        int bestVal = -1;
+        for (Card c : playableTreasures) {
+            int val = c.getAddGold() * 2 + c.getCost(context);
+            if (val > bestVal) {
+                bestVal = val;
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public CourserOption[] courser_chooseOptions(MoveContext context) {
+        if (context.getActionsLeft() == 0 && getActionCardCount(context.getPlayer().getHand().toArray(), context.getPlayer()) > 0) {
+            return new CourserOption[] { CourserOption.AddCards, CourserOption.AddActions };
+        }
+        return new CourserOption[] { CourserOption.AddCards, CourserOption.AddCoins };
+    }
+
+    @Override
+    public Card[] footpad_attack_cardsToKeep(MoveContext context) {
+        return militia_attack_cardsToKeep(context);
+    }
+
+    @Override
+    public Card infirmary_cardToTrash(MoveContext context) {
+        return pickOutCard(context.getPlayer().getHand(), getTrashCards());
+    }
+
+    @Override
+    public Card[] marchland_cardsToDiscard(MoveContext context) {
+        ArrayList<Card> toDiscard = new ArrayList<Card>();
+        Player p = context.getPlayer();
+        for (Card c : p.getHand()) {
+            if (isOnlyVictory(c, p) || c.equals(Cards.curse) || c.equals(Cards.copper)) {
+                toDiscard.add(c);
+            }
+        }
+        return toDiscard.toArray(new Card[0]);
+    }
+
+    // ////////////////////////////////////////////
+    // Allies AI
+    // ////////////////////////////////////////////
+    @Override
+    public BaubleOption bauble_chooseOption(MoveContext context, BaubleOption[] options) {
+        List<BaubleOption> opts = Arrays.asList(options);
+        if (opts.contains(BaubleOption.AddGold)) return BaubleOption.AddGold;
+        if (opts.contains(BaubleOption.AddFavor)) return BaubleOption.AddFavor;
+        if (opts.contains(BaubleOption.AddBuy)) return BaubleOption.AddBuy;
+        return options[0];
+    }
+
+    @Override
+    public boolean bauble_shouldTopdeck(MoveContext context, Card card) {
+        return card != null && !card.is(Type.Victory, context.getPlayer()) && !card.equals(Cards.curse) && card.getCost(context) >= 3;
+    }
+
+    @Override
+    public Card broker_cardToTrash(MoveContext context) {
+        Card c = pickOutCard(context.getPlayer().getHand(), getTrashCards());
+        if (c == null) c = lowestCard(context, context.getPlayer().getHand(), false);
+        return c;
+    }
+
+    @Override
+    public BrokerOption broker_chooseOption(MoveContext context, BrokerOption[] options, int cost) {
+        List<BrokerOption> opts = Arrays.asList(options);
+        if (cost >= 2 && opts.contains(BrokerOption.AddCards)) return BrokerOption.AddCards;
+        if (opts.contains(BrokerOption.AddGold)) return BrokerOption.AddGold;
+        if (opts.contains(BrokerOption.AddFavors)) return BrokerOption.AddFavors;
+        return options[0];
+    }
+
+    @Override
+    public Card carpenter_cardToGain(MoveContext context) {
+        return bestCardInPlay(context, 4, true);
+    }
+
+    @Override
+    public Card carpenter_cardToTrash(MoveContext context) {
+        return remodel_cardToTrash(context);
+    }
+
+    @Override
+    public Card carpenter_cardToGainRemodel(MoveContext context, int maxCost, int maxDebt, boolean potion) {
+        return remodel_cardToObtain(context, maxCost, maxDebt, potion);
+    }
+
+    @Override
+    public Card courier_cardToPlay(MoveContext context, Card[] cards) {
+        return highestCard(context, Arrays.asList(cards));
+    }
+
+    @Override
+    public InnkeeperOption innkeeper_chooseOption(MoveContext context, InnkeeperOption[] options) {
+        List<InnkeeperOption> opts = Arrays.asList(options);
+        if (opts.contains(InnkeeperOption.DrawThreeDiscardThree)) return InnkeeperOption.DrawThreeDiscardThree;
+        if (opts.contains(InnkeeperOption.DrawOne)) return InnkeeperOption.DrawOne;
+        return options[0];
+    }
+
+    @Override
+    public Card modify_cardToTrash(MoveContext context) {
+        return remodel_cardToTrash(context);
+    }
+
+    @Override
+    public ModifyOption modify_chooseOption(MoveContext context, ModifyOption[] options, Card trashed) {
+        List<ModifyOption> opts = Arrays.asList(options);
+        if (trashed != null && trashed.getCost(context) >= 2 && opts.contains(ModifyOption.GainCard)) {
+            return ModifyOption.GainCard;
+        }
+        if (opts.contains(ModifyOption.DrawAndAction)) return ModifyOption.DrawAndAction;
+        return options[0];
+    }
+
+    @Override
+    public Card modify_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion) {
+        return remodel_cardToObtain(context, maxCost, maxDebt, potion);
+    }
+
+    @Override
+    public Card royalGalley_cardToPlay(MoveContext context) {
+        ArrayList<Card> valid = new ArrayList<Card>();
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.is(Type.Action, context.getPlayer()) && !c.is(Type.Duration, context.getPlayer())) {
+                valid.add(c);
+            }
+        }
+        return valid.isEmpty() ? null : highestCard(context, valid);
+    }
+
+    @Override
+    public Card[] sentinel_cardsToTrash(MoveContext context, Card[] cards) {
+        ArrayList<Card> toTrash = new ArrayList<Card>();
+        for (Card c : cards) {
+            if (toTrash.size() >= 2) break;
+            if (c.equals(Cards.curse) || c.equals(Cards.copper) || (c.equals(Cards.estate) && turnCount < 10)) {
+                toTrash.add(c);
+            }
+        }
+        return toTrash.toArray(new Card[0]);
+    }
+
+    @Override
+    public TownOption town_chooseOption(MoveContext context, TownOption[] options) {
+        List<TownOption> opts = Arrays.asList(options);
+        if (getActionCardCount(context.getPlayer().getHand().toArray(), context.getPlayer()) > 0 && opts.contains(TownOption.DrawAndActions)) {
+            return TownOption.DrawAndActions;
+        }
+        if (opts.contains(TownOption.BuyAndGold)) return TownOption.BuyAndGold;
+        return options[0];
+    }
+
+    @Override
+    public Card barbarian_cardToGain(MoveContext context, Card trashedCard) {
+        Card best = null;
+        int bestCost = -1;
+        Player p = context.getPlayer();
+        int maxCost = trashedCard.getCost(context) - 1;
+        int maxDebt = trashedCard.getDebtCost(context);
+        boolean potion = trashedCard.costPotion();
+        for (Card c : context.game.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true)) {
+            if (context.game.pileSize(c) > 0 && Cards.isSupplyCard(c)
+                    && c.getCost(context) <= maxCost && c.getDebtCost(context) <= maxDebt
+                    && (!c.costPotion() || potion) && CardImplAllies.sharesType(trashedCard, c, p)) {
+                if (c.getCost(context) > bestCost) {
+                    bestCost = c.getCost(context);
+                    best = c;
+                }
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public boolean capitalCity_shouldDiscard(MoveContext context) {
+        int junk = 0;
+        for (Card c : context.getPlayer().getHand()) {
+            if (isOnlyVictory(c, context.getPlayer()) || c.equals(Cards.curse) || c.equals(Cards.copper)) {
+                junk++;
+            }
+        }
+        return junk >= 2;
+    }
+
+    @Override
+    public boolean capitalCity_shouldPayForCards(MoveContext context) {
+        return context.getCoins() >= 2 && context.getActionsLeft() > 0;
+    }
+
+    @Override
+    public Card contract_cardToSetAside(MoveContext context) {
+        ArrayList<Card> actions = new ArrayList<Card>();
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.is(Type.Action, context.getPlayer())) actions.add(c);
+        }
+        return actions.isEmpty() ? null : highestCard(context, actions);
+    }
+
+    @Override
+    public Card hunter_cardToPutInHand(MoveContext context, Card[] candidates, Type type) {
+        return highestCard(context, Arrays.asList(candidates));
+    }
+
+    @Override
+    public Card importer_cardToGain(MoveContext context) {
+        return bestCardInPlay(context, 5, true);
+    }
+
+    @Override
+    public Card[] skirmisher_attack_cardsToKeep(MoveContext context) {
+        return militia_attack_cardsToKeep(context);
+    }
+
+    @Override
+    public Card specialist_cardToPlay(MoveContext context) {
+        ArrayList<Card> eligible = new ArrayList<Card>();
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.is(Type.Action, context.getPlayer()) || c.is(Type.Treasure, context.getPlayer(), context)) {
+                eligible.add(c);
+            }
+        }
+        return eligible.isEmpty() ? null : highestCard(context, eligible);
+    }
+
+    @Override
+    public SpecialistOption specialist_chooseOption(MoveContext context, SpecialistOption[] options, Card played) {
+        List<SpecialistOption> opts = Arrays.asList(options);
+        if (played != null && played.getCost(context) >= 5 && context.game.pileSize(played) > 0 && opts.contains(SpecialistOption.GainCopy)) {
+            return SpecialistOption.GainCopy;
+        }
+        if (opts.contains(SpecialistOption.PlayAgain)) return SpecialistOption.PlayAgain;
+        return options[0];
+    }
+
+    @Override
+    public Card swap_cardToReturn(MoveContext context) {
+        Card lowest = null;
+        int lowCost = 99;
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.is(Type.Action, context.getPlayer()) && context.game.getPile(c) != null && c.getCost(context) < lowCost) {
+                lowCost = c.getCost(context);
+                lowest = c;
+            }
+        }
+        return (lowCost <= 3) ? lowest : null;
+    }
+
+    @Override
+    public Card swap_cardToGain(MoveContext context, Card returnedCard) {
+        Card best = null;
+        int bestCost = -1;
+        for (Card c : context.game.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true, Type.Action)) {
+            if (context.game.pileSize(c) > 0 && !c.equals(returnedCard)
+                    && c.getCost(context) <= 5 && c.getDebtCost(context) == 0 && !c.costPotion()) {
+                if (c.getCost(context) > bestCost) {
+                    bestCost = c.getCost(context);
+                    best = c;
+                }
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public boolean rotate_shouldRotate(MoveContext context, Card pilePlaceholder) {
+        CardPile pile = context.game.getPile(pilePlaceholder);
+        if (pile == null || pile.isEmpty()) return false;
+        return pile.topCard().getCost(context) <= 3 && turnCount >= 3;
+    }
+
+    @Override
+    public Card herbGatherer_cardToPlay(MoveContext context, Card[] treasures) {
+        return highestCard(context, Arrays.asList(treasures));
+    }
+
+    @Override
+    public Card acolyte_cardToTrash(MoveContext context) {
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.equals(Cards.estate)) return c;
+        }
+        return null;
+    }
+
+    @Override
+    public boolean acolyte_shouldTrashSelf(MoveContext context) {
+        CardPile augurs = context.game.getPile(Cards.virtualAugurs);
+        return augurs != null && !augurs.isEmpty() && augurs.topCard().getCost(context) >= 5;
+    }
+
+    @Override
+    public Card sorceress_cardToName(MoveContext context) {
+        return wishingWell_cardGuess(context, null);
+    }
+
+    @Override
+    public Card sibyl_cardToTopdeck(MoveContext context) {
+        return highestCard(context, context.getPlayer().getHand().toArrayList());
+    }
+
+    @Override
+    public Card sibyl_cardToBottomdeck(MoveContext context) {
+        return lowestCard(context, context.getPlayer().getHand(), false);
+    }
+
+    @Override
+    public Card battlePlan_cardToReveal(MoveContext context) {
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.is(Type.Attack, context.getPlayer())) return c;
+        }
+        return null;
+    }
+
+    @Override
+    public Card battlePlan_pileToRotate(MoveContext context, Card[] piles) {
+        for (Card c : piles) {
+            if (c.getCost(context) <= 3) return c;
+        }
+        return null;
+    }
+
+    @Override
+    public Card archer_cardToHide(MoveContext context) {
+        return highestCard(context, context.getPlayer().getHand().toArrayList());
+    }
+
+    @Override
+    public Card archer_cardToDiscard(MoveContext context, Player target, Card[] revealed) {
+        return highestCard(context, Arrays.asList(revealed));
+    }
+
+    @Override
+    public Card hillFort_cardToGain(MoveContext context) {
+        return bestCardInPlay(context, 4, true);
+    }
+
+    @Override
+    public HillFortOption hillFort_chooseOption(MoveContext context, HillFortOption[] options, Card gained) {
+        List<HillFortOption> opts = Arrays.asList(options);
+        if (opts.contains(HillFortOption.DrawAndAction)) return HillFortOption.DrawAndAction;
+        return options[0];
+    }
+
+    @Override
+    public StrongholdOption stronghold_chooseOption(MoveContext context, StrongholdOption[] options) {
+        List<StrongholdOption> opts = Arrays.asList(options);
+        if (opts.contains(StrongholdOption.NextTurnCards)) return StrongholdOption.NextTurnCards;
+        return options[0];
+    }
+
+    @Override
+    public Card oldMap_cardToDiscard(MoveContext context) {
+        Card c = pickOutCard(context.getPlayer().getHand(), getTrashCards());
+        if (c == null) c = lowestCard(context, context.getPlayer().getHand(), false);
+        return c;
+    }
+
+    @Override
+    public Card sunkenTreasure_cardToGain(MoveContext context, Card[] validActions) {
+        return highestCard(context, Arrays.asList(validActions));
+    }
+
+    @Override
+    public TownCrierOption townCrier_chooseOption(MoveContext context, TownCrierOption[] options) {
+        List<TownCrierOption> opts = Arrays.asList(options);
+        if (turnCount <= 4 && opts.contains(TownCrierOption.GainSilver)) return TownCrierOption.GainSilver;
+        if (opts.contains(TownCrierOption.DrawAndAction)) return TownCrierOption.DrawAndAction;
+        if (opts.contains(TownCrierOption.AddGold)) return TownCrierOption.AddGold;
+        return options[0];
+    }
+
+    @Override
+    public BlacksmithOption blacksmith_chooseOption(MoveContext context, BlacksmithOption[] options) {
+        List<BlacksmithOption> opts = Arrays.asList(options);
+        if (context.getPlayer().getHand().size() <= 3 && opts.contains(BlacksmithOption.DrawToSix)) {
+            return BlacksmithOption.DrawToSix;
+        }
+        if (context.getActionsLeft() == 0 && getActionCardCount(context.getPlayer().getHand().toArray(), context.getPlayer()) > 0 && opts.contains(BlacksmithOption.DrawAndAction)) {
+            return BlacksmithOption.DrawAndAction;
+        }
+        if (opts.contains(BlacksmithOption.DrawTwo)) return BlacksmithOption.DrawTwo;
+        return options[0];
+    }
+
+    @Override
+    public Card miller_cardToPutInHand(MoveContext context, Card[] topCards) {
+        return highestCard(context, Arrays.asList(topCards));
+    }
+
+    @Override
+    public Card elder_cardToPlay(MoveContext context) {
+        ArrayList<Card> actions = new ArrayList<Card>();
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.is(Type.Action, context.getPlayer())) actions.add(c);
+        }
+        return actions.isEmpty() ? null : highestCard(context, actions);
+    }
+
+    @Override
+    public Card student_cardToTrash(MoveContext context) {
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.equals(Cards.copper)) return c;
+        }
+        Card c = pickOutCard(context.getPlayer().getHand(), getTrashCards());
+        if (c == null) c = lowestCard(context, context.getPlayer().getHand(), false);
+        return c;
+    }
+
+    @Override
+    public Card conjurer_cardToGain(MoveContext context) {
+        return bestCardInPlay(context, 4, true);
+    }
+
+    @Override
+    public Card sorcerer_cardToName(MoveContext context) {
+        return wishingWell_cardGuess(context, null);
+    }
+
+    @Override
+    public Card lich_cardToGainFromTrash(MoveContext context, Card[] candidates) {
+        return highestCard(context, Arrays.asList(candidates));
+    }
+
+    // 23 Allies AI
+    @Override
+    public Card architectsGuild_cardToGain(MoveContext context, Card gainedCard) {
+        if (gainedCard == null || gainedCard.getCost(context) <= 3) return null;
+        Card best = null;
+        int bestCost = -1;
+        int maxCost = gainedCard.getCost(context) - 1;
+        int maxDebt = gainedCard.getDebtCost(context);
+        boolean potion = gainedCard.costPotion();
+        for (Card c : context.game.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true)) {
+            if (context.game.pileSize(c) > 0 && Cards.isSupplyCard(c) && !c.is(Type.Victory, context.getPlayer())
+                    && c.getCost(context) <= maxCost && c.getDebtCost(context) <= maxDebt
+                    && (!c.costPotion() || potion)) {
+                if (c.getCost(context) > bestCost) {
+                    bestCost = c.getCost(context);
+                    best = c;
+                }
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public BandOfNomadsOption bandOfNomads_chooseOption(MoveContext context, Card gainedCard) {
+        if (context.phase == MoveContext.TurnPhase.Action) {
+            return BandOfNomadsOption.AddCard;
+        }
+        return BandOfNomadsOption.AddBuy;
+    }
+
+    @Override
+    public Card caveDwellers_cardToDiscard(MoveContext context) {
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.equals(Cards.curse) || isOnlyVictory(c, context.getPlayer())) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public boolean circleOfWitches_shouldSpendFavors(MoveContext context) {
+        return context.game.pileSize(Cards.curse) > 0;
+    }
+
+    @Override
+    public boolean cityState_shouldPlay(MoveContext context, Card gainedAction) {
+        return gainedAction != null && gainedAction.getCost(context) >= 4;
+    }
+
+    @Override
+    public Card[] coastalHaven_cardsToKeep(MoveContext context, int maxKeep) {
+        ArrayList<Card> keep = new ArrayList<Card>();
+        for (Card c : context.getPlayer().getHand()) {
+            if (keep.size() >= maxKeep) break;
+            if (c.getCost(context) >= 4 && !isOnlyVictory(c, context.getPlayer())) {
+                keep.add(c);
+            }
+        }
+        return keep.toArray(new Card[0]);
+    }
+
+    @Override
+    public Card craftersGuild_cardToGain(MoveContext context) {
+        return bestCardInPlay(context, 4, true);
+    }
+
+    @Override
+    public boolean desertGuides_shouldSpendFavor(MoveContext context) {
+        int goodCards = 0;
+        for (Card c : context.getPlayer().getHand()) {
+            if (!isOnlyVictory(c, context.getPlayer()) && !c.equals(Cards.curse)) {
+                goodCards++;
+            }
+        }
+        return goodCards <= 2;
+    }
+
+    @Override
+    public Card familyOfInventors_pileToReduce(MoveContext context, Card[] validPiles) {
+        Card best = null;
+        int bestCost = -1;
+        for (Card c : validPiles) {
+            if (c.getCost(context) >= 4 && c.getCost(context) > bestCost) {
+                bestCost = c.getCost(context);
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public boolean fellowshipOfScribes_shouldSpendFavor(MoveContext context) {
+        return true;
+    }
+
+    @Override
+    public boolean forestDwellers_shouldSpendFavor(MoveContext context) {
+        return context.getPlayer().getFavors() >= 2;
+    }
+
+    @Override
+    public Card[] forestDwellers_cardsToDiscard(MoveContext context, Card[] topCards) {
+        ArrayList<Card> disc = new ArrayList<Card>();
+        for (Card c : topCards) {
+            if (c.equals(Cards.curse) || isOnlyVictory(c, context.getPlayer())) {
+                disc.add(c);
+            }
+        }
+        return disc.toArray(new Card[0]);
+    }
+
+    @Override
+    public boolean gangOfPickpockets_shouldSpendFavor(MoveContext context) {
+        return context.getPlayer().getHand().size() > 4;
+    }
+
+    @Override
+    public boolean islandFolk_shouldSpendFavors(MoveContext context) {
+        return true;
+    }
+
+    @Override
+    public Card marketTowns_cardToPlay(MoveContext context) {
+        ArrayList<Card> valid = new ArrayList<Card>();
+        for (Card c : context.getPlayer().getHand()) {
+            if (context.game.isValidAction(context, c)) valid.add(c);
+        }
+        return valid.isEmpty() ? null : highestCard(context, valid);
+    }
+
+    @Override
+    public boolean mountainFolk_shouldSpendFavors(MoveContext context) {
+        return true;
+    }
+
+    @Override
+    public Card[] orderOfAstrologers_cardsForTop(MoveContext context, Card[] cards, int maxCards) {
+        ArrayList<Card> top = new ArrayList<Card>();
+        for (Card c : cards) {
+            if (top.size() >= maxCards) break;
+            if (c.getCost(context) >= 5 && !isOnlyVictory(c, context.getPlayer())) {
+                top.add(c);
+            }
+        }
+        return top.toArray(new Card[0]);
+    }
+
+    @Override
+    public Card[] orderOfMasons_cardsToDiscard(MoveContext context, Card[] cards, int maxCards) {
+        ArrayList<Card> disc = new ArrayList<Card>();
+        for (Card c : cards) {
+            if (disc.size() >= maxCards) break;
+            if (c.equals(Cards.curse) || isOnlyVictory(c, context.getPlayer())) {
+                disc.add(c);
+            }
+        }
+        return disc.toArray(new Card[0]);
+    }
+
+    @Override
+    public Card[] peacefulCult_cardsToTrash(MoveContext context, int maxTrash) {
+        ArrayList<Card> trash = new ArrayList<Card>();
+        for (Card c : context.getPlayer().getHand()) {
+            if (trash.size() >= maxTrash) break;
+            if (c.equals(Cards.curse) || (c.equals(Cards.estate) && turnCount < 10) || (c.equals(Cards.copper) && getCurrencyTotal(context) > 6)) {
+                trash.add(c);
+            }
+        }
+        return trash.toArray(new Card[0]);
+    }
+
+    @Override
+    public boolean trappersLodge_shouldTopdeck(MoveContext context, Card gainedCard) {
+        return gainedCard != null && gainedCard.getCost(context) >= 5 && !isOnlyVictory(gainedCard, context.getPlayer());
+    }
+
+    @Override
+    public Card woodworkersGuild_cardToTrash(MoveContext context) {
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.is(Type.Action, context.getPlayer()) && c.getCost(context) <= 3) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public Card woodworkersGuild_cardToGain(MoveContext context) {
+        Card best = null;
+        int bestCost = -1;
+        for (Card c : context.game.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true, Type.Action)) {
+            if (context.game.pileSize(c) > 0 && c.getCost(context) > bestCost) {
+                bestCost = c.getCost(context);
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    // ---- Plunder Baseline AI ----
+
+    private Card bestSupplyCardUpTo(MoveContext context, int maxCost, Type requiredType) {
+        Card best = null;
+        int bestScore = -1;
+        for (Card c : context.game.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true)) {
+            if (!Cards.isSupplyCard(c) || context.game.pileSize(c) <= 0) continue;
+            if (c.equals(Cards.curse) || c.costPotion() || c.getDebtCost(context) > 0) continue;
+            if (requiredType != null && !c.is(requiredType, context.getPlayer(), context)) continue;
+            int cost = c.getCost(context);
+            if (cost <= maxCost && cost > bestScore) {
+                bestScore = cost;
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    private Card lowestValueCardInHand(MoveContext context, Type requiredType) {
+        Card worst = null;
+        int worstCost = Integer.MAX_VALUE;
+        for (Card c : context.getPlayer().getHand()) {
+            if (requiredType != null && !c.is(requiredType, context.getPlayer(), context)) continue;
+            if (c.equals(Cards.curse)) return c;
+            int cost = c.getCost(context);
+            if (c.equals(Cards.estate) && turnCount < 12) cost = -1;
+            if (cost < worstCost) {
+                worstCost = cost;
+                worst = c;
+            }
+        }
+        return worst;
+    }
+
+    private Card optionalTrashFromHand(MoveContext context) {
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.equals(Cards.curse)) return c;
+        }
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.equals(Cards.estate) && turnCount < 10) return c;
+        }
+        if (getCurrencyTotal(context) > 6) {
+            for (Card c : context.getPlayer().getHand()) {
+                if (c.equals(Cards.copper)) return c;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public CabinBoyOption cabinBoy_chooseOption(MoveContext context, CabinBoyOption[] options) {
+        return CabinBoyOption.AddGold;
+    }
+
+    @Override
+    public Card cabinBoy_cardToGain(MoveContext context) {
+        return bestSupplyCardUpTo(context, 10, Type.Duration);
+    }
+
+    @Override
+    public Card[] cage_cardsToSetAside(MoveContext context) {
+        ArrayList<Card> setAside = new ArrayList<Card>();
+        for (Card c : context.getPlayer().getHand()) {
+            if (setAside.size() >= 4) break;
+            if (c.is(Type.Victory, context.getPlayer()) || c.equals(Cards.curse)) {
+                setAside.add(c);
+            }
+        }
+        return setAside.toArray(new Card[0]);
+    }
+
+    @Override
+    public Card crucible_cardToTrash(MoveContext context) {
+        Card c = lowestValueCardInHand(context, null);
+        return c != null ? c : (context.getPlayer().getHand().isEmpty() ? null : context.getPlayer().getHand().get(0));
+    }
+
+    @Override
+    public Card[] cutthroat_attack_cardsToDiscard(MoveContext context, int numToDiscard) {
+        return discardAttack_cardsToKeep(context, 3);
+    }
+
+    private Card[] discardAttack_cardsToKeep(MoveContext context, int targetHandSize) {
+        int toDiscard = context.getPlayer().getHand().size() - targetHandSize;
+        if (toDiscard <= 0) return new Card[0];
+        ArrayList<Card> copy = new ArrayList<Card>(context.getPlayer().getHand().toArrayList());
+        Collections.sort(copy, new Util.CardCostComparator());
+        Card[] res = new Card[Math.min(toDiscard, copy.size())];
+        for (int i = 0; i < res.length; i++) res[i] = copy.get(i);
+        return res;
+    }
+
+    @Override
+    public Card enlarge_cardToTrash(MoveContext context) {
+        return remodel_cardToTrash(context);
+    }
+
+    @Override
+    public Card enlarge_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion) {
+        return remodel_cardToObtain(context, maxCost, maxDebt, potion);
+    }
+
+    @Override
+    public Card figurine_cardToDiscard(MoveContext context) {
+        return lowestValueCardInHand(context, Type.Action);
+    }
+
+    @Override
+    public Card firstMate_cardToPlay(MoveContext context) {
+        Card best = null;
+        int bestCost = -1;
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.is(Type.Action, context.getPlayer()) && c.getCost(context) > bestCost) {
+                bestCost = c.getCost(context);
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public Card fortuneHunter_cardToPlay(MoveContext context, Card[] treasures) {
+        Card best = null;
+        int bestCost = -1;
+        for (Card c : treasures) {
+            if (c.getCost(context) > bestCost) {
+                bestCost = c.getCost(context);
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public Card[] frigate_cardsToDiscard(MoveContext context, int numToDiscard) {
+        return discardAttack_cardsToKeep(context, 4);
+    }
+
+    @Override
+    public GondolaOption gondola_chooseOption(MoveContext context, GondolaOption[] options) {
+        return GondolaOption.Now;
+    }
+
+    @Override
+    public Card gondola_actionToPlay(MoveContext context) {
+        return firstMate_cardToPlay(context);
+    }
+
+    @Override
+    public Card[] grotto_cardsToSetAside(MoveContext context) {
+        ArrayList<Card> res = new ArrayList<Card>();
+        for (Card c : context.getPlayer().getHand()) {
+            if (res.size() >= 4) break;
+            if (c.equals(Cards.curse) || c.is(Type.Victory, context.getPlayer()) || c.equals(Cards.copper)) {
+                res.add(c);
+            }
+        }
+        return res.toArray(new Card[0]);
+    }
+
+    @Override
+    public Card kingsCache_cardToPlay(MoveContext context) {
+        Card best = null;
+        int bestCost = -1;
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.is(Type.Treasure, context.getPlayer(), context) && c.getCost(context) > bestCost) {
+                bestCost = c.getCost(context);
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public Card[] mapmaker_cardsToKeep(MoveContext context, Card[] topCards) {
+        ArrayList<Card> list = new ArrayList<Card>(Arrays.asList(topCards));
+        Collections.sort(list, new Util.CardCostComparatorDesc());
+        int n = Math.min(2, list.size());
+        return list.subList(0, n).toArray(new Card[0]);
+    }
+
+    @Override
+    public boolean mapmaker_shouldPlay(MoveContext context) {
+        return true;
+    }
+
+    @Override
+    public Card maroon_cardToTrash(MoveContext context) {
+        Card c = lowestValueCardInHand(context, null);
+        return c != null ? c : (context.getPlayer().getHand().isEmpty() ? null : context.getPlayer().getHand().get(0));
+    }
+
+    @Override
+    public boolean miningRoad_shouldPlayTreasure(MoveContext context, Card treasure) {
+        return true;
+    }
+
+    @Override
+    public Card pickaxe_cardToTrash(MoveContext context) {
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.equals(Cards.silver) || c.getCost(context) == 3) return c;
+        }
+        return crucible_cardToTrash(context);
+    }
+
+    @Override
+    public Card pilgrim_cardToPutOnDeck(MoveContext context) {
+        return lowestValueCardInHand(context, null);
+    }
+
+    @Override
+    public QuartermasterOption quartermaster_chooseOption(MoveContext context, QuartermasterOption[] options) {
+        for (QuartermasterOption o : options) {
+            if (o == QuartermasterOption.TakeToHand && !context.getPlayer().quartermaster.isEmpty() && context.getPlayer().quartermaster.get(0).size() >= 2) {
+                return QuartermasterOption.TakeToHand;
+            }
+        }
+        return QuartermasterOption.GainAndSetAside;
+    }
+
+    @Override
+    public Card quartermaster_cardToGain(MoveContext context) {
+        return bestSupplyCardUpTo(context, 4, null);
+    }
+
+    @Override
+    public Card quartermaster_cardToTake(MoveContext context, Card[] setAside) {
+        Card best = setAside[0];
+        for (Card c : setAside) {
+            if (c.getCost(context) > best.getCost(context)) best = c;
+        }
+        return best;
+    }
+
+    @Override
+    public Card rope_cardToTrash(MoveContext context) {
+        return optionalTrashFromHand(context);
+    }
+
+    @Override
+    public Card[] secludedShrine_cardsToTrash(MoveContext context) {
+        ArrayList<Card> trash = new ArrayList<Card>();
+        for (Card c : context.getPlayer().getHand()) {
+            if (trash.size() >= 2) break;
+            if (c.equals(Cards.curse) || (c.equals(Cards.estate) && turnCount < 10)) trash.add(c);
+        }
+        return trash.toArray(new Card[0]);
+    }
+
+    @Override
+    public Card shaman_cardToTrash(MoveContext context) {
+        return optionalTrashFromHand(context);
+    }
+
+    @Override
+    public Card shaman_cardToGainFromTrash(MoveContext context, Card[] candidates) {
+        Card best = candidates[0];
+        for (Card c : candidates) {
+            if (c.getCost(context) > best.getCost(context) && !c.equals(Cards.curse)) best = c;
+        }
+        return best;
+    }
+
+    @Override
+    public Card silverMine_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion) {
+        return bestSupplyCardUpTo(context, maxCost, Type.Treasure);
+    }
+
+    @Override
+    public Card siren_actionToTrash(MoveContext context) {
+        return lowestValueCardInHand(context, Type.Action);
+    }
+
+    @Override
+    public boolean stowaway_shouldPlay(MoveContext context) {
+        return true;
+    }
+
+    @Override
+    public Card tools_cardToGain(MoveContext context, Card[] inPlayCards) {
+        Card best = inPlayCards[0];
+        for (Card c : inPlayCards) {
+            if (c.getCost(context) > best.getCost(context)) best = c;
+        }
+        return best;
+    }
+
+    @Override
+    public boolean trickster_shouldSetAside(MoveContext context, Card treasure) {
+        return treasure != null && treasure.getCost(context) >= 3;
+    }
+
+    // ---- Plunder Loot AI ----
+
+    @Override
+    public AmphoraOption amphora_chooseOption(MoveContext context, AmphoraOption[] options) {
+        return AmphoraOption.Now;
+    }
+
+    @Override
+    public Card hammer_cardToGain(MoveContext context) {
+        return bestSupplyCardUpTo(context, 4, null);
+    }
+
+    @Override
+    public boolean insignia_shouldTopdeck(MoveContext context, Card gainedCard) {
+        return gainedCard != null && gainedCard.getCost(context) >= 5 && !isOnlyVictory(gainedCard, context.getPlayer());
+    }
+
+    @Override
+    public OrbOption orb_chooseOption(MoveContext context, OrbOption[] options) {
+        return OrbOption.BuyAndGold;
+    }
+
+    @Override
+    public Card orb_cardToPlay(MoveContext context, Card[] discardCards) {
+        Card best = null;
+        int bestCost = -1;
+        for (Card c : discardCards) {
+            if (c.getCost(context) > bestCost) {
+                bestCost = c.getCost(context);
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public Card prizeGoat_cardToTrash(MoveContext context) {
+        return optionalTrashFromHand(context);
+    }
+
+    @Override
+    public Card puzzleBox_cardToSetAside(MoveContext context) {
+        return firstMate_cardToPlay(context);
+    }
+
+    @Override
+    public Card[] sextant_cardsToDiscard(MoveContext context, Card[] topCards) {
+        ArrayList<Card> disc = new ArrayList<Card>();
+        for (Card c : topCards) {
+            if (c.equals(Cards.curse) || c.is(Type.Victory, context.getPlayer()) || c.equals(Cards.copper)) {
+                disc.add(c);
+            }
+        }
+        return disc.toArray(new Card[0]);
+    }
+
+    @Override
+    public Card spellScroll_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion) {
+        return bestSupplyCardUpTo(context, maxCost, null);
+    }
+
+    @Override
+    public boolean spellScroll_shouldPlay(MoveContext context, Card gained) {
+        return gained != null && (gained.is(Type.Treasure, context.getPlayer(), context) || gained.is(Type.Action, context.getPlayer()));
+    }
+
+    @Override
+    public Card staff_actionToPlay(MoveContext context) {
+        return firstMate_cardToPlay(context);
+    }
+
+    @Override
+    public Card[] sword_attack_cardsToDiscard(MoveContext context, int numToDiscard) {
+        return discardAttack_cardsToKeep(context, 4);
+    }
+
+    // ---- Plunder Traits AI ----
+
+    @Override
+    public FatedOption fated_chooseOption(MoveContext context, Card fatedCard) {
+        return FatedOption.Top;
+    }
+
+    @Override
+    public boolean friendly_shouldDiscardToGain(MoveContext context, Card friendlyCard) {
+        return true;
+    }
+
+    @Override
+    public Card inherited_startingCardToReplace(MoveContext context, Card inheritedCard) {
+        return Cards.estate;
+    }
+
+    @Override
+    public Card inspiring_cardToPlay(MoveContext context) {
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.is(Type.Action, context.getPlayer()) && context.countCardsInPlayByName(c) == 0) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public Card[] patient_cardsToSetAside(MoveContext context, Card[] patientCards) {
+        return patientCards;
+    }
+
+    @Override
+    public Card pious_cardToTrash(MoveContext context) {
+        return optionalTrashFromHand(context);
+    }
+
+    @Override
+    public boolean shy_shouldDiscard(MoveContext context, Card shyCard) {
+        return true;
+    }
+
+    // ---- Plunder Events AI ----
+
+    @Override
+    public Card[] avoid_cardsToDiscard(MoveContext context, Card[] cards) {
+        ArrayList<Card> disc = new ArrayList<Card>();
+        for (Card c : cards) {
+            if (disc.size() >= 3) break;
+            if (c.equals(Cards.curse) || c.equals(Cards.estate) || c.equals(Cards.copper)) disc.add(c);
+        }
+        return disc.toArray(new Card[0]);
+    }
+
+    @Override
+    public Card bury_cardToBottomdeck(MoveContext context, Card[] discardCards) {
+        if (discardCards == null || discardCards.length == 0) return null;
+        return discardCards[0];
+    }
+
+    @Override
+    public Card[] foray_cardsToDiscard(MoveContext context) {
+        ArrayList<Card> res = new ArrayList<Card>();
+        HashSet<String> names = new HashSet<String>();
+        HashSet<Integer> pickedIdx = new HashSet<Integer>();
+        CardList hand = context.getPlayer().getHand();
+        for (int i = 0; i < hand.size() && res.size() < 3; i++) {
+            Card c = hand.get(i);
+            if (names.add(c.getName())) {
+                res.add(c);
+                pickedIdx.add(i);
+            }
+        }
+        for (int i = 0; i < hand.size() && res.size() < 3; i++) {
+            if (!pickedIdx.contains(i)) {
+                res.add(hand.get(i));
+                pickedIdx.add(i);
+            }
+        }
+        return res.toArray(new Card[0]);
+    }
+
+    @Override
+    public Card invasion_attackToPlay(MoveContext context) {
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.is(Type.Attack, context.getPlayer())) return c;
+        }
+        return null;
+    }
+
+    @Override
+    public Card invasion_actionToGain(MoveContext context) {
+        return bestSupplyCardUpTo(context, 10, Type.Action);
+    }
+
+    @Override
+    public Card[] maelstrom_cardsToTrash(MoveContext context) {
+        return discardAttack_cardsToKeep(context, Math.max(0, context.getPlayer().getHand().size() - 3));
+    }
+
+    @Override
+    public Card maelstrom_otherPlayerCardToTrash(MoveContext context) {
+        return crucible_cardToTrash(context);
+    }
+
+    @Override
+    public Card peril_actionToTrash(MoveContext context) {
+        return lowestValueCardInHand(context, Type.Action);
+    }
+
+    @Override
+    public Card prosper_treasureToGain(MoveContext context, Card[] remainingTreasures) {
+        Card best = null;
+        int bestCost = -1;
+        for (Card c : remainingTreasures) {
+            if (c.equals(Cards.copper)) continue;
+            if (c.getCost(context) > bestCost) {
+                bestCost = c.getCost(context);
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public ScroungeOption scrounge_chooseOption(MoveContext context, ScroungeOption[] options) {
+        for (Card c : context.game.trashPile) {
+            if (c.equals(Cards.estate)) return ScroungeOption.GainEstate;
+        }
+        return ScroungeOption.TrashCard;
+    }
+
+    @Override
+    public Card scrounge_cardToTrash(MoveContext context) {
+        return crucible_cardToTrash(context);
+    }
+
+    @Override
+    public Card scrounge_cardToGain(MoveContext context) {
+        return bestSupplyCardUpTo(context, 5, null);
+    }
+
+    // ---- Rising Sun Baseline AI ----
+
+    @Override
+    public Card alley_cardToDiscard(MoveContext context) {
+        return lowestValueCardInHand(context, null);
+    }
+
+    @Override
+    public Card change_cardToTrash(MoveContext context) {
+        return crucible_cardToTrash(context);
+    }
+
+    @Override
+    public Card change_cardToGain(MoveContext context, int minCoinCost) {
+        Card best = null;
+        int bestCost = Integer.MAX_VALUE;
+        for (Card c : context.game.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true)) {
+            if (!Cards.isSupplyCard(c) || context.game.pileSize(c) <= 0) continue;
+            if (c.costPotion() || c.getDebtCost(context) > 0) continue;
+            int cost = c.getCost(context);
+            if (cost >= minCoinCost && cost < bestCost) {
+                bestCost = cost;
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public Card craftsman_cardToGain(MoveContext context) {
+        return bestSupplyCardUpTo(context, 5, null);
+    }
+
+    @Override
+    public boolean goldMine_shouldGainGold(MoveContext context) {
+        return context.getPlayer().getDebtTokenCount() == 0;
+    }
+
+    @Override
+    public KitsuneOption kitsune_chooseOption(MoveContext context, KitsuneOption[] options) {
+        for (KitsuneOption pref : new KitsuneOption[] { KitsuneOption.CurseAttack, KitsuneOption.AddGold, KitsuneOption.GainSilver, KitsuneOption.AddActions }) {
+            for (KitsuneOption o : options) {
+                if (o == pref) return o;
+            }
+        }
+        return options[0];
+    }
+
+    @Override
+    public Card mountainShrine_cardToTrash(MoveContext context) {
+        return optionalTrashFromHand(context);
+    }
+
+    @Override
+    public Card[] ninja_attack_cardsToDiscard(MoveContext context, int numToDiscard) {
+        return discardAttack_cardsToKeep(context, 3);
+    }
+
+    @Override
+    public Card riceBroker_cardToTrash(MoveContext context) {
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.equals(Cards.copper)) return c;
+        }
+        return crucible_cardToTrash(context);
+    }
+
+    @Override
+    public Card[] riverShrine_cardsToTrash(MoveContext context) {
+        return secludedShrine_cardsToTrash(context);
+    }
+
+    @Override
+    public Card riverShrine_cardToGain(MoveContext context) {
+        return bestSupplyCardUpTo(context, 4, null);
+    }
+
+    @Override
+    public Card[] rusticVillage_cardsToDiscard(MoveContext context) {
+        ArrayList<Card> junk = new ArrayList<Card>();
+        for (Card c : context.getPlayer().getHand()) {
+            if (junk.size() >= 2) break;
+            if (c.equals(Cards.curse) || c.is(Type.Victory, context.getPlayer())) junk.add(c);
+        }
+        return junk.size() == 2 ? junk.toArray(new Card[0]) : null;
+    }
+
+    @Override
+    public Card[] samurai_attack_cardsToDiscard(MoveContext context, int numToDiscard) {
+        return discardAttack_cardsToKeep(context, 3);
+    }
+
+    @Override
+    public boolean snakeWitch_shouldReturnForCurse(MoveContext context) {
+        return context.game.pileSize(Cards.curse) > 0;
+    }
+
+    @Override
+    public Card tanuki_cardToTrash(MoveContext context) {
+        return remodel_cardToTrash(context);
+    }
+
+    @Override
+    public Card tanuki_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion) {
+        return remodel_cardToObtain(context, maxCost, maxDebt, potion);
+    }
+
+    // ---- Rising Sun Prophecies AI ----
+
+    @Override
+    public Card growth_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion) {
+        return bestSupplyCardUpTo(context, maxCost, null);
+    }
+
+    @Override
+    public Card kindEmperor_actionToGain(MoveContext context) {
+        return bestSupplyCardUpTo(context, 10, Type.Action);
+    }
+
+    @Override
+    public SicknessOption sickness_chooseOption(MoveContext context, SicknessOption[] options) {
+        return context.getPlayer().getHand().size() >= 4 ? SicknessOption.DiscardThree : SicknessOption.GainCurseOnDeck;
+    }
+
+    @Override
+    public Card[] sickness_cardsToDiscard(MoveContext context) {
+        return discardAttack_cardsToKeep(context, Math.max(0, context.getPlayer().getHand().size() - 3));
+    }
+
+    // ---- Rising Sun Events AI ----
+
+    @Override
+    public Card amass_actionToGain(MoveContext context) {
+        return bestSupplyCardUpTo(context, 5, Type.Action);
+    }
+
+    @Override
+    public int asceticism_coinsToPay(MoveContext context, int maxPay) {
+        int junk = 0;
+        for (Card c : context.getPlayer().getHand()) {
+            if (c.equals(Cards.curse) || c.equals(Cards.estate)) junk++;
+        }
+        return Math.min(maxPay, junk);
+    }
+
+    @Override
+    public Card[] asceticism_cardsToTrash(MoveContext context, int count) {
+        return discardAttack_cardsToKeep(context, Math.max(0, context.getPlayer().getHand().size() - count));
+    }
+
+    @Override
+    public Card continue_actionToGain(MoveContext context) {
+        Card best = null;
+        int bestCost = -1;
+        for (Card c : context.game.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true)) {
+            if (!Cards.isSupplyCard(c) || context.game.pileSize(c) <= 0) continue;
+            if (!c.is(Type.Action, context.getPlayer()) || c.is(Type.Attack, context.getPlayer())) continue;
+            if (c.costPotion() || c.getDebtCost(context) > 0) continue;
+            int cost = c.getCost(context);
+            if (cost <= 4 && cost > bestCost) {
+                bestCost = cost;
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public Card credit_cardToGain(MoveContext context) {
+        Card best = null;
+        int bestCost = -1;
+        for (Card c : context.game.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true)) {
+            if (!Cards.isSupplyCard(c) || context.game.pileSize(c) <= 0) continue;
+            if (!(c.is(Type.Action, context.getPlayer()) || c.is(Type.Treasure, context.getPlayer(), context))) continue;
+            if (c.costPotion() || c.getDebtCost(context) > 0) continue;
+            int cost = c.getCost(context);
+            if (cost <= 8 && cost > bestCost) {
+                bestCost = cost;
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public Card gather_cardToGain(MoveContext context, int exactCost) {
+        for (Card c : context.game.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true)) {
+            if (Cards.isSupplyCard(c) && context.game.pileSize(c) > 0
+                    && !c.costPotion() && c.getDebtCost(context) == 0 && c.getCost(context) == exactCost) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public Card kintsugi_cardToTrash(MoveContext context) {
+        return remodel_cardToTrash(context);
+    }
+
+    @Override
+    public Card kintsugi_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion) {
+        return remodel_cardToObtain(context, maxCost, maxDebt, potion);
+    }
+
+    @Override
+    public Card practice_actionToPlay(MoveContext context) {
+        return firstMate_cardToPlay(context);
+    }
+
+    @Override
+    public Card receiveTribute_actionToGain(MoveContext context, Card[] validActions) {
+        Card best = null;
+        int bestCost = -1;
+        for (Card c : validActions) {
+            if (c.getCost(context) > bestCost) {
+                bestCost = c.getCost(context);
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public Card[] seaTrade_cardsToTrash(MoveContext context, int maxTrash) {
+        ArrayList<Card> trash = new ArrayList<Card>();
+        for (Card c : context.getPlayer().getHand()) {
+            if (trash.size() >= maxTrash) break;
+            if (c.equals(Cards.curse) || (c.equals(Cards.estate) && turnCount < 10)) trash.add(c);
+        }
+        return trash.toArray(new Card[0]);
     }
 }

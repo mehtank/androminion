@@ -1,11 +1,14 @@
 package com.vdom.core;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 
 import com.vdom.api.Card;
 import com.vdom.api.GameEvent;
+import com.vdom.core.Player.CrystalBallOption;
+import com.vdom.core.Player.InvestmentOption;
 
 public class CardImplProsperity extends CardImpl {
 	private static final long serialVersionUID = 1L;
@@ -70,6 +73,33 @@ public class CardImplProsperity extends CardImpl {
         	break;
         case WatchTower:
             watchTower(game, context, currentPlayer);
+            break;
+        case Anvil:
+            anvil(context, currentPlayer);
+            break;
+        case Charlatan:
+            witchFamiliar(game, context, currentPlayer);
+            break;
+        case Clerk:
+            clerk(game, context, currentPlayer);
+            break;
+        case Collection:
+            context.collectionsPlayed++;
+            break;
+        case CrystalBall:
+            crystalBall(game, context, currentPlayer);
+            break;
+        case Investment:
+            investment(game, context, currentPlayer, playContext);
+            break;
+        case Magnate:
+            magnate(game, context, currentPlayer, playContext);
+            break;
+        case Tiara:
+            tiara(game, context, currentPlayer);
+            break;
+        case WarChest:
+            warChest(game, context, currentPlayer);
             break;
 		default:
 			break;
@@ -469,6 +499,180 @@ public class CardImplProsperity extends CardImpl {
     		if(!game.drawToHand(context, this, cardsToDraw - i, drawContext))
                 break;
     	}
+    }
+
+    private void anvil(MoveContext context, Player currentPlayer) {
+        boolean hasTreasure = false;
+        for (Card c : currentPlayer.hand) {
+            if (c.is(Type.Treasure, currentPlayer, context)) {
+                hasTreasure = true;
+                break;
+            }
+        }
+        if (!hasTreasure) {
+            return;
+        }
+        Card toDiscard = currentPlayer.controlPlayer.anvil_treasureToDiscard(context);
+        if (toDiscard != null && currentPlayer.hand.contains(toDiscard) && toDiscard.is(Type.Treasure, currentPlayer, context)) {
+            Card actual = currentPlayer.hand.remove(currentPlayer.hand.indexOf(toDiscard));
+            currentPlayer.discard(actual, this, context);
+            Card cardToGain = currentPlayer.controlPlayer.anvil_cardToObtain(context);
+            if (cardToGain != null) {
+                if (cardToGain.getCost(context) <= 4 && cardToGain.getDebtCost(context) == 0 && !cardToGain.costPotion()
+                        && Cards.isSupplyCard(cardToGain) && context.isCardOnTop(cardToGain)) {
+                    currentPlayer.gainNewCard(cardToGain, this, context);
+                } else {
+                    Util.playerError(currentPlayer, "Anvil card to obtain error, ignoring.");
+                }
+            }
+        }
+    }
+
+    private void clerk(Game game, MoveContext context, Player currentPlayer) {
+        for (Player player : game.getPlayersInTurnOrder()) {
+            if (player != currentPlayer && !Util.isDefendedFromAttack(game, player, this)) {
+                player.attacked(this, context);
+                if (player.hand.size() >= 5) {
+                    MoveContext playerContext = new MoveContext(game, player);
+                    playerContext.attackedPlayer = player;
+                    Card card = player.controlPlayer.clerk_cardToPutBackOnDeck(playerContext);
+                    if (card == null || !player.hand.contains(card)) {
+                        Util.playerError(player, "Clerk put back error, putting first card back.");
+                        card = player.hand.get(0);
+                    }
+                    Card actual = player.hand.remove(player.hand.indexOf(card));
+                    player.putOnTopOfDeck(actual, playerContext, false);
+                    GameEvent event = new GameEvent(GameEvent.EventType.CardOnTopOfDeck, playerContext);
+                    event.setPlayer(player);
+                    game.broadcastEvent(event);
+                }
+            }
+        }
+    }
+
+    private void crystalBall(Game game, MoveContext context, Player currentPlayer) {
+        Card card = game.draw(context, Cards.crystalBall, 1);
+        if (card == null) {
+            return;
+        }
+        CrystalBallOption option = currentPlayer.controlPlayer.crystalBall_chooseOption(context, card);
+        if (option == null) {
+            option = CrystalBallOption.PutBack;
+        }
+        switch (option) {
+            case Trash:
+                currentPlayer.trash(card, this, context);
+                break;
+            case Discard:
+                currentPlayer.discard(card, this, context);
+                break;
+            case Play:
+                if (card.is(Type.Action, currentPlayer) || card.is(Type.Treasure, currentPlayer, context)) {
+                    card.play(game, context, false, false, false);
+                } else {
+                    Util.playerError(currentPlayer, "Crystal Ball cannot play non-Action/Treasure, putting back.");
+                    currentPlayer.putOnTopOfDeck(card, context, false);
+                }
+                break;
+            case PutBack:
+            default:
+                currentPlayer.putOnTopOfDeck(card, context, false);
+                break;
+        }
+    }
+
+    private void investment(Game game, MoveContext context, Player currentPlayer, PlayContext playContext) {
+        if (currentPlayer.hand.size() > 0) {
+            Card toTrash = currentPlayer.controlPlayer.investment_cardToTrash(context);
+            if (toTrash == null || !currentPlayer.hand.contains(toTrash)) {
+                Util.playerError(currentPlayer, "Investment trash error, trashing first card.");
+                toTrash = currentPlayer.hand.get(0);
+            }
+            currentPlayer.trashFromHand(toTrash, this, context);
+        }
+        InvestmentOption option = currentPlayer.controlPlayer.investment_chooseOption(context);
+        if (option == InvestmentOption.TrashForVP) {
+            if (currentPlayer.isInPlay(this)) {
+                currentPlayer.trashFromPlay(this, this, context);
+                HashSet<String> distinctTreasures = new HashSet<String>();
+                for (Card c : currentPlayer.hand) {
+                    currentPlayer.reveal(c, this, context);
+                    if (c.is(Type.Treasure, currentPlayer, context)) {
+                        distinctTreasures.add(c.getName());
+                    }
+                }
+                currentPlayer.addVictoryTokens(context, distinctTreasures.size(), this);
+            }
+        } else {
+            context.addCoins(1, this, playContext);
+        }
+    }
+
+    private void magnate(Game game, MoveContext context, Player currentPlayer, PlayContext playContext) {
+        int treasures = 0;
+        for (Card c : currentPlayer.hand) {
+            currentPlayer.reveal(c, this, context);
+            if (c.is(Type.Treasure, currentPlayer, context)) {
+                treasures++;
+            }
+        }
+        for (int i = 0; i < treasures; i++) {
+            game.drawToHand(context, this, treasures - i, playContext);
+        }
+    }
+
+    private void tiara(Game game, MoveContext context, Player currentPlayer) {
+        context.tiaraPlayed = true;
+        boolean hasTreasure = false;
+        for (Card c : currentPlayer.hand) {
+            if (c.is(Type.Treasure, currentPlayer, context)) {
+                hasTreasure = true;
+                break;
+            }
+        }
+        if (!hasTreasure) {
+            return;
+        }
+        Card treasure = currentPlayer.controlPlayer.tiara_treasureToPlay(context);
+        if (treasure != null && treasure.is(Type.Treasure, currentPlayer, context) && currentPlayer.hand.contains(treasure)) {
+            CardImpl cardToPlay = (CardImpl) currentPlayer.hand.get(treasure);
+            for (int i = 0; i < 2; i++) {
+                cardToPlay.play(game, context, i == 0, i > 0, i > 0);
+            }
+            if (cardToPlay.is(Type.Duration, currentPlayer)) {
+                this.multiplyCard(cardToPlay);
+            }
+        }
+    }
+
+    private void warChest(Game game, MoveContext context, Player currentPlayer) {
+        Player leftPlayer = game.numPlayers > 1 ? game.getNextPlayer() : currentPlayer;
+        MoveContext leftContext = (leftPlayer == currentPlayer) ? context : new MoveContext(game, leftPlayer);
+        Card named = leftPlayer.controlPlayer.warChest_cardToName(leftContext);
+        if (named != null) {
+            leftPlayer.controlPlayer.namedCard(named, this, leftContext);
+            context.warChestNamedCards.add(named);
+        }
+
+        boolean validAvailable = false;
+        for (Card c : context.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true)) {
+            if (Cards.isSupplyCard(c) && c.getCost(context) <= 5 && c.getDebtCost(context) == 0 && !c.costPotion()
+                    && !context.warChestNamedCards.contains(c) && context.isCardOnTop(c)) {
+                validAvailable = true;
+                break;
+            }
+        }
+        if (validAvailable) {
+            Card cardToGain = currentPlayer.controlPlayer.warChest_cardToObtain(context);
+            if (cardToGain != null) {
+                if (Cards.isSupplyCard(cardToGain) && cardToGain.getCost(context) <= 5 && cardToGain.getDebtCost(context) == 0
+                        && !cardToGain.costPotion() && !context.warChestNamedCards.contains(cardToGain) && context.isCardOnTop(cardToGain)) {
+                    currentPlayer.gainNewCard(cardToGain, this, context);
+                } else {
+                    Util.playerError(currentPlayer, "War Chest card to obtain error, ignoring.");
+                }
+            }
+        }
     }
 
 }

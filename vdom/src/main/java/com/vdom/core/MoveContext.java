@@ -73,6 +73,46 @@ public class MoveContext {
     public boolean wayOfTheSealPlayed = false;
     public int merchantGuildEffects = 0;
     public ArrayList<Card> frogCards = new ArrayList<>();
+    public DurationEffect blockadeEffectPending = null;
+    public int sailorEffects = 0;
+    public boolean corsairTrashedThisTurn = false;
+    public int collectionsPlayed = 0;
+    public boolean tiaraPlayed = false;
+    public HashSet<Card> warChestNamedCards = new HashSet<Card>();
+    public int cauldronsPlayed = 0;
+    public ArrayList<Player> cauldronTargets = new ArrayList<Player>();
+    public int infirmaryOverpay = 0;
+    public boolean baubleTopdeck = false;
+    public int galleriaEffects = 0;
+    public int guildmasterEffects = 0;
+    public int skirmisherEffects = 0;
+    public boolean highwaymanAlreadyAffected = false;
+    public boolean elderEffect = false;
+    public boolean voyageTurn = false;
+    public int voyageCardsPlayedFromHand = 0;
+    public boolean voyagePlayed = false;
+    public boolean emissaryShuffled = false;
+    public ArrayList<Integer> garrisonTokenIndices = new ArrayList<Integer>();
+    // Plunder turn-scoped fields
+    public int harborVillagePending = 0;
+    public int coinsAddedCount = 0;
+    public int miningRoadEffects = 0;
+    public int tricksterEffects = 0;
+    public int insigniaEffects = 0;
+    public int deliverEffects = 0;
+    public int mirrorEffects = 0;
+    public int rushEffects = 0;
+    public int avoidEffects = 0;
+    public boolean journeyBought = false;
+    public boolean launchBought = false;
+    public boolean firstCardPlayedThisTurn = false;
+    public boolean gainedFiveCostThisTurn = false;
+    // Rising Sun turn-scoped fields
+    public int daimyoEffects = 0;
+    public boolean continueBought = false;
+    public int totalCardsGainedThisTurn = 0;
+    public int riverShrinesPlayed = 0;
+    public HashSet<String> goodHarvestTreasuresPlayed = new HashSet<String>();
 
     public enum PileSelection {DISCARD,HAND,DECK,ANY};
     public PileSelection hermitTrashCardPile = PileSelection.ANY;
@@ -399,6 +439,7 @@ public class MoveContext {
             return;
         }
     	if (coinsToAdd > 0) {
+            coinsAddedCount++;
     		if (getPlayer().getMinusOneCoinToken()) {
     			--coinsToAdd;
     			getPlayer().setMinusOneCoinToken(false, this);

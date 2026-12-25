@@ -40,6 +40,7 @@ public abstract class Player {
     // The number of coin tokens held by the Coffers mat
     private int guildsCoinTokenCount;
     private int villagers;
+    private int favors;
     private int debtTokenCount;
 
     private Card checkLeadCard;
@@ -83,6 +84,32 @@ public abstract class Player {
     protected int wayOfTheSquirrelDraw;
     protected CardList reap;
     protected CardList wayOfTheTurtle;
+    protected CardList blockade;
+    protected CardList farmhands;
+    protected CardList joustProvinces;
+    protected int farrierDraw;
+    protected CardList royalGalley;
+    protected CardList contract;
+    protected CardList coastalHavenKept;
+    protected ArrayList<Integer> garrisonTokens;
+    protected int skipTurns;
+    // Plunder player-level set-aside / state fields
+    protected ArrayList<ArrayList<Card>> grotto;
+    protected ArrayList<ArrayList<Card>> cage;
+    protected CardList cageReadyForHand;
+    protected ArrayList<ArrayList<Card>> quartermaster;
+    protected CardList puzzleBox;
+    protected CardList deliverCards;
+    protected CardList tricksterCards;
+    protected ArrayList<ArrayList<Card>> prepareCards;
+    protected CardList hastyCards;
+    protected CardList patientCards;
+    protected CardList tirelessCards;
+    // Rising Sun player-level set-aside / state fields
+    protected CardList foresightCards;
+    protected CardList bidingTimeCards;
+    protected CardList rapidExpansionCards;
+    protected boolean gainedGoldThisGame = false;
     protected Map<Player, Map<Cards.Kind, Integer>> attackDurationEffectsOnOthers;
     protected List<DurationEffect> startTurnDurationEffects;
     protected int championEffects = 0;
@@ -414,6 +441,31 @@ public abstract class Player {
         delay = new CardList(this, "Delay");
         reap = new CardList(this, "Reap");
         wayOfTheTurtle = new CardList(this, "Way of the Turtle");
+        blockade = new CardList(this, "Blockade");
+        farmhands = new CardList(this, "Farmhands");
+        joustProvinces = new CardList(this, "Joust");
+        farrierDraw = 0;
+        royalGalley = new CardList(this, "Royal Galley");
+        contract = new CardList(this, "Contract");
+        coastalHavenKept = new CardList(this, "Coastal Haven");
+        garrisonTokens = new ArrayList<Integer>();
+        skipTurns = 0;
+        favors = 0;
+        grotto = new ArrayList<ArrayList<Card>>();
+        cage = new ArrayList<ArrayList<Card>>();
+        cageReadyForHand = new CardList(this, "Cage");
+        quartermaster = new ArrayList<ArrayList<Card>>();
+        puzzleBox = new CardList(this, "Puzzle Box");
+        deliverCards = new CardList(this, "Deliver");
+        tricksterCards = new CardList(this, "Trickster");
+        prepareCards = new ArrayList<ArrayList<Card>>();
+        hastyCards = new CardList(this, "Hasty");
+        patientCards = new CardList(this, "Patient");
+        tirelessCards = new CardList(this, "Tireless");
+        foresightCards = new CardList(this, "Foresight");
+        bidingTimeCards = new CardList(this, "Biding Time");
+        rapidExpansionCards = new CardList(this, "Rapid Expansion");
+        gainedGoldThisGame = false;
         projectsBought = new CardList(this, "Projects");
         startTurnDurationEffects = new ArrayList<Player.DurationEffect>();
         attackDurationEffectsOnOthers = new HashMap<Player,Map<Cards.Kind,Integer>>();
@@ -444,6 +496,10 @@ public abstract class Player {
             } else if (c.equals(Cards.borderGuard) && context.game.hasState(context.player, Cards.horn) && !context.hasTopDeckedBorderGuard && !addedBorderGuardOption) {
             	options.add(PutBackOption.BorderGuard);
             	addedBorderGuardOption = true;
+            } else if (c.equals(Cards.merchantCamp)) {
+                options.add(PutBackOption.MerchantCamp);
+            } else if (c.equals(Cards.tent)) {
+                options.add(PutBackOption.Tent);
             }
         }
         if (actionsInPlay > 0) {
@@ -452,13 +508,15 @@ public abstract class Player {
             }
         }
         /* check if all options are simple
-         * (Alchemist, Treasury, WalledVillage, or BorderGuard) */   
+         * (Alchemist, Treasury, WalledVillage, BorderGuard, MerchantCamp, or Tent) */   
         boolean allSimple = true;
         for (PutBackOption o: options) {
             if (   o.equals(PutBackOption.Alchemist)
                 || o.equals(PutBackOption.Treasury)
                 || o.equals(PutBackOption.WalledVillage)
-                || o.equals(PutBackOption.BorderGuard))
+                || o.equals(PutBackOption.BorderGuard)
+                || o.equals(PutBackOption.MerchantCamp)
+                || o.equals(PutBackOption.Tent))
             {
                 continue;
             }
@@ -495,6 +553,11 @@ public abstract class Player {
     	// return received Boons
     	while (!boonsForCleanup.isEmpty()) {
     		context.game.discardBoon(context, boonsForCleanup.remove(0));
+    	}
+
+    	// discard set-aside Joust Provinces
+    	while (!joustProvinces.isEmpty()) {
+    		discard(joustProvinces.remove(0), null, null, false, true);
     	}
     	
         // Check for return-to-deck options
@@ -613,6 +676,20 @@ public abstract class Player {
                             putBackCards.add(borderGuard);
                             context.hasTopDeckedBorderGuard = true;
                         }
+                        if (p == PutBackOption.MerchantCamp) {
+                            Card mc = findCard(context, Cards.merchantCamp);
+                            if (mc != null) {
+                                playedCards.remove(mc);
+                                putBackCards.add(mc);
+                            }
+                        }
+                        if (p == PutBackOption.Tent) {
+                            Card tent = findCard(context, Cards.tent);
+                            if (tent != null) {
+                                playedCards.remove(tent);
+                                putBackCards.add(tent);
+                            }
+                        }
                     }
                 } else if (putBackOption == PutBackOption.Treasury) {
                     Card treasury = findCard(context, Cards.treasury);
@@ -631,6 +708,18 @@ public abstract class Player {
                     playedCards.remove(borderGuard);
                     putBackCards.add(borderGuard);
                     context.hasTopDeckedBorderGuard = true;
+                } else if (putBackOption == PutBackOption.MerchantCamp) {
+                    Card mc = findCard(context, Cards.merchantCamp);
+                    if (mc != null) {
+                        playedCards.remove(mc);
+                        putBackCards.add(mc);
+                    }
+                } else if (putBackOption == PutBackOption.Tent) {
+                    Card tent = findCard(context, Cards.tent);
+                    if (tent != null) {
+                        playedCards.remove(tent);
+                        putBackCards.add(tent);
+                    }
                 } else if (putBackOption == PutBackOption.Coin) {
                     Card herbalist = findCard(context, Cards.herbalist);
                     playedCards.remove(herbalist);
@@ -709,8 +798,87 @@ public abstract class Player {
         
         Collections.sort(playedCards.toArrayList(), new Util.CardTravellerComparator());
         
+        // River Shrine (Rising Sun): at start of Clean-up, if you didn't gain any cards in your Buy phase this turn, gain a card costing up to $4
+        if (context.riverShrinesPlayed > 0 && context.totalCardsGainedInMostRecentBuyPhase == 0) {
+            for (int r = 0; r < context.riverShrinesPlayed; r++) {
+                Card toGain = controlPlayer.riverShrine_cardToGain(context);
+                if (toGain != null && toGain.getCost(context) <= 4 && toGain.getDebtCost(context) == 0 && !toGain.costPotion()) {
+                    gainNewCard(toGain, Cards.riverShrine, context);
+                }
+            }
+        }
+
+        // Friendly (Plunder Trait): at start of Clean-up, may discard a Friendly card from hand to gain a Friendly card
+        if (game.cardInGame(Cards.friendly)) {
+            Card friendlyPile = game.getTraitPile(Cards.friendly);
+            if (friendlyPile != null) {
+                Card inHand = null;
+                for (Card c : hand) {
+                    if (game.hasTrait(c, Cards.friendly)) {
+                        inHand = c;
+                        break;
+                    }
+                }
+                if (inHand != null && controlPlayer.friendly_shouldDiscardToGain(context, inHand)) {
+                    hand.remove(inHand);
+                    discard(inHand, Cards.friendly, context);
+                    gainNewCard(friendlyPile, Cards.friendly, context);
+                }
+            }
+        }
+
+        // Patient (Plunder Trait): at start of Clean-up, may set aside Patient cards from hand to play at start of next turn
+        if (game.cardInGame(Cards.patient) && !hand.isEmpty()) {
+            ArrayList<Card> patientInHand = new ArrayList<Card>();
+            for (Card c : hand) {
+                if (game.hasTrait(c, Cards.patient)) {
+                    patientInHand.add(c);
+                }
+            }
+            if (!patientInHand.isEmpty()) {
+                Card[] chosen = controlPlayer.patient_cardsToSetAside(context, patientInHand.toArray(new Card[0]));
+                if (chosen != null) {
+                    for (Card c : chosen) {
+                        int idx = hand.indexOf(c);
+                        if (idx >= 0 && game.hasTrait(c, Cards.patient)) {
+                            patientCards.add(hand.remove(idx, false));
+                        }
+                    }
+                }
+            }
+        }
+
+        // Biding Time (Rising Sun Prophecy): at start of Clean-up, set aside your hand face down until start of next turn
+        if (game.isProphecyActive(Cards.bidingTime)) {
+            while (!hand.isEmpty()) {
+                bidingTimeCards.add(hand.remove(0, false));
+            }
+        }
+
         // Discard cards from play - keep durations that are still doing something and the thrones that played them
-        discardCardsFromPlay(context);
+        if (!context.journeyBought) {
+            discardCardsFromPlay(context);
+        }
+
+        // Coastal Haven: keep up to favors cards from hand
+        if (game.cardInGame(Cards.coastalHaven) && getHand().size() > 0 && getFavors() > 0) {
+            int maxKeep = Math.min(getHand().size(), getFavors());
+            Card[] toKeep = controlPlayer.coastalHaven_cardsToKeep(context, maxKeep);
+            if (toKeep != null && toKeep.length > 0) {
+                int kept = 0;
+                for (Card c : toKeep) {
+                    if (kept >= maxKeep) break;
+                    int idx = hand.indexOf(c);
+                    if (idx >= 0) {
+                        coastalHavenKept.add(hand.remove(idx, false));
+                        kept++;
+                    }
+                }
+                if (kept > 0) {
+                    spendFavors(kept, context, Cards.coastalHaven);
+                }
+            }
+        }
 
         // /////////////////////////////////
         // Discard hand
@@ -771,6 +939,36 @@ public abstract class Player {
         }
         
         for (Card card : toDiscard) {
+            // Trickster (Plunder): once this turn, when discarding a Treasure from play, may set aside for hand at end of turn
+            if (context.tricksterEffects > 0 && card.is(Type.Treasure, this, context) && controlPlayer.trickster_shouldSetAside(context, card)) {
+                context.tricksterEffects--;
+                tricksterCards.add(card);
+                continue;
+            }
+            // Reckless (Plunder Trait): when discarding one from play, return it to its pile
+            if (game.hasTrait(card, Cards.reckless)) {
+                CardPile pile = game.getGamePile(card);
+                if (pile != null) {
+                    pile.addCard(card);
+                    checkForCardsLeftPlay(this, context);
+                    continue;
+                }
+            }
+            // Panic (Rising Sun Prophecy): when discarding a Treasure from play, return it to its pile
+            if (game.isProphecyActive(Cards.panic) && card.is(Type.Treasure, this, context)) {
+                CardPile pile = game.getGamePile(card);
+                if (pile != null) {
+                    pile.addCard(card);
+                    checkForCardsLeftPlay(this, context);
+                    continue;
+                }
+            }
+            // Tireless (Plunder Trait): when discarding one from play, set aside to topdeck at end of turn
+            if (game.hasTrait(card, Cards.tireless)) {
+                tirelessCards.add(card);
+                checkForCardsLeftPlay(this, context);
+                continue;
+            }
         	discard(card, null, context, false, true);
         	// check if any cards left play
         	checkForCardsLeftPlay(this, context);
@@ -892,6 +1090,10 @@ public abstract class Player {
     public int getVillagers() {
     	return villagers;
     }
+
+    public int getFavors() {
+        return favors;
+    }
     
     public int getDebtTokenCount()
     {
@@ -1007,6 +1209,38 @@ public abstract class Player {
     		Util.playerError(this, "useVillagers() - Can't use " + tokenCount + " villagers, only have " + villagers);
     	}
     }
+
+    public void gainFavors(int tokenCount, MoveContext context, Card responsible)
+    {
+        if (tokenCount <= 0) return;
+        if (Game.errataPossession == PossessionPossessorTokens.ALL && isPossessed()) {
+            controlPlayer.favors += tokenCount;
+        } else {
+            favors += tokenCount;
+            if (context != null) {
+                GameEvent event = new GameEvent(GameEvent.EventType.FavorsObtained, context);
+                event.setAmount(tokenCount);
+                event.card = responsible;
+                game.broadcastEvent(event);
+            }
+        }
+    }
+
+    public void spendFavors(int tokenCount, MoveContext context, Card responsible)
+    {
+        if (tokenCount <= 0) return;
+        if (tokenCount <= favors) {
+            favors -= tokenCount;
+            if (context != null) {
+                GameEvent event = new GameEvent(GameEvent.EventType.FavorsSpend, context);
+                event.setAmount(tokenCount);
+                event.card = responsible;
+                game.broadcastEvent(event);
+            }
+        } else {
+            Util.playerError(this, "spendFavors() - Can't spend " + tokenCount + " favors, only have " + favors);
+        }
+    }
     
     public void gainDebtTokens(int tokenCount) {
         if (Game.errataPossession == PossessionPossessorTokens.NONE) {
@@ -1108,6 +1342,38 @@ public abstract class Player {
         for (Card card : wayOfTheTurtle) {
             allCards.add(card);
         }
+        for (Card card : blockade) {
+            allCards.add(card);
+        }
+        for (Card card : farmhands) {
+            allCards.add(card);
+        }
+        for (Card card : joustProvinces) {
+            allCards.add(card);
+        }
+        for (Card card : royalGalley) {
+            allCards.add(card);
+        }
+        for (Card card : contract) {
+            allCards.add(card);
+        }
+        for (Card card : coastalHavenKept) {
+            allCards.add(card);
+        }
+        for (ArrayList<Card> list : grotto) { allCards.addAll(list); }
+        for (ArrayList<Card> list : cage) { allCards.addAll(list); }
+        for (Card card : cageReadyForHand) { allCards.add(card); }
+        for (ArrayList<Card> list : quartermaster) { allCards.addAll(list); }
+        for (Card card : puzzleBox) { allCards.add(card); }
+        for (Card card : deliverCards) { allCards.add(card); }
+        for (Card card : tricksterCards) { allCards.add(card); }
+        for (ArrayList<Card> list : prepareCards) { allCards.addAll(list); }
+        for (Card card : hastyCards) { allCards.add(card); }
+        for (Card card : patientCards) { allCards.add(card); }
+        for (Card card : tirelessCards) { allCards.add(card); }
+        for (Card card : foresightCards) { allCards.add(card); }
+        for (Card card : bidingTimeCards) { allCards.add(card); }
+        for (Card card : rapidExpansionCards) { allCards.add(card); }
         if (checkLeadCard != null) {
             allCards.add(checkLeadCard);
         }
@@ -1353,6 +1619,19 @@ public abstract class Player {
             totals.put(Cards.kingsCastle, counts.get(Cards.kingsCastle) * this.getCastleCardCount(this) * 2);
         if (counts.containsKey(Cards.pasture))
             totals.put(Cards.pasture, counts.get(Cards.pasture) * Util.getCardCount(allCards, Cards.estate));
+        if (counts.containsKey(Cards.marchland))
+            totals.put(Cards.marchland, counts.get(Cards.marchland) * (this.getVictoryCardCount() / 3));
+        if (counts.containsKey(Cards.demesne))
+            totals.put(Cards.demesne, counts.get(Cards.demesne) * Util.getCardCount(allCards, Cards.gold));
+        if (counts.containsKey(Cards.territory)) {
+            Set<String> distinctVictoryNames = new HashSet<String>();
+            for (Card c : allCards) {
+                if (c.is(Type.Victory, this)) {
+                    distinctVictoryNames.add(c.getName());
+                }
+            }
+            totals.put(Cards.territory, counts.get(Cards.territory) * distinctVictoryNames.size());
+        }
 
         // landmarks
         if (this.game.cardInGame(Cards.banditFort)) {
@@ -1402,6 +1681,18 @@ public abstract class Player {
             	}
         	}
         	totals.put(Cards.keep, myWinningTreasures.size() * 5);
+        }
+
+        // Allies scoring
+        if (this.game.cardInGame(Cards.plateauShepherds)) {
+            int twoCostCards = 0;
+            for (Card c : allCards) {
+                if (c.getCost(null) == 2 && !c.costPotion() && c.getDebtCost(null) == 0) {
+                    twoCostCards++;
+                }
+            }
+            int pairs = Math.min(this.getFavors(), twoCostCards);
+            totals.put(Cards.plateauShepherds, pairs * 2);
         }
         
         // states
@@ -1473,6 +1764,9 @@ public abstract class Player {
     }
     
     private void shuffleIntoDeck(MoveContext context, Card responsible, CardList source, int cardsLeftToDraw) {
+    	if (context != null && source.size() > 0) {
+            context.emissaryShuffled = true;
+        }
     	ArrayList<Card> stashes = new ArrayList<Card>();
     	int positionAll = -1;
     	if (context != null) {
@@ -1531,6 +1825,110 @@ public abstract class Player {
 	    		}
     		}
     	}
+
+        // Order of Astrologers: spend 1 Favor per card to put on top
+        if (context != null && game.cardInGame(Cards.orderOfAstrologers) && deck.size() > 0 && getFavors() > 0) {
+            ArrayList<Card> cards = deck.toArrayListClone();
+            Collections.sort(cards, new Util.CardCostComparatorDesc());
+            int maxCards = Math.min(cards.size(), getFavors());
+            Card[] chosen = this.controlPlayer.orderOfAstrologers_cardsForTop(context, cards.toArray(new Card[cards.size()]), maxCards);
+            if (chosen != null && chosen.length > 0) {
+                ArrayList<Card> moved = new ArrayList<Card>();
+                for (Card c : chosen) {
+                    if (moved.size() >= maxCards) break;
+                    int idx = deck.indexOf(c);
+                    if (idx >= 0) {
+                        moved.add(deck.remove(idx));
+                    }
+                }
+                if (!moved.isEmpty()) {
+                    spendFavors(moved.size(), context, Cards.orderOfAstrologers);
+                    for (int i = moved.size() - 1; i >= 0; i--) {
+                        deck.add(0, moved.get(i));
+                    }
+                }
+            }
+        }
+
+        // Order of Masons: spend 1 Favor per up to 2 cards to put into discard pile
+        if (context != null && game.cardInGame(Cards.orderOfMasons) && deck.size() > 0 && getFavors() > 0) {
+            ArrayList<Card> cards = deck.toArrayListClone();
+            Collections.sort(cards, new Util.CardCostComparator());
+            int maxCards = Math.min(cards.size(), getFavors() * 2);
+            Card[] chosen = this.controlPlayer.orderOfMasons_cardsToDiscard(context, cards.toArray(new Card[cards.size()]), maxCards);
+            if (chosen != null && chosen.length > 0) {
+                ArrayList<Card> moved = new ArrayList<Card>();
+                for (Card c : chosen) {
+                    if (moved.size() >= maxCards) break;
+                    int idx = deck.indexOf(c);
+                    if (idx >= 0) {
+                        moved.add(deck.remove(idx));
+                    }
+                }
+                if (!moved.isEmpty()) {
+                    int favorsToSpend = (moved.size() + 1) / 2;
+                    spendFavors(favorsToSpend, context, Cards.orderOfMasons);
+                    for (Card c : moved) {
+                        discard.add(c);
+                    }
+                }
+            }
+        }
+    	
+        // Avoid (Plunder Event): next time you shuffle this turn, pick up to 3 of those cards to put into discard pile
+        if (context != null && context.avoidEffects > 0 && deck.size() > 0) {
+            context.avoidEffects--;
+            ArrayList<Card> cards = deck.toArrayListClone();
+            Collections.sort(cards, new Util.CardCostComparator());
+            Card[] chosen = this.controlPlayer.avoid_cardsToDiscard(context, cards.toArray(new Card[cards.size()]));
+            if (chosen != null) {
+                int movedCount = 0;
+                for (Card c : chosen) {
+                    if (movedCount >= 3) break;
+                    int idx = deck.indexOf(c);
+                    if (idx >= 0) {
+                        discard.add(deck.remove(idx));
+                        movedCount++;
+                    }
+                }
+            }
+        }
+
+        // Fated (Plunder Trait): when shuffling, may put Fated cards on top or bottom
+        if (context != null && game.cardInGame(Cards.fated) && deck.size() > 0) {
+            ArrayList<Card> fatedTop = new ArrayList<Card>();
+            ArrayList<Card> fatedBottom = new ArrayList<Card>();
+            for (int i = 0; i < deck.size(); i++) {
+                Card c = deck.get(i);
+                if (game.hasTrait(c, Cards.fated)) {
+                    FatedOption opt = this.controlPlayer.fated_chooseOption(context, c);
+                    if (opt == FatedOption.Top) {
+                        fatedTop.add(deck.remove(i--));
+                    } else if (opt == FatedOption.Bottom) {
+                        fatedBottom.add(deck.remove(i--));
+                    }
+                }
+            }
+            for (Card c : fatedTop) {
+                deck.add(0, c);
+            }
+            for (Card c : fatedBottom) {
+                deck.add(c);
+            }
+        }
+
+        // Shadow cards (Rising Sun): when shuffled, always go to the bottom of the deck
+        if (deck.size() > 1) {
+            ArrayList<Card> shadows = new ArrayList<Card>();
+            for (int i = 0; i < deck.size(); i++) {
+                if (deck.get(i).is(Type.Shadow, this)) {
+                    shadows.add(deck.remove(i--));
+                }
+            }
+            for (Card s : shadows) {
+                deck.add(s);
+            }
+        }
     	
         // add pulled Stash cards back into deck
     	if (source.size() > 0) {
@@ -1724,6 +2122,18 @@ public abstract class Player {
                     if(controlPlayer.villageGreen_shouldPlay(villageGreenContext)) {
                     	discard.remove(card);
                     	card.play(game, context, false, false, false);
+                    }
+        		} else if (card.equals(Cards.trail)) {
+        			MoveContext trailContext = (context.player != this) ? new MoveContext(game, this) : context;
+                    if(controlPlayer.trail_shouldPlay(trailContext)) {
+                    	discard.remove(card);
+                    	card.play(game, trailContext, false, false, false);
+                    }
+        		} else if (card.equals(Cards.weaver)) {
+        			MoveContext weaverContext = (context.player != this) ? new MoveContext(game, this) : context;
+                    if(controlPlayer.weaver_shouldPlay(weaverContext)) {
+                    	discard.remove(card);
+                    	card.play(game, weaverContext, false, false, false);
                     }
         		}
             }
@@ -2108,6 +2518,8 @@ public abstract class Player {
         Alchemist,
         WalledVillage,
         BorderGuard,
+        MerchantCamp,
+        Tent,
         Coin,
         Action,
         None
@@ -2222,6 +2634,30 @@ public abstract class Player {
 	public static enum TransportOption {
         ExileActionFromSupply,
         TopdeckActionFromExile
+    }
+
+    public static enum CrystalBallOption {
+        Trash,
+        Discard,
+        Play,
+        PutBack
+    }
+
+    public static enum InvestmentOption {
+        AddCoin,
+        TrashForVP
+    }
+
+    public static enum WeaverOption {
+        GainTwoSilvers,
+        GainCard
+    }
+
+    public static enum CourserOption {
+        AddCards,
+        AddActions,
+        AddCoins,
+        GainSilvers
     }
 
     // Context is passed for the player to add a GameEventListener
@@ -2999,4 +3435,290 @@ public abstract class Player {
     public abstract Card[] sirMichael_attack_cardsToKeep(MoveContext context);
 
     public abstract Card dameNatalie_cardToObtain(MoveContext context);
+
+    // ////////////////////////////////////////////
+    // Card interactions - 2nd Edition Updates & Marchland
+    // ////////////////////////////////////////////
+    // Seaside 2E
+    public abstract Card blockade_cardToObtain(MoveContext context);
+    public abstract Card pirate_cardToObtain(MoveContext context);
+    public abstract boolean pirate_shouldPlay(MoveContext context);
+    public abstract boolean sailor_shouldPlayDuration(MoveContext context, Card card);
+    public abstract Card sailor_cardToTrash(MoveContext context);
+
+    // Prosperity 2E
+    public abstract Card anvil_treasureToDiscard(MoveContext context);
+    public abstract Card anvil_cardToObtain(MoveContext context);
+    public abstract Card clerk_cardToPutBackOnDeck(MoveContext context);
+    public abstract boolean clerk_shouldPlay(MoveContext context);
+    public abstract CrystalBallOption crystalBall_chooseOption(MoveContext context, Card card);
+    public abstract Card investment_cardToTrash(MoveContext context);
+    public abstract InvestmentOption investment_chooseOption(MoveContext context);
+    public abstract Card tiara_treasureToPlay(MoveContext context);
+    public abstract Card warChest_cardToName(MoveContext context);
+    public abstract Card warChest_cardToObtain(MoveContext context);
+
+    // Hinterlands 2E
+    public abstract Card berserker_cardToObtain(MoveContext context, int maxCost);
+    public abstract Card[] berserker_attack_cardsToKeep(MoveContext context);
+    public abstract Card[] souk_cardsToTrash(MoveContext context);
+    public abstract boolean trail_shouldPlay(MoveContext context);
+    public abstract WeaverOption weaver_chooseOption(MoveContext context);
+    public abstract Card weaver_cardToObtain(MoveContext context);
+    public abstract boolean weaver_shouldPlay(MoveContext context);
+    public abstract Card wheelwright_cardToDiscard(MoveContext context);
+    public abstract Card wheelwright_cardToObtain(MoveContext context, int maxCost, int maxDebtCost, boolean potion);
+    public abstract Card[] witchsHut_cardsToDiscard(MoveContext context);
+
+    // Cornucopia & Guilds 2E
+    public abstract Card farmhands_cardToSetAside(MoveContext context);
+    public abstract Card ferryman_cardToDiscard(MoveContext context);
+    public abstract boolean joust_shouldSetAsideProvince(MoveContext context);
+    public abstract Card joust_chooseReward(MoveContext context, Card[] rewards);
+    public abstract Card shop_actionToPlay(MoveContext context, Card[] playableActions);
+    public abstract Card coronet_actionToPlay(MoveContext context, Card[] playableActions);
+    public abstract Card coronet_treasureToPlay(MoveContext context, Card[] playableTreasures);
+    public abstract CourserOption[] courser_chooseOptions(MoveContext context);
+    public abstract Card[] footpad_attack_cardsToKeep(MoveContext context);
+    public abstract Card infirmary_cardToTrash(MoveContext context);
+
+    // Promo
+    public abstract Card[] marchland_cardsToDiscard(MoveContext context);
+
+    // ////////////////////////////////////////////
+    // Card interactions - Allies
+    // ////////////////////////////////////////////
+    public static enum BaubleOption {
+        AddBuy, AddGold, AddFavor, Topdeck
+    }
+    public static enum BrokerOption {
+        AddCards, AddActions, AddGold, AddFavors
+    }
+    public static enum InnkeeperOption {
+        DrawOne, DrawThreeDiscardThree, DrawFiveDiscardSix
+    }
+    public static enum ModifyOption {
+        DrawAndAction, GainCard
+    }
+    public static enum TownOption {
+        DrawAndActions, BuyAndGold
+    }
+    public static enum SpecialistOption {
+        PlayAgain, GainCopy
+    }
+    public static enum HillFortOption {
+        ToHand, DrawAndAction
+    }
+    public static enum StrongholdOption {
+        AddGold, NextTurnCards
+    }
+    public static enum TownCrierOption {
+        AddGold, GainSilver, DrawAndAction
+    }
+    public static enum BlacksmithOption {
+        DrawToSix, DrawTwo, DrawAndAction
+    }
+    public static enum BandOfNomadsOption {
+        None, AddCard, AddAction, AddBuy
+    }
+
+    // Allies Kingdom Cards
+    public abstract BaubleOption bauble_chooseOption(MoveContext context, BaubleOption[] options);
+    public abstract boolean bauble_shouldTopdeck(MoveContext context, Card card);
+    public abstract Card broker_cardToTrash(MoveContext context);
+    public abstract BrokerOption broker_chooseOption(MoveContext context, BrokerOption[] options, int cost);
+    public abstract Card carpenter_cardToGain(MoveContext context);
+    public abstract Card carpenter_cardToTrash(MoveContext context);
+    public abstract Card carpenter_cardToGainRemodel(MoveContext context, int maxCost, int maxDebt, boolean potion);
+    public abstract Card courier_cardToPlay(MoveContext context, Card[] cards);
+    public abstract InnkeeperOption innkeeper_chooseOption(MoveContext context, InnkeeperOption[] options);
+    public abstract Card modify_cardToTrash(MoveContext context);
+    public abstract ModifyOption modify_chooseOption(MoveContext context, ModifyOption[] options, Card trashed);
+    public abstract Card modify_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion);
+    public abstract Card royalGalley_cardToPlay(MoveContext context);
+    public abstract Card[] sentinel_cardsToTrash(MoveContext context, Card[] cards);
+    public abstract TownOption town_chooseOption(MoveContext context, TownOption[] options);
+    public abstract Card barbarian_cardToGain(MoveContext context, Card trashedCard);
+    public abstract boolean capitalCity_shouldDiscard(MoveContext context);
+    public abstract boolean capitalCity_shouldPayForCards(MoveContext context);
+    public abstract Card contract_cardToSetAside(MoveContext context);
+    public abstract Card hunter_cardToPutInHand(MoveContext context, Card[] candidates, Type type);
+    public abstract Card importer_cardToGain(MoveContext context);
+    public abstract Card[] skirmisher_attack_cardsToKeep(MoveContext context);
+    public abstract Card specialist_cardToPlay(MoveContext context);
+    public abstract SpecialistOption specialist_chooseOption(MoveContext context, SpecialistOption[] options, Card played);
+    public abstract Card swap_cardToReturn(MoveContext context);
+    public abstract Card swap_cardToGain(MoveContext context, Card returnedCard);
+
+    // Allies Split Piles
+    public abstract boolean rotate_shouldRotate(MoveContext context, Card pilePlaceholder);
+    public abstract Card herbGatherer_cardToPlay(MoveContext context, Card[] treasures);
+    public abstract Card acolyte_cardToTrash(MoveContext context);
+    public abstract boolean acolyte_shouldTrashSelf(MoveContext context);
+    public abstract Card sorceress_cardToName(MoveContext context);
+    public abstract Card sibyl_cardToTopdeck(MoveContext context);
+    public abstract Card sibyl_cardToBottomdeck(MoveContext context);
+    public abstract Card battlePlan_cardToReveal(MoveContext context);
+    public abstract Card battlePlan_pileToRotate(MoveContext context, Card[] piles);
+    public abstract Card archer_cardToHide(MoveContext context);
+    public abstract Card archer_cardToDiscard(MoveContext context, Player target, Card[] revealed);
+    public abstract Card hillFort_cardToGain(MoveContext context);
+    public abstract HillFortOption hillFort_chooseOption(MoveContext context, HillFortOption[] options, Card gained);
+    public abstract StrongholdOption stronghold_chooseOption(MoveContext context, StrongholdOption[] options);
+    public abstract Card oldMap_cardToDiscard(MoveContext context);
+    public abstract Card sunkenTreasure_cardToGain(MoveContext context, Card[] validActions);
+    public abstract TownCrierOption townCrier_chooseOption(MoveContext context, TownCrierOption[] options);
+    public abstract BlacksmithOption blacksmith_chooseOption(MoveContext context, BlacksmithOption[] options);
+    public abstract Card miller_cardToPutInHand(MoveContext context, Card[] topCards);
+    public abstract Card elder_cardToPlay(MoveContext context);
+    public abstract Card student_cardToTrash(MoveContext context);
+    public abstract Card conjurer_cardToGain(MoveContext context);
+    public abstract Card sorcerer_cardToName(MoveContext context);
+    public abstract Card lich_cardToGainFromTrash(MoveContext context, Card[] candidates);
+
+    // Allies Landscape Cards (23 Allies)
+    public abstract Card architectsGuild_cardToGain(MoveContext context, Card gainedCard);
+    public abstract BandOfNomadsOption bandOfNomads_chooseOption(MoveContext context, Card gainedCard);
+    public abstract Card caveDwellers_cardToDiscard(MoveContext context);
+    public abstract boolean circleOfWitches_shouldSpendFavors(MoveContext context);
+    public abstract boolean cityState_shouldPlay(MoveContext context, Card gainedAction);
+    public abstract Card[] coastalHaven_cardsToKeep(MoveContext context, int maxKeep);
+    public abstract Card craftersGuild_cardToGain(MoveContext context);
+    public abstract boolean desertGuides_shouldSpendFavor(MoveContext context);
+    public abstract Card familyOfInventors_pileToReduce(MoveContext context, Card[] validPiles);
+    public abstract boolean fellowshipOfScribes_shouldSpendFavor(MoveContext context);
+    public abstract boolean forestDwellers_shouldSpendFavor(MoveContext context);
+    public abstract Card[] forestDwellers_cardsToDiscard(MoveContext context, Card[] topCards);
+    public abstract boolean gangOfPickpockets_shouldSpendFavor(MoveContext context);
+    public abstract boolean islandFolk_shouldSpendFavors(MoveContext context);
+    public abstract Card marketTowns_cardToPlay(MoveContext context);
+    public abstract boolean mountainFolk_shouldSpendFavors(MoveContext context);
+    public abstract Card[] orderOfAstrologers_cardsForTop(MoveContext context, Card[] cards, int maxCards);
+    public abstract Card[] orderOfMasons_cardsToDiscard(MoveContext context, Card[] cards, int maxCards);
+    public abstract Card[] peacefulCult_cardsToTrash(MoveContext context, int maxTrash);
+    public abstract boolean trappersLodge_shouldTopdeck(MoveContext context, Card gainedCard);
+    public abstract Card woodworkersGuild_cardToTrash(MoveContext context);
+    public abstract Card woodworkersGuild_cardToGain(MoveContext context);
+
+    // Plunder Option Enums
+    public static enum CabinBoyOption { AddGold, TrashForDuration }
+    public static enum GondolaOption { Now, NextTurn }
+    public static enum AmphoraOption { Now, NextTurn }
+    public static enum QuartermasterOption { GainAndSetAside, TakeToHand }
+    public static enum OrbOption { PlayFromDiscard, BuyAndGold }
+    public static enum ScroungeOption { TrashCard, GainEstate }
+    public static enum FatedOption { Top, Bottom, Shuffle }
+
+    // Rising Sun Option Enums
+    public static enum KitsuneOption { AddActions, AddGold, CurseAttack, GainSilver }
+    public static enum SicknessOption { GainCurseOnDeck, DiscardThree }
+
+    // Plunder Kingdom Cards
+    public abstract CabinBoyOption cabinBoy_chooseOption(MoveContext context, CabinBoyOption[] options);
+    public abstract Card cabinBoy_cardToGain(MoveContext context);
+    public abstract Card[] cage_cardsToSetAside(MoveContext context);
+    public abstract Card crucible_cardToTrash(MoveContext context);
+    public abstract Card[] cutthroat_attack_cardsToDiscard(MoveContext context, int numToDiscard);
+    public abstract Card enlarge_cardToTrash(MoveContext context);
+    public abstract Card enlarge_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion);
+    public abstract Card figurine_cardToDiscard(MoveContext context);
+    public abstract Card firstMate_cardToPlay(MoveContext context);
+    public abstract Card fortuneHunter_cardToPlay(MoveContext context, Card[] treasures);
+    public abstract Card[] frigate_cardsToDiscard(MoveContext context, int numToDiscard);
+    public abstract GondolaOption gondola_chooseOption(MoveContext context, GondolaOption[] options);
+    public abstract Card gondola_actionToPlay(MoveContext context);
+    public abstract Card[] grotto_cardsToSetAside(MoveContext context);
+    public abstract Card kingsCache_cardToPlay(MoveContext context);
+    public abstract Card[] mapmaker_cardsToKeep(MoveContext context, Card[] topCards);
+    public abstract boolean mapmaker_shouldPlay(MoveContext context);
+    public abstract Card maroon_cardToTrash(MoveContext context);
+    public abstract boolean miningRoad_shouldPlayTreasure(MoveContext context, Card treasure);
+    public abstract Card pickaxe_cardToTrash(MoveContext context);
+    public abstract Card pilgrim_cardToPutOnDeck(MoveContext context);
+    public abstract QuartermasterOption quartermaster_chooseOption(MoveContext context, QuartermasterOption[] options);
+    public abstract Card quartermaster_cardToGain(MoveContext context);
+    public abstract Card quartermaster_cardToTake(MoveContext context, Card[] setAside);
+    public abstract Card rope_cardToTrash(MoveContext context);
+    public abstract Card[] secludedShrine_cardsToTrash(MoveContext context);
+    public abstract Card shaman_cardToTrash(MoveContext context);
+    public abstract Card shaman_cardToGainFromTrash(MoveContext context, Card[] candidates);
+    public abstract Card silverMine_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion);
+    public abstract Card siren_actionToTrash(MoveContext context);
+    public abstract boolean stowaway_shouldPlay(MoveContext context);
+    public abstract Card tools_cardToGain(MoveContext context, Card[] inPlayCards);
+    public abstract boolean trickster_shouldSetAside(MoveContext context, Card treasure);
+
+    // Plunder Loot Cards
+    public abstract AmphoraOption amphora_chooseOption(MoveContext context, AmphoraOption[] options);
+    public abstract Card hammer_cardToGain(MoveContext context);
+    public abstract boolean insignia_shouldTopdeck(MoveContext context, Card gainedCard);
+    public abstract OrbOption orb_chooseOption(MoveContext context, OrbOption[] options);
+    public abstract Card orb_cardToPlay(MoveContext context, Card[] discardCards);
+    public abstract Card prizeGoat_cardToTrash(MoveContext context);
+    public abstract Card puzzleBox_cardToSetAside(MoveContext context);
+    public abstract Card[] sextant_cardsToDiscard(MoveContext context, Card[] topCards);
+    public abstract Card spellScroll_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion);
+    public abstract boolean spellScroll_shouldPlay(MoveContext context, Card gained);
+    public abstract Card staff_actionToPlay(MoveContext context);
+    public abstract Card[] sword_attack_cardsToDiscard(MoveContext context, int numToDiscard);
+
+    // Plunder Traits
+    public abstract FatedOption fated_chooseOption(MoveContext context, Card fatedCard);
+    public abstract boolean friendly_shouldDiscardToGain(MoveContext context, Card friendlyCard);
+    public abstract Card inherited_startingCardToReplace(MoveContext context, Card inheritedCard);
+    public abstract Card inspiring_cardToPlay(MoveContext context);
+    public abstract Card[] patient_cardsToSetAside(MoveContext context, Card[] patientCards);
+    public abstract Card pious_cardToTrash(MoveContext context);
+    public abstract boolean shy_shouldDiscard(MoveContext context, Card shyCard);
+
+    // Plunder Events
+    public abstract Card[] avoid_cardsToDiscard(MoveContext context, Card[] cards);
+    public abstract Card bury_cardToBottomdeck(MoveContext context, Card[] discardCards);
+    public abstract Card[] foray_cardsToDiscard(MoveContext context);
+    public abstract Card invasion_attackToPlay(MoveContext context);
+    public abstract Card invasion_actionToGain(MoveContext context);
+    public abstract Card[] maelstrom_cardsToTrash(MoveContext context);
+    public abstract Card maelstrom_otherPlayerCardToTrash(MoveContext context);
+    public abstract Card peril_actionToTrash(MoveContext context);
+    public abstract Card prosper_treasureToGain(MoveContext context, Card[] remainingTreasures);
+    public abstract ScroungeOption scrounge_chooseOption(MoveContext context, ScroungeOption[] options);
+    public abstract Card scrounge_cardToTrash(MoveContext context);
+    public abstract Card scrounge_cardToGain(MoveContext context);
+
+    // Rising Sun Kingdom Cards
+    public abstract Card alley_cardToDiscard(MoveContext context);
+    public abstract Card change_cardToTrash(MoveContext context);
+    public abstract Card change_cardToGain(MoveContext context, int minCoinCost);
+    public abstract Card craftsman_cardToGain(MoveContext context);
+    public abstract boolean goldMine_shouldGainGold(MoveContext context);
+    public abstract KitsuneOption kitsune_chooseOption(MoveContext context, KitsuneOption[] options);
+    public abstract Card mountainShrine_cardToTrash(MoveContext context);
+    public abstract Card[] ninja_attack_cardsToDiscard(MoveContext context, int numToDiscard);
+    public abstract Card riceBroker_cardToTrash(MoveContext context);
+    public abstract Card[] riverShrine_cardsToTrash(MoveContext context);
+    public abstract Card riverShrine_cardToGain(MoveContext context);
+    public abstract Card[] rusticVillage_cardsToDiscard(MoveContext context);
+    public abstract Card[] samurai_attack_cardsToDiscard(MoveContext context, int numToDiscard);
+    public abstract boolean snakeWitch_shouldReturnForCurse(MoveContext context);
+    public abstract Card tanuki_cardToTrash(MoveContext context);
+    public abstract Card tanuki_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion);
+
+    // Rising Sun Prophecies
+    public abstract Card growth_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion);
+    public abstract Card kindEmperor_actionToGain(MoveContext context);
+    public abstract SicknessOption sickness_chooseOption(MoveContext context, SicknessOption[] options);
+    public abstract Card[] sickness_cardsToDiscard(MoveContext context);
+
+    // Rising Sun Events
+    public abstract Card amass_actionToGain(MoveContext context);
+    public abstract int asceticism_coinsToPay(MoveContext context, int maxPay);
+    public abstract Card[] asceticism_cardsToTrash(MoveContext context, int count);
+    public abstract Card continue_actionToGain(MoveContext context);
+    public abstract Card credit_cardToGain(MoveContext context);
+    public abstract Card gather_cardToGain(MoveContext context, int exactCost);
+    public abstract Card kintsugi_cardToTrash(MoveContext context);
+    public abstract Card kintsugi_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion);
+    public abstract Card practice_actionToPlay(MoveContext context);
+    public abstract Card receiveTribute_actionToGain(MoveContext context, Card[] validActions);
+    public abstract Card[] seaTrade_cardsToTrash(MoveContext context, int maxTrash);
 }

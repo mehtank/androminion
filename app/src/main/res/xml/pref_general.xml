@@ -19,12 +19,14 @@
         app:iconSpaceReserved="false"/>
     <ListPreference
         android:defaultValue="default"
+        android:dialogIcon="@drawable/ic_language"
         android:entries="@array/userlang_names"
         android:entryValues="@array/userlang_keys"
+        android:icon="@drawable/ic_language"
         android:key="userlang"
         android:summary="%s"
         android:title="@string/userlang_pref_title"
-        app:iconSpaceReserved="false"/>
+        app:iconSpaceReserved="true"/>
     <PreferenceCategory
         android:title="@string/faster_gameplay_pref_title"
         app:iconSpaceReserved="false">
@@ -78,6 +80,37 @@
             android:defaultValue="false"
             android:key="gamevibeon"
             android:title="@string/gamevibeon_pref_title"
+            app:iconSpaceReserved="false"/>
+    </PreferenceCategory>
+    <PreferenceCategory
+        android:title="@string/multiplayer_server_pref_title"
+        app:iconSpaceReserved="false">
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="enable_multiplayer"
+            android:summary="@string/enable_multiplayer_pref_summary"
+            android:title="@string/enable_multiplayer_pref_title"
+            app:iconSpaceReserved="false"/>
+        <EditTextPreference
+            android:defaultValue="1251"
+            android:dialogTitle="@string/server_port_pref_title"
+            android:inputType="number"
+            android:key="server_port"
+            android:summary="@string/server_port_pref_summary"
+            android:title="@string/server_port_pref_title"
+            app:iconSpaceReserved="false"/>
+        <EditTextPreference
+            android:defaultValue="2255"
+            android:dialogTitle="@string/remote_base_port_pref_title"
+            android:inputType="number"
+            android:key="remote_base_port"
+            android:summary="@string/remote_base_port_pref_summary"
+            android:title="@string/remote_base_port_pref_title"
+            app:iconSpaceReserved="false"/>
+        <Preference
+            android:key="server_address_info"
+            android:selectable="false"
+            android:title="@string/server_address_pref_title"
             app:iconSpaceReserved="false"/>
     </PreferenceCategory>
 

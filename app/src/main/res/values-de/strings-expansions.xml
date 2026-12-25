@@ -7,15 +7,25 @@
 	<string name="Intrigue">Die Intrige</string>
 	<string name="Intrigue2E">Die Intrige 2</string>
 	<string name="Seaside">Seaside</string>
+	<string name="Seaside2E">Seaside 2</string>
 	<string name="Alchemy">Die Alchemisten</string>
 	<string name="Prosperity">Blütezeit</string>
+	<string name="Prosperity2E">Blütezeit 2</string>
 	<string name="Cornucopia">Reiche Ernte</string>
+	<string name="Cornucopia2E">Reiche Ernte 2</string>
 	<string name="Hinterlands">Hinterland</string>
+	<string name="Hinterlands2E">Hinterland 2</string>
 	<string name="DarkAges">Dark Ages</string>
 	<string name="Guilds">Die Gilden</string>
+	<string name="Guilds2E">Die Gilden 2</string>
 	<string name="Adventures">Abenteuer</string>
 	<string name="Empires">Empires</string>
 	<string name="Nocturne">Nachtmusik</string>
 	<string name="Renaissance">Renaissance</string>
+	<string name="Menagerie">Menagerie</string>
+	<string name="Allies">Verbündete</string>
 	<string name="Promo">Promo</string>
+
+    <string name="Plunder">Plünderer</string>
+    <string name="RisingSun">Rising Sun</string>
 </resources>

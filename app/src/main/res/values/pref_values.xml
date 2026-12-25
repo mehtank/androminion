@@ -10,6 +10,31 @@
         <item>Intrigue2E</item>
         <item>IntrigueAll</item>
     </string-array>
+    <string-array name="pref_seaside_edition_keys" tools:ignore="MissingTranslation">
+        <item>Seaside</item>
+        <item>Seaside2E</item>
+        <item>SeasideAll</item>
+    </string-array>
+    <string-array name="pref_prosperity_edition_keys" tools:ignore="MissingTranslation">
+        <item>Prosperity</item>
+        <item>Prosperity2E</item>
+        <item>ProsperityAll</item>
+    </string-array>
+    <string-array name="pref_cornucopia_edition_keys" tools:ignore="MissingTranslation">
+        <item>Cornucopia</item>
+        <item>Cornucopia2E</item>
+        <item>CornucopiaAll</item>
+    </string-array>
+    <string-array name="pref_hinterlands_edition_keys" tools:ignore="MissingTranslation">
+        <item>Hinterlands</item>
+        <item>Hinterlands2E</item>
+        <item>HinterlandsAll</item>
+    </string-array>
+    <string-array name="pref_guilds_edition_keys" tools:ignore="MissingTranslation">
+        <item>Guilds</item>
+        <item>Guilds2E</item>
+        <item>GuildsAll</item>
+    </string-array>
     <string-array name="pref_errata_possessor_tokens_keys" tools:ignore="MissingTranslation">
         <item>None</item>
         <item>All</item>

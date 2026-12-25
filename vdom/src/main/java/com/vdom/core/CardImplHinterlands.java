@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.vdom.api.Card;
 import com.vdom.core.Player.SpiceMerchantOption;
+import com.vdom.core.Player.WeaverOption;
 
 public class CardImplHinterlands extends CardImpl {
 	private static final long serialVersionUID = 1L;
@@ -73,10 +74,52 @@ public class CardImplHinterlands extends CardImpl {
         case Trader:
             trader(context, currentPlayer);
             break;
+        case Berserker:
+            berserker(game, context, currentPlayer);
+            break;
+        case Cauldron:
+            cauldron(game, context, currentPlayer);
+            break;
+        case GuardDog:
+            guardDog(game, context, currentPlayer, playContext);
+            break;
+        case Souk:
+            context.addCoins(7, this, playContext);
+            context.addCoins(-currentPlayer.hand.size());
+            break;
+        case Weaver:
+            weaver(context, currentPlayer);
+            break;
+        case Wheelwright:
+            wheelwright(context, currentPlayer);
+            break;
+        case WitchsHut:
+            witchsHut(game, context, currentPlayer);
+            break;
 		default:
 			break;
 		}
 	}
+
+	@Override
+    public void isTrashed(MoveContext context) {
+        super.isTrashed(context);
+        switch (this.getKind()) {
+            case Nomads:
+                context.addCoins(2);
+                break;
+            case Trail:
+                if (context.player.controlPlayer.trail_shouldPlay(context)) {
+                    boolean removed = context.game.trashPile.remove(this) || context.game.possessedTrashPile.remove(this);
+                    if (removed) {
+                        this.play(context.game, context, false, false, false);
+                    }
+                }
+                break;
+            default:
+                break;
+        }
+    }
 	
 	@Override
     public void isBuying(MoveContext context) {
@@ -757,6 +800,138 @@ public class CardImplHinterlands extends CardImpl {
                     break;
                 }
             }
+        }
+    }
+
+    private void berserker(Game game, MoveContext context, Player currentPlayer) {
+        int maxCost = this.getCost(context) - 1;
+        if (maxCost >= 0) {
+            boolean validAvailable = false;
+            for (Card c : context.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true)) {
+                if (Cards.isSupplyCard(c) && c.getCost(context) <= maxCost && c.getDebtCost(context) == 0 && !c.costPotion() && context.isCardOnTop(c)) {
+                    validAvailable = true;
+                    break;
+                }
+            }
+            if (validAvailable) {
+                Card toGain = currentPlayer.controlPlayer.berserker_cardToObtain(context, maxCost);
+                if (toGain != null) {
+                    if (Cards.isSupplyCard(toGain) && toGain.getCost(context) <= maxCost && toGain.getDebtCost(context) == 0 && !toGain.costPotion() && context.isCardOnTop(toGain)) {
+                        currentPlayer.gainNewCard(toGain, this, context);
+                    } else {
+                        Util.playerError(currentPlayer, "Berserker card to obtain error, ignoring.");
+                    }
+                }
+            }
+        }
+        for (Player player : game.getPlayersInTurnOrder()) {
+            if (player != currentPlayer && !Util.isDefendedFromAttack(game, player, this)) {
+                player.attacked(this, context);
+                MoveContext playerContext = new MoveContext(game, player);
+                playerContext.attackedPlayer = player;
+                int keepCardCount = 3;
+                if (player.hand.size() > keepCardCount) {
+                    Card[] cardsToKeep = player.controlPlayer.berserker_attack_cardsToKeep(playerContext);
+                    player.discardRemainingCardsFromHand(playerContext, cardsToKeep, this, keepCardCount);
+                }
+            }
+        }
+    }
+
+    private void cauldron(Game game, MoveContext context, Player currentPlayer) {
+        context.cauldronsPlayed++;
+        for (Player targetPlayer : game.getPlayersInTurnOrder()) {
+            if (targetPlayer != currentPlayer && !Util.isDefendedFromAttack(game, targetPlayer, this)) {
+                targetPlayer.attacked(this, context);
+                context.cauldronTargets.add(targetPlayer);
+            }
+        }
+    }
+
+    private void guardDog(Game game, MoveContext context, Player currentPlayer, PlayContext playContext) {
+        if (currentPlayer.hand.size() <= 5) {
+            game.drawToHand(context, this, 2, playContext);
+            game.drawToHand(context, this, 1, playContext);
+        }
+    }
+
+    private void weaver(MoveContext context, Player currentPlayer) {
+        WeaverOption option = currentPlayer.controlPlayer.weaver_chooseOption(context);
+        if (option == WeaverOption.GainCard) {
+            Card cardToGain = currentPlayer.controlPlayer.weaver_cardToObtain(context);
+            if (cardToGain != null) {
+                if (Cards.isSupplyCard(cardToGain) && cardToGain.getCost(context) <= 4 && cardToGain.getDebtCost(context) == 0
+                        && !cardToGain.costPotion() && context.isCardOnTop(cardToGain)) {
+                    currentPlayer.gainNewCard(cardToGain, this, context);
+                } else {
+                    Util.playerError(currentPlayer, "Weaver card to obtain error, ignoring.");
+                }
+            }
+        } else {
+            currentPlayer.gainNewCard(Cards.silver, this, context);
+            currentPlayer.gainNewCard(Cards.silver, this, context);
+        }
+    }
+
+    private void wheelwright(MoveContext context, Player currentPlayer) {
+        if (currentPlayer.hand.size() == 0) {
+            return;
+        }
+        Card toDiscard = currentPlayer.controlPlayer.wheelwright_cardToDiscard(context);
+        if (toDiscard != null && currentPlayer.hand.contains(toDiscard)) {
+            int maxCost = toDiscard.getCost(context);
+            int maxDebt = toDiscard.getDebtCost(context);
+            boolean potion = toDiscard.costPotion();
+            Card actual = currentPlayer.hand.remove(currentPlayer.hand.indexOf(toDiscard));
+            currentPlayer.discard(actual, this, context);
+
+            boolean validAvailable = false;
+            for (Card c : context.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true)) {
+                if (Cards.isSupplyCard(c) && c.is(Type.Action, currentPlayer) && c.getCost(context) <= maxCost
+                        && c.getDebtCost(context) <= maxDebt && (!c.costPotion() || potion) && context.isCardOnTop(c)) {
+                    validAvailable = true;
+                    break;
+                }
+            }
+            if (validAvailable) {
+                Card toGain = currentPlayer.controlPlayer.wheelwright_cardToObtain(context, maxCost, maxDebt, potion);
+                if (toGain != null) {
+                    if (Cards.isSupplyCard(toGain) && toGain.is(Type.Action, currentPlayer) && toGain.getCost(context) <= maxCost
+                            && toGain.getDebtCost(context) <= maxDebt && (!toGain.costPotion() || potion) && context.isCardOnTop(toGain)) {
+                        currentPlayer.gainNewCard(toGain, this, context);
+                    } else {
+                        Util.playerError(currentPlayer, "Wheelwright card to obtain error, ignoring.");
+                    }
+                }
+            }
+        }
+    }
+
+    private void witchsHut(Game game, MoveContext context, Player currentPlayer) {
+        if (currentPlayer.hand.size() == 0) {
+            return;
+        }
+        Card[] cardsToDiscard;
+        if (currentPlayer.hand.size() <= 2) {
+            cardsToDiscard = currentPlayer.hand.toArray();
+        } else {
+            cardsToDiscard = currentPlayer.controlPlayer.witchsHut_cardsToDiscard(context);
+            if (cardsToDiscard == null || cardsToDiscard.length != 2 || !Util.areCardsInHand(cardsToDiscard, context)) {
+                Util.playerError(currentPlayer, "Witch's Hut discard error, discarding first 2 cards.");
+                cardsToDiscard = new Card[] { currentPlayer.hand.get(0), currentPlayer.hand.get(1) };
+            }
+        }
+        boolean bothActions = cardsToDiscard.length == 2;
+        for (Card c : cardsToDiscard) {
+            currentPlayer.hand.remove(c);
+            currentPlayer.reveal(c, this, context);
+            if (!c.is(Type.Action, currentPlayer)) {
+                bothActions = false;
+            }
+            currentPlayer.discard(c, this, context);
+        }
+        if (bothActions) {
+            witchFamiliar(game, context, currentPlayer);
         }
     }
 }

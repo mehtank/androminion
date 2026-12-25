@@ -353,4 +353,32 @@
 	]]>
     </string>
 	
+    <string name="server_config_menu">Servidor Multijugador</string>
+    <string name="server_info_menu">Información del Servidor</string>
+    <string name="server_status_running">En ejecución en %1$s:%2$d</string>
+    <string name="server_status_stopped">Detenido (puerto configurado: %1$d)</string>
+    <string name="server_local_ip">IP local (Wi-Fi/LAN):</string>
+    <string name="server_port_label">Puerto del servidor (1024–65535):</string>
+    <string name="server_base_port_label">Puerto base para puestos de jugador:</string>
+    <string name="server_enable_hosting">Permitir jugadores humanos (Puestos 2–6)</string>
+    <string name="server_start_restart">Guardar e iniciar servidor</string>
+    <string name="server_stop">Detener servidor</string>
+    <string name="server_invalid_port">Puerto no válido (debe estar entre 1024 y 65535)</string>
+    <string name="server_started_toast">Servidor activo en %1$s:%2$d</string>
+    <string name="server_stopped_toast">Servidor detenido</string>
+    <string name="server_host_banner">Anfitrión LAN: %1$s:%2$d (Puerto %2$d)</string>
+    <string name="server_waiting_players">¡Multijugador alojado en %1$s:%2$d — otros pueden unirse mediante Unirse a un Juego!</string>
+    <string name="status_favor_tokens">Favores: %1$s</string>
+    <string name="game_type_custom">Seleccionar cartas</string>
+    <string name="custom_choose_cards">Elegir cartas…</string>
+    <string name="custom_clear_cards">Limpiar</string>
+    <string name="custom_fill_random">Rellenar al azar hasta 10 cartas</string>
+    <string name="custom_search_hint">Buscar carta…</string>
+    <string name="custom_selected_summary">Seleccionadas (%1$d/10 de reino): %2$s</string>
+    <string name="custom_none_selected">Aún no hay cartas seleccionadas (toca Elegir cartas…)</string>
+    <string name="custom_max_kingdom_toast">Máximo 10 cartas de reino seleccionadas</string>
+    <string name="custom_dialog_title">Seleccionar cartas (%1$d/10)</string>
+    <string name="way_of_the_mouse_card">Carta de Camino del Ratón</string>
+	<string name="token_sun">Fichas de Sol</string>
+	<string name="token_sun_active">Activa</string>
 </resources>

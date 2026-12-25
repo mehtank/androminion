@@ -106,6 +106,9 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 	ToggleButton mRandomNocturne;
 	ToggleButton mRandomRenaissance;
 	ToggleButton mRandomMenagerie;
+	ToggleButton mRandomAllies;
+	ToggleButton mRandomPlunder;
+	ToggleButton mRandomRisingSun;
 	Map<Expansion, ToggleButton> completeSets;
 	ToggleButton mRandomPromo;
 	Spinner mRandomLimitExpansionsSpinner;
@@ -122,21 +125,30 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 	Spinner mPlayer5;
 	Spinner mPlayer6;
 
+	private static final String CUSTOM_SELECTED_CARDS_PREF = "customSelectedCards";
+
 	Button mStartGame;
+	TextView mMultiplayerHostInfo;
+	LinearLayout mCustomCardsLayout;
+	TextView mCustomCardsSummary;
+	Button mChooseCustomCardsButton;
+	Button mClearCustomCardsButton;
+	CheckBox mFillRemainingRandomCheckbox;
 
 	// Options & Co
 	SharedPreferences mPrefs;
-	boolean mMultiplayer = false;
+	boolean mMultiplayer = true;
 	String[] mLastCards;
 	String[] mDruidBoons;
 	String[] mCardsPassOnStartup;
+	java.util.LinkedHashSet<String> mCustomSelectedCards = new java.util.LinkedHashSet<String>();
 
 	// TODO: find a better solution for these
 	static final String HUMANPLAYER = "Human Player";
-	static final String[] PLAYERTYPES = { HUMANPLAYER, "Drew (AI)", "Earl (AI)", "Mary (AI)", "Chuck (AI)", "Sarah (AI)", "Patrick (AI)", Player.RANDOM_AI, };
+	static final String[] PLAYERTYPES = { HUMANPLAYER, "Grandmaster (AI)", "Drew (AI)", "Earl (AI)", "Mary (AI)", "Chuck (AI)", "Sarah (AI)", "Patrick (AI)", Player.RANDOM_AI, };
 
 	enum TypeOptions {
-		RANDOM, PRESET, LAST, SPECIFIED
+		RANDOM, PRESET, LAST, CUSTOM, SPECIFIED
 	};
 
 	TypeOptions mGameType;
@@ -206,6 +218,11 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 		mRandomExpansionsAllocationSpinner = (Spinner) mView.findViewById(R.id.spinnerRandomExpansionsAllocation);
 		
 		mGameCards = (TextView) mView.findViewById(R.id.gameCards);
+		mCustomCardsLayout = (LinearLayout) mView.findViewById(R.id.linearLayoutCustomCards);
+		mCustomCardsSummary = (TextView) mView.findViewById(R.id.txtCustomCardsSummary);
+		mChooseCustomCardsButton = (Button) mView.findViewById(R.id.butChooseCustomCards);
+		mClearCustomCardsButton = (Button) mView.findViewById(R.id.butClearCustomCards);
+		mFillRemainingRandomCheckbox = (CheckBox) mView.findViewById(R.id.checkboxFillRemainingRandom);
 
 		mRandomPlayersCheckbox = (CheckBox) mView.findViewById(R.id.checkboxRandomPlayers);
 		mRandomPlayersLayout = (LinearLayout) mView.findViewById(R.id.linearLayoutRandomPlayers);
@@ -222,22 +239,33 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 
 		// Init prefs
 		mPrefs = PreferenceManager.getDefaultSharedPreferences(getActivity());
+		loadCustomSelectedCards();
+		mChooseCustomCardsButton.setOnClickListener(v -> showCustomCardPickerDialog());
+		mClearCustomCardsButton.setOnClickListener(v -> {
+			mCustomSelectedCards.clear();
+			saveCustomSelectedCards();
+			updateCustomCardsSummary();
+		});
+		updateCustomCardsSummary();
 
 		completeSets = new HashMap<Expansion, ToggleButton>();
 		completeSets.put(getBaseEdition(), mRandomBase = (ToggleButton) mView.findViewById(R.id.toggleButtonBaseSet));
 		completeSets.put(getIntrigueEdition(), mRandomIntrigue = (ToggleButton) mView.findViewById(R.id.toggleButtonIntrigue));
-		completeSets.put(Expansion.Seaside, mRandomSeaside = (ToggleButton) mView.findViewById(R.id.toggleButtonSeaside));
+		completeSets.put(getSeasideEdition(), mRandomSeaside = (ToggleButton) mView.findViewById(R.id.toggleButtonSeaside));
 		completeSets.put(Expansion.Alchemy, mRandomAlchemy = (ToggleButton) mView.findViewById(R.id.toggleButtonAlchemy));
-		completeSets.put(Expansion.Prosperity, mRandomProsperity = (ToggleButton) mView.findViewById(R.id.toggleButtonProsperity));
-		completeSets.put(Expansion.Cornucopia, mRandomCornucopia = (ToggleButton) mView.findViewById(R.id.toggleButtonCornucopia));
-		completeSets.put(Expansion.Hinterlands, mRandomHinterlands = (ToggleButton) mView.findViewById(R.id.toggleButtonHinterlands));
+		completeSets.put(getProsperityEdition(), mRandomProsperity = (ToggleButton) mView.findViewById(R.id.toggleButtonProsperity));
+		completeSets.put(getCornucopiaEdition(), mRandomCornucopia = (ToggleButton) mView.findViewById(R.id.toggleButtonCornucopia));
+		completeSets.put(getHinterlandsEdition(), mRandomHinterlands = (ToggleButton) mView.findViewById(R.id.toggleButtonHinterlands));
 		completeSets.put(Expansion.DarkAges, mRandomDarkAges = (ToggleButton) mView.findViewById(R.id.toggleButtonDarkAges));
-		completeSets.put(Expansion.Guilds, mRandomGuilds = (ToggleButton) mView.findViewById(R.id.toggleButtonGuilds));
+		completeSets.put(getGuildsEdition(), mRandomGuilds = (ToggleButton) mView.findViewById(R.id.toggleButtonGuilds));
 		completeSets.put(Expansion.Adventures, mRandomAdventures = (ToggleButton) mView.findViewById(R.id.toggleButtonAdventures));
 		completeSets.put(Expansion.Empires, mRandomEmpires = (ToggleButton) mView.findViewById(R.id.toggleButtonEmpires));
 		completeSets.put(Expansion.Nocturne, mRandomNocturne = (ToggleButton) mView.findViewById(R.id.toggleButtonNocturne));
 		completeSets.put(Expansion.Renaissance, mRandomRenaissance = (ToggleButton) mView.findViewById(R.id.toggleButtonRenaissance));
 		completeSets.put(Expansion.Menagerie, mRandomMenagerie = (ToggleButton) mView.findViewById(R.id.toggleButtonMenagerie));
+		completeSets.put(Expansion.Allies, mRandomAllies = (ToggleButton) mView.findViewById(R.id.toggleButtonAllies));
+		completeSets.put(Expansion.Plunder, mRandomPlunder = (ToggleButton) mView.findViewById(R.id.toggleButtonPlunder));
+		completeSets.put(Expansion.RisingSun, mRandomRisingSun = (ToggleButton) mView.findViewById(R.id.toggleButtonRisingSun));
 		mRandomPromo = (ToggleButton) mView.findViewById(R.id.toggleButtonPromo);
 
 		mPlayer2 = (Spinner) mView.findViewById(R.id.spPlayer2);
@@ -258,6 +286,7 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 		ArrayList<String> cardspinnerlist = new ArrayList<String>();
 		cardspinnerlist.add(getResources().getString(R.string.game_type_random));
 		cardspinnerlist.add(getResources().getString(R.string.game_type_preset));
+		cardspinnerlist.add(getResources().getString(R.string.game_type_custom));
 		if (mLastCards != null) {
 			cardspinnerlist.add(getResources().getString(R.string.game_type_last));
 		}
@@ -266,7 +295,11 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 			mCardsPassOnStartup = getArguments().getStringArray("cards");
 			mGameType = TypeOptions.SPECIFIED;
 		} else {
-			mGameType = TypeOptions.valueOf(mPrefs.getString("gameType", TypeOptions.PRESET.name()));
+			try {
+				mGameType = TypeOptions.valueOf(mPrefs.getString("gameType", TypeOptions.PRESET.name()));
+			} catch (IllegalArgumentException ex) {
+				mGameType = TypeOptions.PRESET;
+			}
 		}
 
 		ArrayAdapter<String> cardsetAdapter = createArrayAdapter(cardspinnerlist);
@@ -279,6 +312,9 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 			break;
 		case PRESET:
 			mCardsetSpinner.setSelection(cardspinnerlist.indexOf(getResources().getString(R.string.game_type_preset)));
+			break;
+		case CUSTOM:
+			mCardsetSpinner.setSelection(cardspinnerlist.indexOf(getResources().getString(R.string.game_type_custom)));
 			break;
 		case LAST:
 			mCardsetSpinner.setSelection(cardspinnerlist.indexOf(getResources().getString(R.string.game_type_last)));
@@ -308,6 +344,56 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 			break;
 		case Intrigue2E:
 			blackListedExpansions.add(Expansion.Intrigue);
+			break;
+		default:
+			break;
+		}
+		switch (getSeasideEdition()) {
+		case Seaside:
+			blackListedExpansions.add(Expansion.Seaside2E);
+			break;
+		case Seaside2E:
+			blackListedExpansions.add(Expansion.Seaside);
+			break;
+		default:
+			break;
+		}
+		switch (getProsperityEdition()) {
+		case Prosperity:
+			blackListedExpansions.add(Expansion.Prosperity2E);
+			break;
+		case Prosperity2E:
+			blackListedExpansions.add(Expansion.Prosperity);
+			break;
+		default:
+			break;
+		}
+		switch (getCornucopiaEdition()) {
+		case Cornucopia:
+			blackListedExpansions.add(Expansion.Cornucopia2E);
+			break;
+		case Cornucopia2E:
+			blackListedExpansions.add(Expansion.Cornucopia);
+			break;
+		default:
+			break;
+		}
+		switch (getHinterlandsEdition()) {
+		case Hinterlands:
+			blackListedExpansions.add(Expansion.Hinterlands2E);
+			break;
+		case Hinterlands2E:
+			blackListedExpansions.add(Expansion.Hinterlands);
+			break;
+		default:
+			break;
+		}
+		switch (getGuildsEdition()) {
+		case Guilds:
+			blackListedExpansions.add(Expansion.Guilds2E);
+			break;
+		case Guilds2E:
+			blackListedExpansions.add(Expansion.Guilds);
 			break;
 		default:
 			break;
@@ -531,6 +617,8 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 		initListeners();
 
 		// Fill player spinners
+		mMultiplayer = mPrefs.getBoolean("enable_multiplayer", true);
+		mMultiplayerHostInfo = (TextView) mView.findViewById(R.id.txtMultiplayerHostInfo);
 		ArrayList<String> players = new ArrayList<String>(PLAYERTYPES.length + 1);
 		for (String s : PLAYERTYPES) {
 			players.add(s);
@@ -572,18 +660,74 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 		mPlayer6.setAdapter(adapter);
 		mPlayer6.setSelection(adapter.getPosition(mPrefs.getString("gamePref6", getString(R.string.none_game_start))));
 
+		OnItemSelectedListener mpBannerListener = new OnItemSelectedListener() {
+			@Override
+			public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+				updateMultiplayerBanner();
+			}
+			@Override
+			public void onNothingSelected(AdapterView<?> parent) {
+				updateMultiplayerBanner();
+			}
+		};
+		mPlayer2.setOnItemSelectedListener(mpBannerListener);
+		mPlayer3.setOnItemSelectedListener(mpBannerListener);
+		mPlayer4.setOnItemSelectedListener(mpBannerListener);
+		mPlayer5.setOnItemSelectedListener(mpBannerListener);
+		mPlayer6.setOnItemSelectedListener(mpBannerListener);
+
 		updateVisibility();
 		updatePlayersVisibility();
+		updateMultiplayerBanner();
 
 		return mView;
 	}
 
+	private void updateMultiplayerBanner() {
+		if (mMultiplayerHostInfo == null || getContext() == null) return;
+		boolean hasRemoteHuman = !mRandomPlayersCheckbox.isChecked() && (
+				HUMANPLAYER.equals(mPlayer2.getSelectedItem())
+				|| HUMANPLAYER.equals(mPlayer3.getSelectedItem())
+				|| HUMANPLAYER.equals(mPlayer4.getSelectedItem())
+				|| HUMANPLAYER.equals(mPlayer5.getSelectedItem())
+				|| HUMANPLAYER.equals(mPlayer6.getSelectedItem()));
+		if (mMultiplayer && hasRemoteHuman) {
+			String ip = com.mehtank.androminion.server.DominionServer.getLocalIpAddressStatic();
+			if (ip == null) ip = "localhost";
+			int port = com.mehtank.androminion.server.DominionServer.getConfiguredPort(getContext());
+			mMultiplayerHostInfo.setText(getString(R.string.server_host_banner, ip, port));
+			mMultiplayerHostInfo.setVisibility(View.VISIBLE);
+		} else {
+			mMultiplayerHostInfo.setVisibility(View.GONE);
+		}
+	}
+
 	private Expansion getBaseEdition() {
-		return Expansion.valueOf(mPrefs.getString("base_set_edition", "Base2E"));
+		return Expansion.valueOf(mPrefs.getString("base_set_edition", "BaseAll"));
 	}
 
 	private Expansion getIntrigueEdition() {
-		return Expansion.valueOf(mPrefs.getString("intrigue_edition", "Intrigue2E"));
+		return Expansion.valueOf(mPrefs.getString("intrigue_edition", "IntrigueAll"));
+	}
+
+	private Expansion getSeasideEdition() {
+		return Expansion.valueOf(mPrefs.getString("seaside_edition", "SeasideAll"));
+	}
+
+	private Expansion getProsperityEdition() {
+		return Expansion.valueOf(mPrefs.getString("prosperity_edition", "ProsperityAll"));
+	}
+
+	private Expansion getCornucopiaEdition() {
+		return Expansion.valueOf(mPrefs.getString("cornucopia_edition", "CornucopiaAll"));
+	}
+
+	private Expansion getHinterlandsEdition() {
+		return Expansion.valueOf(mPrefs.getString("hinterlands_edition", "HinterlandsAll"));
+	}
+
+	private Expansion getGuildsEdition() {
+		return Expansion.valueOf(mPrefs.getString("guilds_edition", "GuildsAll"));
 	}
 
 	private void initListeners() {
@@ -717,6 +861,11 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 		mPresetSpinner.setVisibility(presetVisibility);
 		mGameCards.setVisibility(presetVisibility);
 
+		int customVisibility = mGameType == TypeOptions.CUSTOM ? View.VISIBLE : View.GONE;
+		if (mCustomCardsLayout != null) {
+			mCustomCardsLayout.setVisibility(customVisibility);
+		}
+
 		int includeCardsVisibility = mGameType == TypeOptions.PRESET || mGameType == TypeOptions.RANDOM ? View.VISIBLE : View.GONE;
 		mPlatColonyLayout.setVisibility(includeCardsVisibility);
 		mSheltersLayout.setVisibility(includeCardsVisibility);
@@ -797,6 +946,41 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 					exclusions += "-" + Expansion.Intrigue + "-" + Expansion.IntrigueAll;
 				} else {
 					exclusions += "-" + Expansion.Intrigue + "-" + Expansion.Intrigue2E;
+				}
+				if (getSeasideEdition() == Expansion.Seaside) {
+					exclusions += "-" + Expansion.Seaside2E + "-" + Expansion.SeasideAll;
+				} else if (getSeasideEdition() == Expansion.Seaside2E) {
+					exclusions += "-" + Expansion.Seaside + "-" + Expansion.SeasideAll;
+				} else {
+					exclusions += "-" + Expansion.Seaside + "-" + Expansion.Seaside2E;
+				}
+				if (getProsperityEdition() == Expansion.Prosperity) {
+					exclusions += "-" + Expansion.Prosperity2E + "-" + Expansion.ProsperityAll;
+				} else if (getProsperityEdition() == Expansion.Prosperity2E) {
+					exclusions += "-" + Expansion.Prosperity + "-" + Expansion.ProsperityAll;
+				} else {
+					exclusions += "-" + Expansion.Prosperity + "-" + Expansion.Prosperity2E;
+				}
+				if (getCornucopiaEdition() == Expansion.Cornucopia) {
+					exclusions += "-" + Expansion.Cornucopia2E + "-" + Expansion.CornucopiaAll;
+				} else if (getCornucopiaEdition() == Expansion.Cornucopia2E) {
+					exclusions += "-" + Expansion.Cornucopia + "-" + Expansion.CornucopiaAll;
+				} else {
+					exclusions += "-" + Expansion.Cornucopia + "-" + Expansion.Cornucopia2E;
+				}
+				if (getHinterlandsEdition() == Expansion.Hinterlands) {
+					exclusions += "-" + Expansion.Hinterlands2E + "-" + Expansion.HinterlandsAll;
+				} else if (getHinterlandsEdition() == Expansion.Hinterlands2E) {
+					exclusions += "-" + Expansion.Hinterlands + "-" + Expansion.HinterlandsAll;
+				} else {
+					exclusions += "-" + Expansion.Hinterlands + "-" + Expansion.Hinterlands2E;
+				}
+				if (getGuildsEdition() == Expansion.Guilds) {
+					exclusions += "-" + Expansion.Guilds2E + "-" + Expansion.GuildsAll;
+				} else if (getGuildsEdition() == Expansion.Guilds2E) {
+					exclusions += "-" + Expansion.Guilds + "-" + Expansion.GuildsAll;
+				} else {
+					exclusions += "-" + Expansion.Guilds + "-" + Expansion.Guilds2E;
 				}
 				if (exclusions.length() > 0) {
 					strs.add("-randomexcludes" + exclusions);
@@ -893,6 +1077,13 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 
 			cardsSpecified = mLastCards;
 			druidBoonsSpecified = mDruidBoons;
+			strs.add("Random");
+			break;
+		case CUSTOM:
+			edit.putString("gameType", TypeOptions.CUSTOM.name());
+			saveCustomSelectedCards();
+			cardsSpecified = buildCustomCardLaunchList();
+			druidBoonsSpecified = null;
 			strs.add("Random");
 			break;
 		case SPECIFIED:
@@ -1074,16 +1265,287 @@ public class StartGameFragment extends Fragment implements OnClickListener, OnIt
 
 	@Override
 	public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
-		if (parent.getItemAtPosition(pos) == getResources().getString(R.string.game_type_random)) {
+		Object selected = parent.getItemAtPosition(pos);
+		if (getResources().getString(R.string.game_type_random).equals(selected)) {
 			mGameType = TypeOptions.RANDOM;
-		} else if (parent.getItemAtPosition(pos) == getResources().getString(R.string.game_type_preset)) {
+		} else if (getResources().getString(R.string.game_type_preset).equals(selected)) {
 			mGameType = TypeOptions.PRESET;
-		} else if (parent.getItemAtPosition(pos) == getResources().getString(R.string.game_type_last)) {
+		} else if (getResources().getString(R.string.game_type_custom).equals(selected)) {
+			mGameType = TypeOptions.CUSTOM;
+		} else if (getResources().getString(R.string.game_type_last).equals(selected)) {
 			mGameType = TypeOptions.LAST;
-		} else if (parent.getItemAtPosition(pos) == getResources().getString(R.string.game_type_specified)) {
+		} else if (getResources().getString(R.string.game_type_specified).equals(selected)) {
 			mGameType = TypeOptions.SPECIFIED;
 		}
 		updateVisibility();
+	}
+
+	private void loadCustomSelectedCards() {
+		mCustomSelectedCards.clear();
+		String saved = mPrefs.getString(CUSTOM_SELECTED_CARDS_PREF, "");
+		if (saved != null && !saved.isEmpty()) {
+			for (String s : saved.split(",")) {
+				String trimmed = s.trim();
+				if (!trimmed.isEmpty() && Cards.cardNameToCard.containsKey(trimmed)) {
+					mCustomSelectedCards.add(trimmed);
+				}
+			}
+		}
+	}
+
+	private void saveCustomSelectedCards() {
+		StringBuilder sb = new StringBuilder();
+		for (String s : mCustomSelectedCards) {
+			if (sb.length() > 0) sb.append(",");
+			sb.append(s);
+		}
+		mPrefs.edit().putString(CUSTOM_SELECTED_CARDS_PREF, sb.toString()).apply();
+	}
+
+	private boolean isSidewaysLandscape(com.vdom.api.Card c) {
+		return c != null && (c.is(com.vdom.core.Type.Event)
+				|| c.is(com.vdom.core.Type.Project)
+				|| c.is(com.vdom.core.Type.Landmark)
+				|| c.is(com.vdom.core.Type.Way)
+				|| c.is(com.vdom.core.Type.Ally)
+				|| c.is(com.vdom.core.Type.Trait)
+				|| c.is(com.vdom.core.Type.Prophecy));
+	}
+
+	private int countSelectedKingdomCards() {
+		int count = 0;
+		for (String name : mCustomSelectedCards) {
+			com.vdom.api.Card c = Cards.cardNameToCard.get(name);
+			if (c != null && !isSidewaysLandscape(c)) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	private void updateCustomCardsSummary() {
+		if (mCustomCardsSummary == null) return;
+		if (mCustomSelectedCards.isEmpty()) {
+			mCustomCardsSummary.setText(R.string.custom_none_selected);
+			return;
+		}
+		StringBuilder names = new StringBuilder();
+		for (String safeName : mCustomSelectedCards) {
+			com.vdom.api.Card c = Cards.cardNameToCard.get(safeName);
+			if (c != null) {
+				if (names.length() > 0) names.append(", ");
+				names.append(Strings.getCardName(c));
+			}
+		}
+		mCustomCardsSummary.setText(getString(R.string.custom_selected_summary, countSelectedKingdomCards(), names.toString()));
+	}
+
+	private String[] buildCustomCardLaunchList() {
+		ArrayList<String> result = new ArrayList<String>();
+		java.util.HashSet<com.vdom.api.Card> chosenKingdom = new java.util.HashSet<com.vdom.api.Card>();
+		for (String safeName : mCustomSelectedCards) {
+			com.vdom.api.Card c = Cards.cardNameToCard.get(safeName);
+			if (c != null) {
+				result.add(c.getSafeName());
+				if (!isSidewaysLandscape(c)) {
+					chosenKingdom.add(c);
+				}
+			}
+		}
+		boolean fillRandom = mFillRemainingRandomCheckbox == null || mFillRemainingRandomCheckbox.isChecked();
+		if (fillRandom && chosenKingdom.size() < 10) {
+			ArrayList<com.vdom.api.Card> pool = new ArrayList<com.vdom.api.Card>();
+			for (com.vdom.api.Card c : Cards.actionCards) {
+				if (!chosenKingdom.contains(c) && !isSidewaysLandscape(c)) {
+					pool.add(c);
+				}
+			}
+			java.util.Collections.shuffle(pool);
+			for (com.vdom.api.Card c : pool) {
+				if (chosenKingdom.size() >= 10) break;
+				chosenKingdom.add(c);
+				result.add(c.getSafeName());
+			}
+		}
+		return result.toArray(new String[0]);
+	}
+
+	private static class ExpansionCardGroup {
+		final String title;
+		final List<com.vdom.api.Card> allCards;
+		final List<com.vdom.api.Card> filteredCards = new ArrayList<com.vdom.api.Card>();
+		ExpansionCardGroup(String title, List<com.vdom.api.Card> cards) {
+			this.title = title;
+			this.allCards = cards;
+			this.filteredCards.addAll(cards);
+		}
+	}
+
+	private void showCustomCardPickerDialog() {
+		if (getActivity() == null) return;
+		final List<ExpansionCardGroup> allGroups = new ArrayList<ExpansionCardGroup>();
+
+		// Add every non-aggregate expansion as a collapsible submenu containing its kingdom + landscape cards
+		for (Expansion exp : Expansion.values()) {
+			if (exp.isAggregate()) continue;
+			java.util.LinkedHashSet<com.vdom.api.Card> cardsInExp = new java.util.LinkedHashSet<com.vdom.api.Card>();
+			cardsInExp.addAll(exp.getKingdomCards());
+			cardsInExp.addAll(exp.getEventCards());
+			cardsInExp.addAll(exp.getProjectCards());
+			cardsInExp.addAll(exp.getLandmarkCards());
+			cardsInExp.addAll(exp.getWayCards());
+			cardsInExp.addAll(exp.getTraitCards());
+			if (exp == Expansion.Allies) {
+				cardsInExp.addAll(Cards.allyCards);
+			} else if (exp == Expansion.RisingSun) {
+				cardsInExp.addAll(Cards.prophecyCards);
+			}
+			if (cardsInExp.isEmpty()) continue;
+			List<com.vdom.api.Card> sorted = new ArrayList<com.vdom.api.Card>(cardsInExp);
+			java.util.Collections.sort(sorted, (a, b) -> {
+				boolean la = isSidewaysLandscape(a);
+				boolean lb = isSidewaysLandscape(b);
+				if (la != lb) return la ? 1 : -1;
+				return Strings.getCardName(a).compareToIgnoreCase(Strings.getCardName(b));
+			});
+			allGroups.add(new ExpansionCardGroup(Strings.getExpansionName(exp), sorted));
+		}
+
+		final List<ExpansionCardGroup> visibleGroups = new ArrayList<ExpansionCardGroup>(allGroups);
+
+		LinearLayout container = new LinearLayout(getActivity());
+		container.setOrientation(LinearLayout.VERTICAL);
+		int pad = (int) (10 * getResources().getDisplayMetrics().density);
+		container.setPadding(pad, pad / 2, pad, pad / 2);
+
+		final android.widget.EditText searchBox = new android.widget.EditText(getActivity());
+		searchBox.setSingleLine();
+		searchBox.setHint(R.string.custom_search_hint);
+		container.addView(searchBox);
+
+		final android.widget.ExpandableListView expList = new android.widget.ExpandableListView(getActivity());
+		LinearLayout.LayoutParams listParams = new LinearLayout.LayoutParams(
+				LinearLayout.LayoutParams.MATCH_PARENT,
+				(int) (420 * getResources().getDisplayMetrics().density));
+		expList.setLayoutParams(listParams);
+		container.addView(expList);
+
+		final android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(getActivity())
+				.setTitle(getString(R.string.custom_dialog_title, countSelectedKingdomCards()))
+				.setView(container)
+				.setPositiveButton(android.R.string.ok, (d, w) -> {
+					saveCustomSelectedCards();
+					updateCustomCardsSummary();
+				})
+				.setNeutralButton(R.string.custom_clear_cards, (d, w) -> {
+					mCustomSelectedCards.clear();
+					saveCustomSelectedCards();
+					updateCustomCardsSummary();
+				})
+				.create();
+
+		final android.widget.BaseExpandableListAdapter adapter = new android.widget.BaseExpandableListAdapter() {
+			@Override public int getGroupCount() { return visibleGroups.size(); }
+			@Override public int getChildrenCount(int groupPos) { return visibleGroups.get(groupPos).filteredCards.size(); }
+			@Override public Object getGroup(int groupPos) { return visibleGroups.get(groupPos); }
+			@Override public Object getChild(int groupPos, int childPos) { return visibleGroups.get(groupPos).filteredCards.get(childPos); }
+			@Override public long getGroupId(int groupPos) { return groupPos; }
+			@Override public long getChildId(int groupPos, int childPos) { return childPos; }
+			@Override public boolean hasStableIds() { return false; }
+			@Override public boolean isChildSelectable(int groupPos, int childPos) { return true; }
+
+			@Override
+			public View getGroupView(int groupPos, boolean isExpanded, View convertView, ViewGroup parent) {
+				TextView tv = (convertView instanceof TextView) ? (TextView) convertView : new TextView(getActivity());
+				ExpansionCardGroup grp = visibleGroups.get(groupPos);
+				int selInGroup = 0;
+				for (com.vdom.api.Card c : grp.allCards) {
+					if (mCustomSelectedCards.contains(c.getSafeName())) selInGroup++;
+				}
+				String label = grp.title + " (" + grp.filteredCards.size() + ")";
+				if (selInGroup > 0) {
+					label += "  [" + selInGroup + " ✓]";
+				}
+				tv.setText(label);
+				tv.setTextSize(16);
+				tv.setTypeface(null, android.graphics.Typeface.BOLD);
+				int leftPad = (int) (36 * getResources().getDisplayMetrics().density);
+				int vPad = (int) (10 * getResources().getDisplayMetrics().density);
+				tv.setPadding(leftPad, vPad, vPad, vPad);
+				return tv;
+			}
+
+			@Override
+			public View getChildView(int groupPos, int childPos, boolean isLastChild, View convertView, ViewGroup parent) {
+				CheckBox cb = (convertView instanceof CheckBox) ? (CheckBox) convertView : new CheckBox(getActivity());
+				final com.vdom.api.Card card = visibleGroups.get(groupPos).filteredCards.get(childPos);
+				String costText;
+				if (isSidewaysLandscape(card)) {
+					costText = card.getCost(null) > 0 ? " ($" + card.getCost(null) + ")" : "";
+				} else {
+					costText = " ($" + card.getCost(null) + (card.costPotion() ? "P" : "") + (card.getDebtCost(null) > 0 ? "+" + card.getDebtCost(null) + "D" : "") + ")";
+				}
+				cb.setOnCheckedChangeListener(null);
+				cb.setText(Strings.getCardName(card) + costText);
+				cb.setChecked(mCustomSelectedCards.contains(card.getSafeName()));
+				int leftPad = (int) (28 * getResources().getDisplayMetrics().density);
+				int vPad = (int) (6 * getResources().getDisplayMetrics().density);
+				cb.setPadding(leftPad, vPad, vPad, vPad);
+				cb.setOnCheckedChangeListener((btn, isChecked) -> {
+					if (isChecked) {
+						if (!isSidewaysLandscape(card) && countSelectedKingdomCards() >= 10) {
+							btn.setChecked(false);
+							android.widget.Toast.makeText(getActivity(), R.string.custom_max_kingdom_toast, android.widget.Toast.LENGTH_SHORT).show();
+							return;
+						}
+						mCustomSelectedCards.add(card.getSafeName());
+					} else {
+						mCustomSelectedCards.remove(card.getSafeName());
+					}
+					dialog.setTitle(getString(R.string.custom_dialog_title, countSelectedKingdomCards()));
+					notifyDataSetChanged();
+				});
+				return cb;
+			}
+		};
+
+		expList.setAdapter(adapter);
+
+		searchBox.addTextChangedListener(new android.text.TextWatcher() {
+			@Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+			@Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+			@Override
+			public void afterTextChanged(android.text.Editable s) {
+				String q = s != null ? s.toString().trim().toLowerCase(Locale.getDefault()) : "";
+				visibleGroups.clear();
+				for (ExpansionCardGroup grp : allGroups) {
+					grp.filteredCards.clear();
+					if (q.isEmpty()) {
+						grp.filteredCards.addAll(grp.allCards);
+					} else {
+						boolean groupMatch = grp.title.toLowerCase(Locale.getDefault()).contains(q);
+						for (com.vdom.api.Card c : grp.allCards) {
+							if (groupMatch
+									|| Strings.getCardName(c).toLowerCase(Locale.getDefault()).contains(q)
+									|| c.getName().toLowerCase(Locale.US).contains(q)) {
+								grp.filteredCards.add(c);
+							}
+						}
+					}
+					if (!grp.filteredCards.isEmpty()) {
+						visibleGroups.add(grp);
+					}
+				}
+				adapter.notifyDataSetChanged();
+				if (!q.isEmpty()) {
+					for (int i = 0; i < visibleGroups.size(); i++) {
+						expList.expandGroup(i);
+					}
+				}
+			}
+		});
+
+		dialog.show();
 	}
 
 	@Override

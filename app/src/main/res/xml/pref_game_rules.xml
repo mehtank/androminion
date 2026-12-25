@@ -53,6 +53,46 @@
             android:title="@string/pref_intrigue_edtion_title"
             android:summary="%s"
             app:iconSpaceReserved="false"/>
+        <ListPreference
+            android:defaultValue="@string/pref_seaside_cards_default"
+            android:entries="@array/pref_seaside_editions"
+            android:entryValues="@array/pref_seaside_edition_keys"
+            android:key="seaside_edition"
+            android:title="@string/pref_seaside_edition_title"
+            android:summary="%s"
+            app:iconSpaceReserved="false"/>
+        <ListPreference
+            android:defaultValue="@string/pref_prosperity_cards_default"
+            android:entries="@array/pref_prosperity_editions"
+            android:entryValues="@array/pref_prosperity_edition_keys"
+            android:key="prosperity_edition"
+            android:title="@string/pref_prosperity_edition_title"
+            android:summary="%s"
+            app:iconSpaceReserved="false"/>
+        <ListPreference
+            android:defaultValue="@string/pref_cornucopia_cards_default"
+            android:entries="@array/pref_cornucopia_editions"
+            android:entryValues="@array/pref_cornucopia_edition_keys"
+            android:key="cornucopia_edition"
+            android:title="@string/pref_cornucopia_edition_title"
+            android:summary="%s"
+            app:iconSpaceReserved="false"/>
+        <ListPreference
+            android:defaultValue="@string/pref_hinterlands_cards_default"
+            android:entries="@array/pref_hinterlands_editions"
+            android:entryValues="@array/pref_hinterlands_edition_keys"
+            android:key="hinterlands_edition"
+            android:title="@string/pref_hinterlands_edition_title"
+            android:summary="%s"
+            app:iconSpaceReserved="false"/>
+        <ListPreference
+            android:defaultValue="@string/pref_guilds_cards_default"
+            android:entries="@array/pref_guilds_editions"
+            android:entryValues="@array/pref_guilds_edition_keys"
+            android:key="guilds_edition"
+            android:title="@string/pref_guilds_edition_title"
+            android:summary="%s"
+            app:iconSpaceReserved="false"/>
     </PreferenceCategory>
     <PreferenceCategory
         android:title="@string/errata_category_pref_title"

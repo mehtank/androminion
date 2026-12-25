@@ -295,9 +295,11 @@ public class Util {
                 doBeggar(context, game, player, responsible, reactionCard);
             else if (reactionCardAbility.equals(Cards.caravanGuard))
                 doCaravanGuard(context, game, player, responsible, reactionCard);
+            else if (reactionCardAbility.equals(Cards.guardDog))
+                doGuardDog(context, game, player, responsible, reactionCard);
             else if (reactionCardAbility.equals(Cards.diplomat))
                 doDiplomat(context, game, player, responsible, reactionCard);
-        	else if (reactionCardAbility.equals(Cards.moat)) {
+        	else if (reactionCardAbility.equals(Cards.moat) || reactionCardAbility.equals(Cards.shield)) {
                 defended = true;
                 
                 event = new GameEvent(GameEvent.EventType.PlayerDefended, context);
@@ -412,6 +414,22 @@ public class Util {
 
         if (caravanGuard != null) {
         	caravanGuard.play(game, context, true);
+            return true;
+        }
+
+        return false;
+    }
+
+    private static boolean doGuardDog(MoveContext context, Game game, Player player, Card responsible, Card reactionCard) {
+        Card guardDog = null;
+        for (Card card : player.hand) {
+            if (card.equals(reactionCard)) {
+                guardDog = card;
+            }
+        }
+
+        if (guardDog != null) {
+            guardDog.play(game, context, true);
             return true;
         }
 

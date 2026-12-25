@@ -4,6 +4,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <supports-screens
         android:anyDensity="true"
@@ -70,7 +72,8 @@
         <service
             android:name=".server.DominionServer"
             android:enabled="true"
-            android:exported="false" >
+            android:exported="false"
+            android:foregroundServiceType="dataSync" >
             <intent-filter>
                 <action android:name="com.mehtank.androminion.SERVER" />
             </intent-filter>

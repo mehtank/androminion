@@ -6,6 +6,7 @@ import java.io.ObjectOutputStream;
 import java.io.IOException;
 import java.io.OptionalDataException;
 import java.io.StreamCorruptedException;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
@@ -28,7 +29,8 @@ import com.vdom.comms.Event.EType;
  */
 
 public class Comms {
-    final static int TIMEOUT = 15000; // 15 seconds in ms
+    final static int TIMEOUT = 60000; // 60 seconds in ms (screen-off resilient)
+    final static int MAX_MISSED_PINGS = 3;
     final static boolean DEBUGGING = false;
 
     String host;
@@ -191,7 +193,7 @@ public class Comms {
 
         new Thread(networkThread).start();
 
-        waitForThreadInit(2000);
+        waitForThreadInit(8000);
 
         if (networkThread.thrownUnknownHostException != null ) {throw networkThread.thrownUnknownHostException; }
         if (networkThread.thrownStreamCorruptedException != null)  {throw networkThread.thrownStreamCorruptedException; }
@@ -267,7 +269,9 @@ public class Comms {
         private void CreateServer() throws IOException {
             debug("Opening server socket...");
 
-            pserver = new ServerSocket(port);
+            pserver = new ServerSocket();
+            pserver.setReuseAddress(true);
+            pserver.bind(new InetSocketAddress(port));
             host = pserver.getInetAddress().getHostAddress();
             debug("Opened: " + host + " / " + port);
         }
@@ -446,16 +450,20 @@ public class Comms {
                 return;
 
             // open a socket connection
-            if (isServer)
+            if (isServer) {
                 pclient = pserver.accept();
-            else
-                pclient = new Socket(host, port);
+            } else {
+                pclient = new Socket();
+                pclient.connect(new InetSocketAddress(host, port), 8000);
+            }
 
-            // Set read timeout, double for servers than for clients
+            // Set read timeout, double for servers than for clients, and enable TCP keepalive
+            pclient.setKeepAlive(true);
             pclient.setSoTimeout(TIMEOUT * (isServer ? 2 : 1)); 
 
             // open I/O streams for objects
             oos = new ObjectOutputStream(pclient.getOutputStream());
+            oos.flush();
             ois = new ObjectInputStream(pclient.getInputStream());
             toSendQueue.clear();
             sendingThread = new SendingThread();
@@ -507,6 +515,7 @@ public class Comms {
             }
 
             boolean timeout, disconnect = false;
+            int missedPings = 0;
             Event p = null;
 
             while (!done) {
@@ -514,6 +523,7 @@ public class Comms {
                 if (p == null) { // if p is not null, we handle p without receiving
                     try {
                         p = get();
+                        missedPings = 0;
                     } catch (SocketTimeoutException e) {
                         debug("Connection timed out...");
                         timeout = true;
@@ -556,9 +566,13 @@ public class Comms {
                 }
                 if (timeout) {  // If we timed out:
                     p = ping(); // send a ping.
-                    if (p == null) { // if ping unsuccessful: disconnect
-                        disconnect = true;
+                    if (p == null) { // if ping unsuccessful: retry up to MAX_MISSED_PINGS before disconnect
+                        missedPings++;
+                        if (missedPings >= MAX_MISSED_PINGS) {
+                            disconnect = true;
+                        }
                     } else {
+                        missedPings = 0;
                         if (p.t == EType.PONG) { // if it is successful and we received PONG: delete p
                             p = null;			 // OTHERWISE: keep p for next round! This solves a race condition
                         }

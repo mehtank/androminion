@@ -105,3 +105,29 @@ class SplitPileCreator extends PileCreator {
 
     }
 }
+
+class RotatingSplitPileCreator extends PileCreator {
+    private Card[] splitCards;
+
+    public RotatingSplitPileCreator(Card... splitCards) {
+        this.splitCards = splitCards;
+    }
+
+    public CardPile create(Card template, int count) {
+        List<CardPile.CardMultiplicity> cards = new ArrayList<CardPile.CardMultiplicity>();
+        for (Card c : splitCards) {
+            cards.add(new CardPile.CardMultiplicity(c, 4));
+        }
+        return new CardPile(template, cards, true, true);
+    }
+}
+
+class LootPileCreator extends PileCreator {
+    public CardPile create(Card template, int count) {
+        List<CardPile.CardMultiplicity> cards = new ArrayList<CardPile.CardMultiplicity>();
+        for (Card c : Cards.lootCards) {
+            cards.add(new CardPile.CardMultiplicity(c, 2));
+        }
+        return new CardPile(template, cards, false, false);
+    }
+}

@@ -626,4 +626,89 @@
   <string name="innovation_set_aside_to_play">Set %1$s aside and play now</string>
 
   <string name="card_played_as_card">%1$s (played as %2$s)</string>
+
+  <string name="select_reward">Select a Reward to gain to hand</string>
+  <string name="joust_set_aside_province">Set aside a Province to gain a Reward</string>
+  <string name="investment_option_coin">+$1</string>
+  <string name="investment_option_vp">Trash Investment for +1 VP per differently named Treasure in hand</string>
+  <string name="weaver_option_silvers">Gain 2 Silvers</string>
+  <string name="weaver_option_card">Gain a card costing up to $4</string>
+  <string name="courser_option_cards">+2 Cards</string>
+  <string name="courser_option_actions">+2 Actions</string>
+  <string name="courser_option_coins">+$2</string>
+  <string name="courser_option_silvers">Gain 4 Silvers</string>
+
+  <!-- Allies -->
+  <string name="FavorsObtained">Favors obtained: %1$s</string>
+  <string name="FavorsSpend">Favors spent: %1$s</string>
+  <string name="card_favor_single">+%1$s Favor</string>
+  <string name="card_favors_multiple">+%1$s Favors</string>
+
+  <string name="allies_opt_add_card">+1 Card</string>
+  <string name="allies_opt_add_action">+1 Action</string>
+  <string name="allies_opt_add_buy">+1 Buy</string>
+  <string name="allies_opt_add_coin">+$1</string>
+  <string name="allies_opt_add_favor">+1 Favor</string>
+  <string name="allies_opt_bauble_topdeck">Topdeck gained cards this turn</string>
+  <string name="allies_opt_broker_cards">+1 Card per $1 cost</string>
+  <string name="allies_opt_broker_actions">+1 Action per $1 cost</string>
+  <string name="allies_opt_broker_coins">+$1 per $1 cost</string>
+  <string name="allies_opt_broker_favors">+1 Favor per $1 cost</string>
+  <string name="allies_opt_innkeeper_1">+1 Card</string>
+  <string name="allies_opt_innkeeper_3">+3 Cards, then discard 3</string>
+  <string name="allies_opt_innkeeper_5">+5 Cards, then discard 6</string>
+  <string name="allies_opt_card_action">+1 Card and +1 Action</string>
+  <string name="allies_opt_modify_gain">Gain a card costing up to $2 more</string>
+  <string name="allies_opt_town_actions">+1 Card and +2 Actions</string>
+  <string name="allies_opt_town_buy">+1 Buy and +$2</string>
+  <string name="allies_opt_specialist_play">Play it again</string>
+  <string name="allies_opt_specialist_gain">Gain a copy of it</string>
+  <string name="allies_opt_hillfort_hand">Put gained card into hand</string>
+  <string name="allies_opt_stronghold_coins">+$3</string>
+  <string name="allies_opt_stronghold_cards">+3 Cards at start of next turn</string>
+  <string name="allies_opt_towncrier_coins">+$2</string>
+  <string name="allies_opt_towncrier_silver">Gain a Silver</string>
+  <string name="allies_opt_blacksmith_six">Draw until 6 cards in hand</string>
+  <string name="allies_opt_blacksmith_two">+2 Cards</string>
+
+  <string name="allies_bool_topdeck">Put onto deck</string>
+  <string name="allies_bool_capital_discard">Discard 2 cards for +$2</string>
+  <string name="allies_bool_capital_pay">Pay $2 for +2 Cards</string>
+  <string name="allies_bool_acolyte_trash">Trash Acolyte to gain an Augur</string>
+  <string name="allies_bool_rotate">Rotate %1$s</string>
+  <string name="allies_bool_circle_of_witches">Spend 3 Favors (others gain Curse)</string>
+  <string name="allies_bool_city_state">Spend 2 Favors to play</string>
+  <string name="allies_bool_desert_guides">Spend 1 Favor (discard hand, draw 5)</string>
+  <string name="allies_bool_fellowship">Spend 1 Favor for +1 Card</string>
+  <string name="allies_bool_forest_dwellers">Spend 1 Favor (look at top 3)</string>
+  <string name="allies_bool_pickpockets">Spend 1 Favor (avoid discarding)</string>
+  <string name="allies_bool_island_folk">Spend 5 Favors for an extra turn</string>
+  <string name="allies_bool_mountain_folk">Spend 5 Favors for +3 Cards</string>
+
+  <string name="SunTokenRemoved">removed a Sun token (%1$s left)</string>
+  <string name="plunder_opt_add_2_coins">+$2</string>
+  <string name="plunder_opt_cabinboy_trash">Trash this to gain a Duration</string>
+  <string name="plunder_opt_now">Now</string>
+  <string name="plunder_opt_next_turn">At start of next turn</string>
+  <string name="plunder_opt_quartermaster_gain">Gain a card costing up to $4 (set aside)</string>
+  <string name="plunder_opt_quartermaster_take">Take a set-aside card into hand</string>
+  <string name="plunder_opt_orb_play">Play an Action or Treasure from discard</string>
+  <string name="plunder_opt_orb_coins">+1 Buy and +$3</string>
+  <string name="plunder_opt_scrounge_trash">Trash a card from hand</string>
+  <string name="plunder_opt_scrounge_estate">Gain an Estate from trash (+gain up to $5)</string>
+  <string name="plunder_opt_fated_top">Put on top of deck</string>
+  <string name="plunder_opt_fated_bottom">Put on bottom of deck</string>
+  <string name="plunder_opt_fated_shuffle">Shuffle normally</string>
+  <string name="rs_opt_kitsune_actions">+2 Actions</string>
+  <string name="rs_opt_kitsune_curse">Each other player gains a Curse</string>
+  <string name="rs_opt_sickness_curse">Gain a Curse onto deck</string>
+  <string name="rs_opt_sickness_discard">Discard 3 cards</string>
+  <string name="plunder_bool_play">Play it</string>
+  <string name="plunder_bool_set_aside">Set aside for hand at end of turn</string>
+  <string name="plunder_bool_friendly">Discard to gain a Friendly card</string>
+  <string name="plunder_bool_shy">Discard for +2 Cards</string>
+  <string name="rs_bool_goldmine">Gain a Gold and +4 Debt</string>
+  <string name="rs_bool_snakewitch">Reveal hand &amp; return to pile (others gain Curse)</string>
+	<string name="card_to_return">return to pile [%1$s]</string>
+	<string name="card_to_bottomdeck">put on bottom of deck [%1$s]</string>
 </resources>

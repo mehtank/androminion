@@ -442,7 +442,8 @@ public class VDomPlayerPatrick extends BasePlayer {
 		int min3 = 1000;
 		
 		for (CardPile pile : game.piles.values()) {
-			if ((pile.topCard().equals(Cards.province)) || (pile.topCard().equals(Cards.colony))) {
+			Card pileCard = pile.placeholderCard();
+			if (pileCard != null && (pileCard.equals(Cards.province) || pileCard.equals(Cards.colony))) {
 				if (pile.getCount() < prov_col) {
 					prov_col = pile.getCount();
 				}

@@ -285,25 +285,42 @@ public abstract class IndirectPlayer extends QuickPlayPlayer {
                 actionCard = card;
             }
         }
-        if (actionCount == 0)
-            return null;
-
-        SelectCardOptions sco = new SelectCardOptions().isActionPhase().isAction().setPassable();
-        if (singleCard)
-            sco.setCount(1).setPickType(PickType.PLAY);
-        else
-            sco.setCount(actionCount).ordered().setPickType(PickType.PLAY_IN_ORDER);
-
-        Card[] cards = getFromHand(context, sco);
-
-        if (cards == null)
-            return null;
-        // Hack that tells us that "Play the only one card" was selected
-        else if (actionCount == 1 && cards.length == 0) {
-            cards = new Card[1];
-            cards[0] = actionCard;
+        ArrayList<Card> shadowInDeck = new ArrayList<Card>();
+        for (Card card : context.player.deck) {
+            if (card.is(Type.Shadow, context.player) && card.is(Type.Action, context.player)) {
+                shadowInDeck.add(card);
+            }
         }
-        return cards;
+        if (actionCount == 0 && shadowInDeck.isEmpty())
+            return null;
+
+        if (actionCount > 0) {
+            SelectCardOptions sco = new SelectCardOptions().isActionPhase().isAction().setPassable();
+            if (singleCard)
+                sco.setCount(1).setPickType(PickType.PLAY);
+            else
+                sco.setCount(actionCount).ordered().setPickType(PickType.PLAY_IN_ORDER);
+
+            Card[] cards = getFromHand(context, sco);
+
+            if (cards != null) {
+                // Hack that tells us that "Play the only one card" was selected
+                if (actionCount == 1 && cards.length == 0) {
+                    cards = new Card[1];
+                    cards[0] = actionCard;
+                }
+                return cards;
+            }
+        }
+
+        // If no hand action was chosen and deck contains Shadow cards, allow playing a Shadow card from deck
+        if (!shadowInDeck.isEmpty()) {
+            Card chosenShadow = selectSingleFromArray(context, shadowInDeck.get(0), shadowInDeck.toArray(new Card[0]), true);
+            if (chosenShadow != null) {
+                return new Card[] { chosenShadow };
+            }
+        }
+        return null;
     }
 
     @Override
@@ -2164,6 +2181,7 @@ public abstract class IndirectPlayer extends QuickPlayPlayer {
                         || a.equals(Cards.horseTraders)
                         || a.equals(Cards.beggar)
                         || a.equals(Cards.caravanGuard)
+                        || a.equals(Cards.guardDog)
                         || a.equals(Cards.diplomat)
                         ) {
                     cards.add(c);
@@ -4831,5 +4849,1379 @@ public abstract class IndirectPlayer extends QuickPlayPlayer {
     	Object[] extras = new Object[1];
     	extras[0] = BOOLEAN_PLAY;
     	return selectBoolean(context, Cards.villageGreen, extras);
+    }
+
+    // ////////////////////////////////////////////
+    // Card interactions - 2nd Edition Updates & Marchland
+    // ////////////////////////////////////////////
+    @Override
+    public Card blockade_cardToObtain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(4).maxDebtCost(0).maxPotionCost(0)
+                .isSupplyCard().setActionType(ActionType.GAIN).setCardResponsible(Cards.blockade);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card pirate_cardToObtain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isTreasure().maxCost(6).maxDebtCost(0).maxPotionCost(0)
+                .isSupplyCard().setActionType(ActionType.GAIN).setCardResponsible(Cards.pirate);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public boolean pirate_shouldPlay(MoveContext context) {
+        return selectBoolean(context, Cards.pirate);
+    }
+
+    @Override
+    public boolean sailor_shouldPlayDuration(MoveContext context, Card card) {
+        Object[] extras = new Object[] { card };
+        return selectBoolean(context, Cards.sailor, extras);
+    }
+
+    @Override
+    public Card sailor_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPassable().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.sailor);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card anvil_treasureToDiscard(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isTreasure().setPassable()
+                .setPickType(PickType.DISCARD).setActionType(ActionType.DISCARD).setCardResponsible(Cards.anvil);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card anvil_cardToObtain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(4).maxDebtCost(0).maxPotionCost(0)
+                .isSupplyCard().setActionType(ActionType.GAIN).setCardResponsible(Cards.anvil);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card clerk_cardToPutBackOnDeck(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.SELECT)
+                .setActionType(ActionType.TOPDECK).setCardResponsible(Cards.clerk);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public boolean clerk_shouldPlay(MoveContext context) {
+        return selectBoolean(context, Cards.clerk);
+    }
+
+    @Override
+    public CrystalBallOption crystalBall_chooseOption(MoveContext context, Card card) {
+        ArrayList<Object> options = new ArrayList<Object>();
+        options.add(card);
+        options.add(CrystalBallOption.Trash);
+        options.add(CrystalBallOption.Discard);
+        if (card.is(Type.Action, context.player) || card.is(Type.Treasure, context.player, context)) {
+            options.add(CrystalBallOption.Play);
+        }
+        options.add(CrystalBallOption.PutBack);
+        Object[] arr = options.toArray();
+        return (CrystalBallOption) arr[selectOption(context, Cards.crystalBall, arr) + 1];
+    }
+
+    @Override
+    public Card investment_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.investment);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public InvestmentOption investment_chooseOption(MoveContext context) {
+        InvestmentOption[] options = InvestmentOption.values();
+        return options[selectOption(context, Cards.investment, options)];
+    }
+
+    @Override
+    public Card tiara_treasureToPlay(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isTreasure().setPassable()
+                .setPickType(PickType.PLAY).setActionType(ActionType.PLAY).setCardResponsible(Cards.tiara);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card warChest_cardToName(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isSupplyCard().allowEmpty()
+                .setActionType(ActionType.NAMECARD).setCardResponsible(Cards.warChest);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card warChest_cardToObtain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(5).maxDebtCost(0).maxPotionCost(0)
+                .isSupplyCard().notIn(context.warChestNamedCards)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.warChest);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card berserker_cardToObtain(MoveContext context, int maxCost) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(maxCost).maxDebtCost(0).maxPotionCost(0)
+                .isSupplyCard().setActionType(ActionType.GAIN).setCardResponsible(Cards.berserker);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card[] berserker_attack_cardsToKeep(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(3).exactCount()
+                .setPickType(PickType.KEEP).setCardResponsible(Cards.berserker);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public Card[] souk_cardsToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(2).setPassable()
+                .setPickType(PickType.TRASH).setActionType(ActionType.TRASH).setCardResponsible(Cards.souk);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public boolean trail_shouldPlay(MoveContext context) {
+        return selectBoolean(context, Cards.trail);
+    }
+
+    @Override
+    public WeaverOption weaver_chooseOption(MoveContext context) {
+        WeaverOption[] options = WeaverOption.values();
+        return options[selectOption(context, Cards.weaver, options)];
+    }
+
+    @Override
+    public Card weaver_cardToObtain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(4).maxDebtCost(0).maxPotionCost(0)
+                .isSupplyCard().setActionType(ActionType.GAIN).setCardResponsible(Cards.weaver);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public boolean weaver_shouldPlay(MoveContext context) {
+        return selectBoolean(context, Cards.weaver);
+    }
+
+    @Override
+    public Card wheelwright_cardToDiscard(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPassable()
+                .setPickType(PickType.DISCARD).setActionType(ActionType.DISCARD).setCardResponsible(Cards.wheelwright);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card wheelwright_cardToObtain(MoveContext context, int maxCost, int maxDebtCost, boolean potion) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().maxCost(maxCost).maxDebtCost(maxDebtCost)
+                .maxPotionCost(potion ? 1 : 0).isSupplyCard()
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.wheelwright);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card[] witchsHut_cardsToDiscard(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(2).exactCount()
+                .setPickType(PickType.DISCARD).setActionType(ActionType.DISCARD).setCardResponsible(Cards.witchsHut);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public Card farmhands_cardToSetAside(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().atLeastOneOfTypes(new Type[] { Type.Action, Type.Treasure })
+                .setPassable().setPickType(PickType.SELECT).setActionType(ActionType.SETASIDE)
+                .setCardResponsible(Cards.farmhands);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card ferryman_cardToDiscard(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.DISCARD)
+                .setActionType(ActionType.DISCARD).setCardResponsible(Cards.ferryman);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public boolean joust_shouldSetAsideProvince(MoveContext context) {
+        return selectBoolean(context, Cards.joust);
+    }
+
+    @Override
+    public Card joust_chooseReward(MoveContext context, Card[] rewards) {
+        return rewards[selectOption(context, Cards.joust, rewards)];
+    }
+
+    @Override
+    public Card shop_actionToPlay(MoveContext context, Card[] playableActions) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().notInPlay().setPassable()
+                .setPickType(PickType.PLAY).setActionType(ActionType.PLAY).setCardResponsible(Cards.shop);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card coronet_actionToPlay(MoveContext context, Card[] playableActions) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().isNonReward().setPassable()
+                .setPickType(PickType.PLAY).setActionType(ActionType.PLAY).setCardResponsible(Cards.coronet);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card coronet_treasureToPlay(MoveContext context, Card[] playableTreasures) {
+        SelectCardOptions sco = new SelectCardOptions().isTreasure().isNonReward().setPassable()
+                .setPickType(PickType.PLAY).setActionType(ActionType.PLAY).setCardResponsible(Cards.coronet);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public CourserOption[] courser_chooseOptions(MoveContext context) {
+        CourserOption[] ret = new CourserOption[2];
+        List<CourserOption> optionList = new ArrayList<CourserOption>(Arrays.asList(CourserOption.values()));
+        for (int i = 0; i < 2; i++) {
+            int choice = selectOption(context, Cards.courser, optionList.toArray());
+            ret[i] = optionList.remove(choice);
+        }
+        return ret;
+    }
+
+    @Override
+    public Card[] footpad_attack_cardsToKeep(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(3).exactCount()
+                .setPickType(PickType.KEEP).setCardResponsible(Cards.footpad);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public Card infirmary_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPassable().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.infirmary);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card[] marchland_cardsToDiscard(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPassable()
+                .setPickType(PickType.DISCARD).setActionType(ActionType.DISCARDFORCOIN)
+                .setCardResponsible(Cards.marchland);
+        return getFromHand(context, sco);
+    }
+
+    // ////////////////////////////////////////////
+    // Allies Interactive Prompts
+    // ////////////////////////////////////////////
+    private Card[] selectMultipleFromArray(MoveContext context, Card responsible, Card[] candidates, int maxCount) {
+        ArrayList<Card> remaining = new ArrayList<Card>(Arrays.asList(candidates));
+        ArrayList<Card> chosen = new ArrayList<Card>();
+        while (chosen.size() < maxCount && !remaining.isEmpty()) {
+            ArrayList<Card> opts = new ArrayList<Card>(remaining);
+            opts.add(null);
+            Card pick = opts.get(selectOption(context, responsible, opts.toArray()));
+            if (pick == null) break;
+            remaining.remove(pick);
+            chosen.add(pick);
+        }
+        return chosen.toArray(new Card[0]);
+    }
+
+    @Override
+    public BaubleOption bauble_chooseOption(MoveContext context, BaubleOption[] options) {
+        return options[selectOption(context, Cards.bauble, options)];
+    }
+
+    @Override
+    public boolean bauble_shouldTopdeck(MoveContext context, Card card) {
+        return selectBoolean(context, Cards.bauble, new Object[] { Cards.bauble, card });
+    }
+
+    @Override
+    public Card broker_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.broker);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public BrokerOption broker_chooseOption(MoveContext context, BrokerOption[] options, int cost) {
+        return options[selectOption(context, Cards.broker, options)];
+    }
+
+    @Override
+    public Card carpenter_cardToGain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(4).maxDebtCost(0).maxPotionCost(0)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.carpenter);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card carpenter_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.carpenter);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card carpenter_cardToGainRemodel(MoveContext context, int maxCost, int maxDebt, boolean potion) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(maxCost).maxDebtCost(maxDebt).maxPotionCost(potion ? 1 : 0)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.carpenter);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card courier_cardToPlay(MoveContext context, Card[] cards) {
+        List<Card> opts = new ArrayList<Card>(new HashSet<Card>(Arrays.asList(cards)));
+        Collections.sort(opts, new Util.CardCostNameComparator());
+        opts.add(null);
+        return opts.get(selectOption(context, Cards.courier, opts.toArray()));
+    }
+
+    @Override
+    public InnkeeperOption innkeeper_chooseOption(MoveContext context, InnkeeperOption[] options) {
+        return options[selectOption(context, Cards.innkeeper, options)];
+    }
+
+    @Override
+    public Card modify_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.modify);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public ModifyOption modify_chooseOption(MoveContext context, ModifyOption[] options, Card trashed) {
+        return options[selectOption(context, Cards.modify, options)];
+    }
+
+    @Override
+    public Card modify_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(maxCost).maxDebtCost(maxDebt).maxPotionCost(potion ? 1 : 0)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.modify);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card royalGalley_cardToPlay(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().isNonDuration().setPassable()
+                .setPickType(PickType.PLAY).setActionType(ActionType.PLAY).setCardResponsible(Cards.royalGalley);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card[] sentinel_cardsToTrash(MoveContext context, Card[] cards) {
+        return selectMultipleFromArray(context, Cards.sentinel, cards, 2);
+    }
+
+    @Override
+    public TownOption town_chooseOption(MoveContext context, TownOption[] options) {
+        return options[selectOption(context, Cards.town, options)];
+    }
+
+    @Override
+    public Card barbarian_cardToGain(MoveContext context, Card trashedCard) {
+        ArrayList<Card> valid = new ArrayList<Card>();
+        Player p = context.getPlayer();
+        int maxCost = trashedCard.getCost(context) - 1;
+        int maxDebt = trashedCard.getDebtCost(context);
+        boolean potion = trashedCard.costPotion();
+        for (Card c : context.game.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true)) {
+            if (context.game.pileSize(c) > 0 && Cards.isSupplyCard(c)
+                    && c.getCost(context) <= maxCost && c.getDebtCost(context) <= maxDebt
+                    && (!c.costPotion() || potion) && CardImplAllies.sharesType(trashedCard, c, p)) {
+                valid.add(c);
+            }
+        }
+        if (valid.isEmpty()) return null;
+        return valid.get(selectOption(context, Cards.barbarian, valid.toArray()));
+    }
+
+    @Override
+    public boolean capitalCity_shouldDiscard(MoveContext context) {
+        return selectBoolean(context, Cards.capitalCity, new Object[] { Cards.capitalCity, "discard" });
+    }
+
+    @Override
+    public boolean capitalCity_shouldPayForCards(MoveContext context) {
+        return selectBoolean(context, Cards.capitalCity, new Object[] { Cards.capitalCity, "pay" });
+    }
+
+    @Override
+    public Card contract_cardToSetAside(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().setPassable()
+                .setPickType(PickType.SELECT).setActionType(ActionType.SETASIDE).setCardResponsible(Cards.contract);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card hunter_cardToPutInHand(MoveContext context, Card[] candidates, Type type) {
+        return candidates[selectOption(context, Cards.hunter, candidates)];
+    }
+
+    @Override
+    public Card importer_cardToGain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(5).maxDebtCost(0).maxPotionCost(0)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.importer);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card[] skirmisher_attack_cardsToKeep(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(3).exactCount()
+                .setPickType(PickType.KEEP).setCardResponsible(Cards.skirmisher);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public Card specialist_cardToPlay(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().atLeastOneOfTypes(new Type[] { Type.Action, Type.Treasure }).setPassable()
+                .setPickType(PickType.PLAY).setActionType(ActionType.PLAY).setCardResponsible(Cards.specialist);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public SpecialistOption specialist_chooseOption(MoveContext context, SpecialistOption[] options, Card played) {
+        return options[selectOption(context, Cards.specialist, options)];
+    }
+
+    @Override
+    public Card swap_cardToReturn(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().setPassable()
+                .setPickType(PickType.GIVE).setCardResponsible(Cards.swap);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card swap_cardToGain(MoveContext context, Card returnedCard) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().not(returnedCard).maxCost(5).maxDebtCost(0).maxPotionCost(0)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.swap);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public boolean rotate_shouldRotate(MoveContext context, Card pilePlaceholder) {
+        return selectBoolean(context, pilePlaceholder);
+    }
+
+    @Override
+    public Card herbGatherer_cardToPlay(MoveContext context, Card[] treasures) {
+        List<Card> opts = new ArrayList<Card>(new HashSet<Card>(Arrays.asList(treasures)));
+        Collections.sort(opts, new Util.CardCostNameComparator());
+        opts.add(null);
+        return opts.get(selectOption(context, Cards.herbGatherer, opts.toArray()));
+    }
+
+    @Override
+    public Card acolyte_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().atLeastOneOfTypes(new Type[] { Type.Action, Type.Victory }).setPassable()
+                .setPickType(PickType.TRASH).setActionType(ActionType.TRASH).setCardResponsible(Cards.acolyte);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public boolean acolyte_shouldTrashSelf(MoveContext context) {
+        return selectBoolean(context, Cards.acolyte);
+    }
+
+    @Override
+    public Card sorceress_cardToName(MoveContext context) {
+        return wishingWell_cardGuess(context, null);
+    }
+
+    @Override
+    public Card sibyl_cardToTopdeck(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.SELECT)
+                .setActionType(ActionType.TOPDECK).setCardResponsible(Cards.sibyl);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card sibyl_cardToBottomdeck(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.SELECT)
+                .setCardResponsible(Cards.sibyl);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card battlePlan_cardToReveal(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAttack().setPassable()
+                .setPickType(PickType.SELECT).setActionType(ActionType.REVEAL).setCardResponsible(Cards.battlePlan);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card battlePlan_pileToRotate(MoveContext context, Card[] piles) {
+        List<Card> opts = new ArrayList<Card>(Arrays.asList(piles));
+        opts.add(null);
+        return opts.get(selectOption(context, Cards.battlePlan, opts.toArray()));
+    }
+
+    @Override
+    public Card archer_cardToHide(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.KEEP)
+                .setActionType(ActionType.KEEP).setCardResponsible(Cards.archer);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card archer_cardToDiscard(MoveContext context, Player target, Card[] revealed) {
+        return revealed[selectOption(context, Cards.archer, revealed)];
+    }
+
+    @Override
+    public Card hillFort_cardToGain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(4).maxDebtCost(0).maxPotionCost(0)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.hillFort);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public HillFortOption hillFort_chooseOption(MoveContext context, HillFortOption[] options, Card gained) {
+        return options[selectOption(context, Cards.hillFort, options)];
+    }
+
+    @Override
+    public StrongholdOption stronghold_chooseOption(MoveContext context, StrongholdOption[] options) {
+        return options[selectOption(context, Cards.stronghold, options)];
+    }
+
+    @Override
+    public Card oldMap_cardToDiscard(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.DISCARD)
+                .setActionType(ActionType.DISCARD).setCardResponsible(Cards.oldMap);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card sunkenTreasure_cardToGain(MoveContext context, Card[] validActions) {
+        return validActions[selectOption(context, Cards.sunkenTreasure, validActions)];
+    }
+
+    @Override
+    public TownCrierOption townCrier_chooseOption(MoveContext context, TownCrierOption[] options) {
+        return options[selectOption(context, Cards.townCrier, options)];
+    }
+
+    @Override
+    public BlacksmithOption blacksmith_chooseOption(MoveContext context, BlacksmithOption[] options) {
+        return options[selectOption(context, Cards.blacksmith, options)];
+    }
+
+    @Override
+    public Card miller_cardToPutInHand(MoveContext context, Card[] topCards) {
+        return topCards[selectOption(context, Cards.miller, topCards)];
+    }
+
+    @Override
+    public Card elder_cardToPlay(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().setPassable()
+                .setPickType(PickType.PLAY).setActionType(ActionType.PLAY).setCardResponsible(Cards.elder);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card student_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.student);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card conjurer_cardToGain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(4).maxDebtCost(0).maxPotionCost(0)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.conjurer);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card sorcerer_cardToName(MoveContext context) {
+        return wishingWell_cardGuess(context, null);
+    }
+
+    @Override
+    public Card lich_cardToGainFromTrash(MoveContext context, Card[] candidates) {
+        return candidates[selectOption(context, Cards.lich, candidates)];
+    }
+
+    // 23 Allies Interactive Prompts
+    @Override
+    public Card architectsGuild_cardToGain(MoveContext context, Card gainedCard) {
+        ArrayList<Card> valid = new ArrayList<Card>();
+        int maxCost = gainedCard.getCost(context) - 1;
+        int maxDebt = gainedCard.getDebtCost(context);
+        boolean potion = gainedCard.costPotion();
+        for (Card c : context.game.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true)) {
+            if (context.game.pileSize(c) > 0 && Cards.isSupplyCard(c) && !c.is(Type.Victory, context.getPlayer())
+                    && c.getCost(context) <= maxCost && c.getDebtCost(context) <= maxDebt
+                    && (!c.costPotion() || potion)) {
+                valid.add(c);
+            }
+        }
+        if (valid.isEmpty()) return null;
+        valid.add(null);
+        return valid.get(selectOption(context, Cards.architectsGuild, valid.toArray()));
+    }
+
+    @Override
+    public BandOfNomadsOption bandOfNomads_chooseOption(MoveContext context, Card gainedCard) {
+        BandOfNomadsOption[] opts = BandOfNomadsOption.values();
+        return opts[selectOption(context, Cards.bandOfNomads, opts)];
+    }
+
+    @Override
+    public Card caveDwellers_cardToDiscard(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPassable().setPickType(PickType.DISCARD)
+                .setActionType(ActionType.DISCARD).setCardResponsible(Cards.caveDwellers);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public boolean circleOfWitches_shouldSpendFavors(MoveContext context) {
+        return selectBoolean(context, Cards.circleOfWitches);
+    }
+
+    @Override
+    public boolean cityState_shouldPlay(MoveContext context, Card gainedAction) {
+        return selectBoolean(context, Cards.cityState, new Object[] { Cards.cityState, gainedAction });
+    }
+
+    @Override
+    public Card[] coastalHaven_cardsToKeep(MoveContext context, int maxKeep) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(maxKeep).setPassable()
+                .setPickType(PickType.KEEP).setActionType(ActionType.KEEP).setCardResponsible(Cards.coastalHaven);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public Card craftersGuild_cardToGain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(4).maxDebtCost(0).maxPotionCost(0).setPassable()
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.craftersGuild);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public boolean desertGuides_shouldSpendFavor(MoveContext context) {
+        return selectBoolean(context, Cards.desertGuides);
+    }
+
+    @Override
+    public Card familyOfInventors_pileToReduce(MoveContext context, Card[] validPiles) {
+        List<Card> opts = new ArrayList<Card>(Arrays.asList(validPiles));
+        opts.add(null);
+        return opts.get(selectOption(context, Cards.familyOfInventors, opts.toArray()));
+    }
+
+    @Override
+    public boolean fellowshipOfScribes_shouldSpendFavor(MoveContext context) {
+        return selectBoolean(context, Cards.fellowshipOfScribes);
+    }
+
+    @Override
+    public boolean forestDwellers_shouldSpendFavor(MoveContext context) {
+        return selectBoolean(context, Cards.forestDwellers);
+    }
+
+    @Override
+    public Card[] forestDwellers_cardsToDiscard(MoveContext context, Card[] topCards) {
+        return selectMultipleFromArray(context, Cards.forestDwellers, topCards, topCards.length);
+    }
+
+    @Override
+    public boolean gangOfPickpockets_shouldSpendFavor(MoveContext context) {
+        return selectBoolean(context, Cards.gangOfPickpockets);
+    }
+
+    @Override
+    public boolean islandFolk_shouldSpendFavors(MoveContext context) {
+        return selectBoolean(context, Cards.islandFolk);
+    }
+
+    @Override
+    public Card marketTowns_cardToPlay(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().setPassable()
+                .setPickType(PickType.PLAY).setActionType(ActionType.PLAY).setCardResponsible(Cards.marketTowns);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public boolean mountainFolk_shouldSpendFavors(MoveContext context) {
+        return selectBoolean(context, Cards.mountainFolk);
+    }
+
+    @Override
+    public Card[] orderOfAstrologers_cardsForTop(MoveContext context, Card[] cards, int maxCards) {
+        return selectMultipleFromArray(context, Cards.orderOfAstrologers, cards, maxCards);
+    }
+
+    @Override
+    public Card[] orderOfMasons_cardsToDiscard(MoveContext context, Card[] cards, int maxCards) {
+        return selectMultipleFromArray(context, Cards.orderOfMasons, cards, maxCards);
+    }
+
+    @Override
+    public Card[] peacefulCult_cardsToTrash(MoveContext context, int maxTrash) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(maxTrash).setPassable()
+                .setPickType(PickType.TRASH).setActionType(ActionType.TRASH).setCardResponsible(Cards.peacefulCult);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public boolean trappersLodge_shouldTopdeck(MoveContext context, Card gainedCard) {
+        return selectBoolean(context, Cards.trappersLodge, new Object[] { Cards.trappersLodge, gainedCard });
+    }
+
+    @Override
+    public Card woodworkersGuild_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().setPassable()
+                .setPickType(PickType.TRASH).setActionType(ActionType.TRASH).setCardResponsible(Cards.woodworkersGuild);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card woodworkersGuild_cardToGain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction()
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.woodworkersGuild);
+        return getFromTable(context, sco);
+    }
+
+    private Card selectSingleFromArray(MoveContext context, Card responsible, Card[] candidates, boolean passable) {
+        if (candidates == null || candidates.length == 0) return null;
+        Object[] options = new Object[candidates.length + (passable ? 1 : 0)];
+        for (int i = 0; i < candidates.length; i++) options[i] = candidates[i];
+        if (passable) options[candidates.length] = null;
+        int idx = selectOption(context, responsible, options);
+        if (idx < 0 || idx >= options.length) return null;
+        return (options[idx] instanceof Card) ? (Card) options[idx] : null;
+    }
+
+    // ---- Plunder Kingdom Card Prompts ----
+
+    @Override
+    public CabinBoyOption cabinBoy_chooseOption(MoveContext context, CabinBoyOption[] options) {
+        return options[selectOption(context, Cards.cabinBoy, options)];
+    }
+
+    @Override
+    public Card cabinBoy_cardToGain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().atLeastOneOfTypes(new Type[] { Type.Duration })
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.cabinBoy);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card[] cage_cardsToSetAside(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(4).setPassable()
+                .setPickType(PickType.SELECT).setActionType(ActionType.KEEP).setCardResponsible(Cards.cage);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public Card crucible_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.crucible);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card[] cutthroat_attack_cardsToDiscard(MoveContext context, int numToDiscard) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(numToDiscard).exactCount()
+                .setPickType(PickType.DISCARD).setActionType(ActionType.DISCARD).setCardResponsible(Cards.cutthroat);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public Card enlarge_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.enlarge);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card enlarge_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(maxCost).maxDebtCost(maxDebt)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.enlarge);
+        if (!potion) sco.maxPotionCost(0);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card figurine_cardToDiscard(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().setPassable()
+                .setPickType(PickType.DISCARD).setActionType(ActionType.DISCARD).setCardResponsible(Cards.figurine);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card firstMate_cardToPlay(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().setPassable()
+                .setPickType(PickType.PLAY).setActionType(ActionType.PLAY).setCardResponsible(Cards.firstMate);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card fortuneHunter_cardToPlay(MoveContext context, Card[] treasures) {
+        return selectSingleFromArray(context, Cards.fortuneHunter, treasures, true);
+    }
+
+    @Override
+    public Card[] frigate_cardsToDiscard(MoveContext context, int numToDiscard) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(numToDiscard).exactCount()
+                .setPickType(PickType.DISCARD).setActionType(ActionType.DISCARD).setCardResponsible(Cards.frigate);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public GondolaOption gondola_chooseOption(MoveContext context, GondolaOption[] options) {
+        return options[selectOption(context, Cards.gondola, options)];
+    }
+
+    @Override
+    public Card gondola_actionToPlay(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().setPassable()
+                .setPickType(PickType.PLAY).setActionType(ActionType.PLAY).setCardResponsible(Cards.gondola);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card[] grotto_cardsToSetAside(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(4).setPassable()
+                .setPickType(PickType.SELECT).setActionType(ActionType.KEEP).setCardResponsible(Cards.grotto);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public Card kingsCache_cardToPlay(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isTreasure().setPassable()
+                .setPickType(PickType.PLAY).setActionType(ActionType.PLAY).setCardResponsible(Cards.kingsCache);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card[] mapmaker_cardsToKeep(MoveContext context, Card[] topCards) {
+        return selectMultipleFromArray(context, Cards.mapmaker, topCards, 2);
+    }
+
+    @Override
+    public boolean mapmaker_shouldPlay(MoveContext context) {
+        return selectBoolean(context, Cards.mapmaker, new Object[] { Cards.mapmaker });
+    }
+
+    @Override
+    public Card maroon_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.maroon);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public boolean miningRoad_shouldPlayTreasure(MoveContext context, Card treasure) {
+        return selectBoolean(context, Cards.miningRoad, new Object[] { Cards.miningRoad, treasure });
+    }
+
+    @Override
+    public Card pickaxe_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.pickaxe);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card pilgrim_cardToPutOnDeck(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.SELECT)
+                .setActionType(ActionType.OPPONENTDISCARD).setCardResponsible(Cards.pilgrim);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public QuartermasterOption quartermaster_chooseOption(MoveContext context, QuartermasterOption[] options) {
+        return options[selectOption(context, Cards.quartermaster, options)];
+    }
+
+    @Override
+    public Card quartermaster_cardToGain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(4).maxDebtCost(0).maxPotionCost(0)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.quartermaster);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card quartermaster_cardToTake(MoveContext context, Card[] setAside) {
+        return selectSingleFromArray(context, Cards.quartermaster, setAside, false);
+    }
+
+    @Override
+    public Card rope_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPassable()
+                .setPickType(PickType.TRASH).setActionType(ActionType.TRASH).setCardResponsible(Cards.rope);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card[] secludedShrine_cardsToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(2).setPassable()
+                .setPickType(PickType.TRASH).setActionType(ActionType.TRASH).setCardResponsible(Cards.secludedShrine);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public Card shaman_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPassable()
+                .setPickType(PickType.TRASH).setActionType(ActionType.TRASH).setCardResponsible(Cards.shaman);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card shaman_cardToGainFromTrash(MoveContext context, Card[] candidates) {
+        return selectSingleFromArray(context, Cards.shaman, candidates, false);
+    }
+
+    @Override
+    public Card silverMine_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion) {
+        SelectCardOptions sco = new SelectCardOptions().isTreasure().maxCost(maxCost).maxDebtCost(maxDebt)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.silverMine);
+        if (!potion) sco.maxPotionCost(0);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card siren_actionToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().setPassable()
+                .setPickType(PickType.TRASH).setActionType(ActionType.TRASH).setCardResponsible(Cards.siren);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public boolean stowaway_shouldPlay(MoveContext context) {
+        return selectBoolean(context, Cards.stowaway, new Object[] { Cards.stowaway });
+    }
+
+    @Override
+    public Card tools_cardToGain(MoveContext context, Card[] inPlayCards) {
+        return selectSingleFromArray(context, Cards.tools, inPlayCards, false);
+    }
+
+    @Override
+    public boolean trickster_shouldSetAside(MoveContext context, Card treasure) {
+        return selectBoolean(context, Cards.trickster, new Object[] { Cards.trickster, treasure });
+    }
+
+    // ---- Plunder Loot Prompts ----
+
+    @Override
+    public AmphoraOption amphora_chooseOption(MoveContext context, AmphoraOption[] options) {
+        return options[selectOption(context, Cards.amphora, options)];
+    }
+
+    @Override
+    public Card hammer_cardToGain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(4).maxDebtCost(0).maxPotionCost(0)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.hammer);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public boolean insignia_shouldTopdeck(MoveContext context, Card gainedCard) {
+        return selectBoolean(context, Cards.insignia, new Object[] { Cards.insignia, gainedCard });
+    }
+
+    @Override
+    public OrbOption orb_chooseOption(MoveContext context, OrbOption[] options) {
+        return options[selectOption(context, Cards.orb, options)];
+    }
+
+    @Override
+    public Card orb_cardToPlay(MoveContext context, Card[] discardCards) {
+        return selectSingleFromArray(context, Cards.orb, discardCards, true);
+    }
+
+    @Override
+    public Card prizeGoat_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPassable()
+                .setPickType(PickType.TRASH).setActionType(ActionType.TRASH).setCardResponsible(Cards.prizeGoat);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card puzzleBox_cardToSetAside(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPassable()
+                .setPickType(PickType.SELECT).setActionType(ActionType.KEEP).setCardResponsible(Cards.puzzleBox);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card[] sextant_cardsToDiscard(MoveContext context, Card[] topCards) {
+        return selectMultipleFromArray(context, Cards.sextant, topCards, topCards.length);
+    }
+
+    @Override
+    public Card spellScroll_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(maxCost).maxDebtCost(maxDebt)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.spellScroll);
+        if (!potion) sco.maxPotionCost(0);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public boolean spellScroll_shouldPlay(MoveContext context, Card gained) {
+        return selectBoolean(context, Cards.spellScroll, new Object[] { Cards.spellScroll, gained });
+    }
+
+    @Override
+    public Card staff_actionToPlay(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().setPassable()
+                .setPickType(PickType.PLAY).setActionType(ActionType.PLAY).setCardResponsible(Cards.staff);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card[] sword_attack_cardsToDiscard(MoveContext context, int numToDiscard) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(numToDiscard).exactCount()
+                .setPickType(PickType.DISCARD).setActionType(ActionType.DISCARD).setCardResponsible(Cards.sword);
+        return getFromHand(context, sco);
+    }
+
+    // ---- Plunder Traits Prompts ----
+
+    @Override
+    public FatedOption fated_chooseOption(MoveContext context, Card fatedCard) {
+        FatedOption[] options = FatedOption.values();
+        return options[selectOption(context, Cards.fated, options)];
+    }
+
+    @Override
+    public boolean friendly_shouldDiscardToGain(MoveContext context, Card friendlyCard) {
+        return selectBoolean(context, Cards.friendly, new Object[] { Cards.friendly, friendlyCard });
+    }
+
+    @Override
+    public Card inherited_startingCardToReplace(MoveContext context, Card inheritedCard) {
+        ArrayList<Card> opts = new ArrayList<Card>();
+        if (context.getPlayer().discard.contains(Cards.estate)) opts.add(Cards.estate);
+        if (context.getPlayer().discard.contains(Cards.copper)) opts.add(Cards.copper);
+        if (opts.isEmpty()) return null;
+        return selectSingleFromArray(context, Cards.inherited, opts.toArray(new Card[0]), false);
+    }
+
+    @Override
+    public Card inspiring_cardToPlay(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().setPassable()
+                .setPickType(PickType.PLAY).setActionType(ActionType.PLAY).setCardResponsible(Cards.inspiring);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card[] patient_cardsToSetAside(MoveContext context, Card[] patientCards) {
+        return selectMultipleFromArray(context, Cards.patient, patientCards, patientCards.length);
+    }
+
+    @Override
+    public Card pious_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPassable()
+                .setPickType(PickType.TRASH).setActionType(ActionType.TRASH).setCardResponsible(Cards.pious);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public boolean shy_shouldDiscard(MoveContext context, Card shyCard) {
+        return selectBoolean(context, Cards.shy, new Object[] { Cards.shy, shyCard });
+    }
+
+    // ---- Plunder Events Prompts ----
+
+    @Override
+    public Card[] avoid_cardsToDiscard(MoveContext context, Card[] cards) {
+        return selectMultipleFromArray(context, Cards.avoid, cards, 3);
+    }
+
+    @Override
+    public Card bury_cardToBottomdeck(MoveContext context, Card[] discardCards) {
+        return selectSingleFromArray(context, Cards.bury, discardCards, false);
+    }
+
+    @Override
+    public Card[] foray_cardsToDiscard(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(3).exactCount()
+                .setPickType(PickType.DISCARD).setActionType(ActionType.DISCARD).setCardResponsible(Cards.foray);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public Card invasion_attackToPlay(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().atLeastOneOfTypes(new Type[] { Type.Attack }).setPassable()
+                .setPickType(PickType.PLAY).setActionType(ActionType.PLAY).setCardResponsible(Cards.invasion);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card invasion_actionToGain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction()
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.invasion);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card[] maelstrom_cardsToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(3).exactCount()
+                .setPickType(PickType.TRASH).setActionType(ActionType.TRASH).setCardResponsible(Cards.maelstrom);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public Card maelstrom_otherPlayerCardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.maelstrom);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card peril_actionToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().setPassable()
+                .setPickType(PickType.TRASH).setActionType(ActionType.TRASH).setCardResponsible(Cards.peril);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card prosper_treasureToGain(MoveContext context, Card[] remainingTreasures) {
+        return selectSingleFromArray(context, Cards.prosper, remainingTreasures, true);
+    }
+
+    @Override
+    public ScroungeOption scrounge_chooseOption(MoveContext context, ScroungeOption[] options) {
+        return options[selectOption(context, Cards.scrounge, options)];
+    }
+
+    @Override
+    public Card scrounge_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.scrounge);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card scrounge_cardToGain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(5).maxDebtCost(0).maxPotionCost(0)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.scrounge);
+        return getFromTable(context, sco);
+    }
+
+    // ---- Rising Sun Kingdom Card Prompts ----
+
+    @Override
+    public Card alley_cardToDiscard(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.DISCARD)
+                .setActionType(ActionType.DISCARD).setCardResponsible(Cards.alley);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card change_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.change);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card change_cardToGain(MoveContext context, int minCoinCost) {
+        SelectCardOptions sco = new SelectCardOptions().minCost(minCoinCost).maxDebtCost(0).maxPotionCost(0)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.change);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card craftsman_cardToGain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(5).maxDebtCost(0).maxPotionCost(0)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.craftsman);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public boolean goldMine_shouldGainGold(MoveContext context) {
+        return selectBoolean(context, Cards.goldMine, new Object[] { Cards.goldMine });
+    }
+
+    @Override
+    public KitsuneOption kitsune_chooseOption(MoveContext context, KitsuneOption[] options) {
+        return options[selectOption(context, Cards.kitsune, options)];
+    }
+
+    @Override
+    public Card mountainShrine_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPassable()
+                .setPickType(PickType.TRASH).setActionType(ActionType.TRASH).setCardResponsible(Cards.mountainShrine);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card[] ninja_attack_cardsToDiscard(MoveContext context, int numToDiscard) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(numToDiscard).exactCount()
+                .setPickType(PickType.DISCARD).setActionType(ActionType.DISCARD).setCardResponsible(Cards.ninja);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public Card riceBroker_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.riceBroker);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card[] riverShrine_cardsToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(2).setPassable()
+                .setPickType(PickType.TRASH).setActionType(ActionType.TRASH).setCardResponsible(Cards.riverShrine);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public Card riverShrine_cardToGain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(4).maxDebtCost(0).maxPotionCost(0)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.riverShrine);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card[] rusticVillage_cardsToDiscard(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(2).exactCount().setPassable()
+                .setPickType(PickType.DISCARD).setActionType(ActionType.DISCARD).setCardResponsible(Cards.rusticVillage);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public Card[] samurai_attack_cardsToDiscard(MoveContext context, int numToDiscard) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(numToDiscard).exactCount()
+                .setPickType(PickType.DISCARD).setActionType(ActionType.DISCARD).setCardResponsible(Cards.samurai);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public boolean snakeWitch_shouldReturnForCurse(MoveContext context) {
+        return selectBoolean(context, Cards.snakeWitch, new Object[] { Cards.snakeWitch });
+    }
+
+    @Override
+    public Card tanuki_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.tanuki);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card tanuki_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(maxCost).maxDebtCost(maxDebt)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.tanuki);
+        if (!potion) sco.maxPotionCost(0);
+        return getFromTable(context, sco);
+    }
+
+    // ---- Rising Sun Prophecy Prompts ----
+
+    @Override
+    public Card growth_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(maxCost).maxDebtCost(maxDebt)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.growth);
+        if (!potion) sco.maxPotionCost(0);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card kindEmperor_actionToGain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction()
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.kindEmperor);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public SicknessOption sickness_chooseOption(MoveContext context, SicknessOption[] options) {
+        return options[selectOption(context, Cards.sickness, options)];
+    }
+
+    @Override
+    public Card[] sickness_cardsToDiscard(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(3).exactCount()
+                .setPickType(PickType.DISCARD).setActionType(ActionType.DISCARD).setCardResponsible(Cards.sickness);
+        return getFromHand(context, sco);
+    }
+
+    // ---- Rising Sun Event Prompts ----
+
+    @Override
+    public Card amass_actionToGain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().maxCost(5).maxDebtCost(0).maxPotionCost(0)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.amass);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public int asceticism_coinsToPay(MoveContext context, int maxPay) {
+        Integer[] opts = new Integer[maxPay + 1];
+        for (int i = 0; i <= maxPay; i++) opts[i] = i;
+        int idx = selectOption(context, Cards.asceticism, opts);
+        return (idx >= 0 && idx < opts.length) ? opts[idx] : 0;
+    }
+
+    @Override
+    public Card[] asceticism_cardsToTrash(MoveContext context, int count) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(count).exactCount()
+                .setPickType(PickType.TRASH).setActionType(ActionType.TRASH).setCardResponsible(Cards.asceticism);
+        return getFromHand(context, sco);
+    }
+
+    @Override
+    public Card continue_actionToGain(MoveContext context) {
+        ArrayList<Card> valid = new ArrayList<Card>();
+        for (Card c : context.game.getCardsInGame(GetCardsInGameOptions.TopOfPiles, true)) {
+            if (Cards.isSupplyCard(c) && context.game.pileSize(c) > 0
+                    && c.is(Type.Action, context.getPlayer()) && !c.is(Type.Attack, context.getPlayer())
+                    && c.getCost(context) <= 4 && c.getDebtCost(context) == 0 && !c.costPotion()) {
+                valid.add(c);
+            }
+        }
+        return selectSingleFromArray(context, Cards.continueEvent, valid.toArray(new Card[0]), false);
+    }
+
+    @Override
+    public Card credit_cardToGain(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().atLeastOneOfTypes(new Type[] { Type.Action, Type.Treasure })
+                .maxCost(8).maxDebtCost(0).maxPotionCost(0)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.credit);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card gather_cardToGain(MoveContext context, int exactCost) {
+        SelectCardOptions sco = new SelectCardOptions().minCost(exactCost).maxCost(exactCost).maxDebtCost(0).maxPotionCost(0)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.gather);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card kintsugi_cardToTrash(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().setPickType(PickType.TRASH)
+                .setActionType(ActionType.TRASH).setCardResponsible(Cards.kintsugi);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card kintsugi_cardToGain(MoveContext context, int maxCost, int maxDebt, boolean potion) {
+        SelectCardOptions sco = new SelectCardOptions().maxCost(maxCost).maxDebtCost(maxDebt)
+                .setActionType(ActionType.GAIN).setCardResponsible(Cards.kintsugi);
+        if (!potion) sco.maxPotionCost(0);
+        return getFromTable(context, sco);
+    }
+
+    @Override
+    public Card practice_actionToPlay(MoveContext context) {
+        SelectCardOptions sco = new SelectCardOptions().isAction().setPassable()
+                .setPickType(PickType.PLAY).setActionType(ActionType.PLAY).setCardResponsible(Cards.practice);
+        return getCardFromHand(context, sco);
+    }
+
+    @Override
+    public Card receiveTribute_actionToGain(MoveContext context, Card[] validActions) {
+        return selectSingleFromArray(context, Cards.receiveTribute, validActions, true);
+    }
+
+    @Override
+    public Card[] seaTrade_cardsToTrash(MoveContext context, int maxTrash) {
+        SelectCardOptions sco = new SelectCardOptions().setCount(maxTrash).setPassable()
+                .setPickType(PickType.TRASH).setActionType(ActionType.TRASH).setCardResponsible(Cards.seaTrade);
+        return getFromHand(context, sco);
     }
 }

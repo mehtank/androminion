@@ -25,6 +25,9 @@ public enum GameType {
     RandomNocturne("Random Nocturne"),
     RandomRenaissance("Random Renaissance"),
     RandomMenagerie("Random Menagerie"),
+    RandomAllies("Random Allies"),
+    RandomPlunder("Random Plunder"),
+    RandomRisingSun("Random Rising Sun"),
     
     // Base Game
     FirstGame("First Game", Expansion.Base), BigMoney("Big Money", Expansion.Base), Interaction("Interaction", Expansion.Base), SizeDistortion("Size Distortion", Expansion.Base), VillageSquare("Village Square", Expansion.Base),

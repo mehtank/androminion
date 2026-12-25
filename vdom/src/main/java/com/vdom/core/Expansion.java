@@ -13,17 +13,30 @@ public enum Expansion {
 	Intrigue2E,
 	IntrigueAll(true),
 	Seaside,
+	Seaside2E,
+	SeasideAll(true),
 	Alchemy,
 	Prosperity,
+	Prosperity2E,
+	ProsperityAll(true),
 	Cornucopia,
+	Cornucopia2E,
+	CornucopiaAll(true),
 	Hinterlands,
+	Hinterlands2E,
+	HinterlandsAll(true),
 	DarkAges,
 	Guilds,
+	Guilds2E,
+	GuildsAll(true),
 	Adventures,
 	Empires,
 	Nocturne,
 	Renaissance,
 	Menagerie,
+	Allies,
+	Plunder,
+	RisingSun,
 	Promo;
 	
 	private List<Card> kingdomCards = new ArrayList<Card>(0);
@@ -31,6 +44,9 @@ public enum Expansion {
 	private List<Card> projectCards = new ArrayList<Card>(0);
 	private List<Card> landmarkCards = new ArrayList<Card>(0);
 	private List<Card> wayCards = new ArrayList<Card>(0);
+	private List<Card> allyCards = new ArrayList<Card>(0);
+	private List<Card> traitCards = new ArrayList<Card>(0);
+	private List<Card> prophecyCards = new ArrayList<Card>(0);
 	private final boolean isAggregate;
 
 	private Expansion() {
@@ -65,6 +81,18 @@ public enum Expansion {
 		this.wayCards = wayCards;
 	}
 
+	public void setAllyCards(List<Card> allyCards) {
+		this.allyCards = allyCards;
+	}
+
+	public void setTraitCards(List<Card> traitCards) {
+		this.traitCards = traitCards;
+	}
+
+	public void setProphecyCards(List<Card> prophecyCards) {
+		this.prophecyCards = prophecyCards;
+	}
+
 	public List<Card> getEventCards() {
 		return eventCards;
 	}
@@ -79,6 +107,18 @@ public enum Expansion {
 	
 	public List<Card> getWayCards() {
 		return wayCards;
+	}
+
+	public List<Card> getAllyCards() {
+		return allyCards;
+	}
+
+	public List<Card> getTraitCards() {
+		return traitCards;
+	}
+
+	public List<Card> getProphecyCards() {
+		return prophecyCards;
 	}
 	
 	public boolean isAggregate() {

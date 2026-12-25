@@ -71,6 +71,7 @@ public class GameStatus implements Serializable {
     public int[] debtTokens;
     public int[] guildsCoinTokens;
     public int[] villagers;
+    public int[] favors;
     public JourneyTokenState[] journeyTokens;
     public boolean[] minusOneCoinTokenOn;
     public boolean[] minusOneCardTokenOn;
@@ -92,6 +93,7 @@ public class GameStatus implements Serializable {
     public boolean envious;
     public int cardCostModifier;
     public int potions;
+    public int sunTokens = -1;
 
     public ArrayList<UpdateCardInfo> cardUpdates = new ArrayList<UpdateCardInfo>();
 
@@ -132,6 +134,7 @@ public class GameStatus implements Serializable {
     public GameStatus setDebtTokens(int[] is) {debtTokens = is; return this;}
     public GameStatus setGuildsCoinTokens(int[] is) {guildsCoinTokens = is; return this;}
     public GameStatus setVillagers(int[] is) {villagers = is; return this;}
+    public GameStatus setFavors(int[] is) {favors = is; return this;}
     public GameStatus setJourneyToken(JourneyTokenState[] is) {journeyTokens = is; return this;}
     public GameStatus setMinusOneCoinToken(boolean[] is) {minusOneCoinTokenOn = is; return this;}
     public GameStatus setMinusOneCardToken(boolean[] is) {minusOneCardTokenOn = is; return this;}
@@ -153,6 +156,7 @@ public class GameStatus implements Serializable {
     public GameStatus setHasTreasureChest(boolean[] is) {hasTreasureChest = is; return this;}
     public GameStatus setCardCostModifier(int i) {cardCostModifier = i; return this;}
     public GameStatus setPotions(int i) {potions = i; return this;}
+    public GameStatus setSunTokens(int i) {sunTokens = i; return this;}
     public GameStatus setTrash(int[] is) {trashPile = is; return this;}
     public GameStatus setBlackMarket(int[] is) {blackMarketPile = is; return this;}
 

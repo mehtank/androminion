@@ -17,6 +17,7 @@ public class CardPile  {
 
 	protected boolean isBlackMarket = false;
 	protected boolean tradeRouteToken = false;
+	protected int favorTokens = 0;
 
 	public static class CardMultiplicity {
 		public Card card;
@@ -63,6 +64,17 @@ public class CardPile  {
 
 	public int getCount() {
 		return cards.size();
+	}
+
+	public int getCount(Card card) {
+		if (card == null) return 0;
+		int n = 0;
+		for (Card c : cards) {
+			if (card.equals(c)) {
+				n++;
+			}
+		}
+		return n;
 	}
 
 	public boolean isEmpty() {
@@ -136,6 +148,32 @@ public class CardPile  {
 			return 1;
 		}
 		return 0;
+	}
+
+	public int getFavorTokens() {
+		return favorTokens;
+	}
+
+	public void addFavorToken() {
+		favorTokens++;
+	}
+
+	public boolean rotate() {
+		if (cards.size() <= 1) {
+			return false;
+		}
+		Card top = cards.get(0);
+		int count = 0;
+		while (count < cards.size() && cards.get(count).equals(top)) {
+			count++;
+		}
+		if (count == 0 || count == cards.size()) {
+			return false;
+		}
+		ArrayList<Card> topGroup = new ArrayList<Card>(cards.subList(0, count));
+		cards.subList(0, count).clear();
+		cards.addAll(topGroup);
+		return true;
 	}
 
 	@Override

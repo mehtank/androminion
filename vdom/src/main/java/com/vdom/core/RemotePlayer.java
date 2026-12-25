@@ -29,7 +29,20 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
     private static final String TAG = "RemotePlayer";
 
     static int nextPort = 2255;
-    static final int NUM_RETRIES = 3; // times to try anything before giving up.
+    static int basePort = 2255;
+
+    public static void setBasePort(int port) {
+        if (port >= 1024 && port <= 65535) {
+            basePort = port;
+            nextPort = port;
+        }
+    }
+
+    public static synchronized void resetNextPort() {
+        nextPort = basePort;
+    }
+
+    static final int NUM_RETRIES = 10; // times to try anything before giving up.
     static int maxPause = 300000; // Maximum time to wait for new player to connect = 5 minutes in ms;
     private static VDomServer vdomServer = null; // points to the VDomServer object
 
@@ -150,6 +163,11 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
             card.isPrize = true;
         }
 
+        if (c.is(Type.Reward, null)) {
+            card.pile = MyCard.PRIZEPILE;
+            card.isReward = true;
+        }
+
         if (   c.equals(Cards.spoils)
             || c.equals(Cards.mercenary)
             || c.equals(Cards.madman)
@@ -247,6 +265,35 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
             card.isWay = true;
             card.pile = MyCard.EVENTPILE;
         }
+        if (c.is(Type.Ally, null)) {
+            card.isAlly = true;
+            card.pile = MyCard.EVENTPILE;
+        }
+        if (c.is(Type.Trait, null)) {
+            card.isTrait = true;
+            card.pile = MyCard.EVENTPILE;
+        }
+        if (c.is(Type.Prophecy, null)) {
+            card.isProphecy = true;
+            card.pile = MyCard.EVENTPILE;
+        }
+        if (c.is(Type.Loot, null)) {
+            card.isLoot = true;
+            if (uniqueCardPile) {
+                card.pile = MyCard.NON_SUPPLY_PILE;
+            } else {
+                card.pile = MyCard.VARIABLE_CARDS_PILE;
+            }
+        }
+        if (c.is(Type.Liaison, null)) card.isLiaison = true;
+        if (c.is(Type.Augur, null)) card.isAugur = true;
+        if (c.is(Type.Clash, null)) card.isClash = true;
+        if (c.is(Type.Fort, null)) card.isFort = true;
+        if (c.is(Type.Odyssey, null)) card.isOdyssey = true;
+        if (c.is(Type.Townsfolk, null)) card.isTownsfolk = true;
+        if (c.is(Type.Wizard, null)) card.isWizard = true;
+        if (c.is(Type.Omen, null)) card.isOmen = true;
+        if (c.is(Type.Shadow, null)) card.isShadow = true;
         if (c.equals(Cards.stash)) {
         	card.isStash = true;
         }
@@ -336,6 +383,9 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
             boolean isWayOfTheMouseCard = (c).equals(context.game.wayOfTheMouseCard);
             boolean uniqueCardPile = context.game.getPile(c).placeholderCard().equals(c);
             mc = makeMyCard(c, index, isBane, isObelisk, isWayOfTheMouseCard, isBlackMarket, uniqueCardPile);
+            if (context.game.ferrymanCard != null && context.game.cardsInSamePile(c, context.game.ferrymanCard)) {
+                mc.pile = MyCard.NON_SUPPLY_PILE;
+            }
             myCardsInPlayList.add(mc);
 
             cardNamesInPlay.put(c.getName(), index);
@@ -370,7 +420,13 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
         for (int i = 0; i < cardsInPlay.size(); i++) {
             if (!isFinal)
             {
-                supplySizes[i] = context.getCardsLeftInPile(intToCard(i));
+                Card c = intToCard(i);
+                if (c != null && c.is(Type.Loot, null) && !c.equals(Cards.virtualLoot)) {
+                    CardPile lootPile = game.piles.get(Cards.virtualLoot.getName());
+                    supplySizes[i] = (lootPile != null) ? lootPile.getCount(c) : 0;
+                } else {
+                    supplySizes[i] = context.getCardsLeftInPile(c);
+                }
             }
             else
             {
@@ -415,6 +471,7 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
         int debtTokens[] = new int[numPlayers];
         int guildsCoinTokens[] = new int[numPlayers];
         int villagers[] = new int[numPlayers];
+        int favors[] = new int[numPlayers];
         JourneyTokenState journeyToken[] = new JourneyTokenState[numPlayers];
         boolean minusOneCoinTokenOn[] = new boolean[numPlayers];
         boolean minusOneCardTokenOn[] = new boolean[numPlayers];
@@ -448,6 +505,7 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
             debtTokens[i] = p.getDebtTokenCount();
             guildsCoinTokens[i] = p.getGuildsCoinTokenCount();
             villagers[i] = p.getVillagers();
+            favors[i] = p.getFavors();
             journeyToken[i] = context.game.journeyTokenInPlay ? (p.getJourneyToken() ? JourneyTokenState.FACE_UP : JourneyTokenState.FACE_DOWN) : null;
             minusOneCoinTokenOn[i] = p.getMinusOneCoinToken();
             minusOneCardTokenOn[i] = p.getMinusOneCardToken();
@@ -544,6 +602,7 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
                 .setDebtTokens(debtTokens)
                 .setGuildsCoinTokens(guildsCoinTokens)
                 .setVillagers(villagers)
+                .setFavors(favors)
                 .setJourneyToken(journeyToken)
                 .setMinusOneCoinToken(minusOneCoinTokenOn)
                 .setMinusOneCardToken(minusOneCardTokenOn)
@@ -565,6 +624,7 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
                 .setHasTreasureChest(hasTreasureChest)
                 .setCardCostModifier(context.cardCostModifier)
                 .setPotions(context.getPotionsForStatus(player))
+                .setSunTokens(game.prophecyCard != null ? game.sunTokens : -1)
                 .setTavern(cardArrToIntArr(player.getTavern().sort(new Util.CardTavernComparator())))
                 .setExile(cardArrToIntArr(player.getExile().sort(new Util.CardExileComparator())))
                 .setPrince(cardArrToIntArr(princeStuff.toArray(new Card[princeStuff.size()])))
@@ -579,6 +639,9 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
         for (Card card : game.getCardsInGame(GetCardsInGameOptions.Placeholders, false)) {
             CardPile pile = game.getPile(card);
             Card placeholder = pile.placeholderCard();
+            if (placeholder.equals(Cards.virtualLoot)) {
+                continue;
+            }
             Card topCard = pile.topCard();
             int count = -1; //Don't change count unless it's final game view
             boolean showPlaceHolder = false;
@@ -703,7 +766,7 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
 
     private Event query(MoveContext context, Event tosend, EType resp) {
         Event reply;
-        for (int connections = 0; connections < NUM_RETRIES; connections++) {
+        for (int connections = 0; connections < 30; connections++) {
             try {
                 //sendWithAck(fullStatusPacket(context, null, false), EType.Success);
                 comm.put_ts(fullStatusPacket(context, null, false));
@@ -828,6 +891,7 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
             curPlayer = event.getPlayer();
             curContext = context;
             isFinal = true;
+            gameOver = true;
             newTurn = true;
             Map<Object, Integer> counts = curPlayer.getVictoryCardCounts();
             extras.add(curPlayer.getPlayerName());
@@ -855,8 +919,11 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
     			event.getType() == EventType.GuildsTokenSpend ||
         		event.getType() == EventType.VillagersTokensObtained || 
         		event.getType() == EventType.VillagerSpend || 
+        		event.getType() == EventType.FavorsObtained || 
+        		event.getType() == EventType.FavorsSpend || 
         		event.getType() == EventType.SinisterPlotAdd ||
-        		event.getType() == EventType.SinisterPlotRemove) {
+        		event.getType() == EventType.SinisterPlotRemove ||
+        		event.getType() == EventType.SunTokenRemoved) {
         	extras.add(event.getAmount());
         } else if (event.getType() == EventType.TravellerExchanged || 
         		event.getType() == EventType.CardSetAside ||
@@ -1138,14 +1205,27 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
 //            //MyCard[] cardranking = e.o.ng.cards;
 //        }
         if (e.t == EType.HELLO) {
-            name = (e.s == "" ? "Remote player" : e.s);
+            name = (e.s == null || e.s.trim().isEmpty() ? "Remote player" : e.s.trim());
             debug("Name set: " + name);
+            if (Game.players != null) {
+                for (Player gp : Game.players) {
+                    if (gp != null && !allPlayers.contains(gp)) {
+                        allPlayers.add(gp);
+                    }
+                }
+            }
             String[] players = new String[allPlayers.size()];
-            for (Player p : allPlayers)
-                players[allPlayers.indexOf(p)] = p.getPlayerName();
+            for (int idx = 0; idx < allPlayers.size(); idx++) {
+                Player p = allPlayers.get(idx);
+                String pn = p != null ? p.getPlayerName() : null;
+                players[idx] = (pn == null || pn.isEmpty()) ? ("Player " + (idx + 1)) : pn;
+            }
 
             //	try {
             comm.put_ts(new Event(EType.NEWGAME).setObject(new EventObject(new NewGame(myCardsInPlay, players, druidBoons, wayOfTheMouseCard))));
+            if (curContext != null && curPlayer != null) {
+                comm.put_ts(fullStatusPacket(curContext, curPlayer, gameOver));
+            }
             playerJoined();
             //	} catch (Exception e1) {
             // TODO:Because put_ts is asynchronous, this will not work the way it was intended. Is that bad?
@@ -1159,20 +1239,46 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
             vdomServer.say(name + ": " + e.s);
             return true;
         }
-        //		if (e.t == EType.DISCONNECT) {
-        //			debug("Comms issued disconnect");
-        //			comm.doWait(); // clear notification
-        //			reconnect("Comms issued disconnect.");
-        //		}
+        if (e.t == EType.DISCONNECT && !gameOver && vdomServer != null) {
+            debug("Client disconnected while game active; reopening listener for reconnect.");
+            hasJoined = false;
+            Thread reconnector = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    reconnect("Client disconnected (screen off / network drop)");
+                }
+            }, "RemotePlayer-Reconnect");
+            reconnector.setDaemon(true);
+            reconnector.start();
+            return false; // also wake any blocked query() via doNotify
+        }
         return false;
     }
 
-    private int connect() {
+    private static synchronized int allocateNextPort() {
+        int candidate = nextPort++;
+        if (nextPort > 65535) {
+            nextPort = basePort;
+        }
+        return candidate;
+    }
+
+    private int connectOnPort(int preferredPort) {
         int port = 0;
         hasJoined = false;
+        if (preferredPort >= 1024 && preferredPort <= 65535) {
+            try {
+                comm = new Comms(this, preferredPort);
+                port = comm.getPort();
+                System.out.println("Remote player re-listening on same port " + port);
+                return port;
+            } catch (IOException e) {
+                debug("Could not rebind previous port " + preferredPort + ", allocating new port: " + e.getMessage());
+            }
+        }
         for (int connections = 0; connections < NUM_RETRIES; connections++) {
             try {
-                comm = new Comms(this, nextPort++);
+                comm = new Comms(this, allocateNextPort());
                 port = comm.getPort();
                 System.out.println("Remote player now listening on port " + port);
                 return port;
@@ -1184,6 +1290,10 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
         }
         return port;
     }
+
+    private int connect() {
+        return connectOnPort(0);
+    }
     private void disconnect() {
         if (comm != null)
             comm.stop();
@@ -1191,12 +1301,15 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
         hasJoined = false;
         myPort = 0;
     }
-    private void reconnect(String s) {
+    private synchronized void reconnect(String s) {
+        if (hasJoined && comm != null) {
+            return;
+        }
         if (vdomServer != null) {
-            // TODO reconnect
+            int previousPort = myPort;
             debug("Reconnecting... " + s);
             disconnect();
-            myPort = connect();
+            myPort = connectOnPort(previousPort);
             if (myPort == 0)
                 quit(s + "; Could not recreate server");
         } else {
@@ -1207,7 +1320,13 @@ public class RemotePlayer extends IndirectPlayer implements GameEventListener, E
     public void sendQuit() {
         // There was a string being sent here with QUIT, but it was ignored on the receiving side,
         // so I got rid of it to remove a dependency on ui/Strings.java.
-        comm.put_ts(new Event(EType.QUIT));
+        gameOver = true;
+        if (comm != null) {
+            comm.put_ts(new Event(EType.QUIT));
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException ignored) {}
+        }
         disconnect();
     }
 

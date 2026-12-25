@@ -114,6 +114,18 @@
 		android:textSize="8dp"
         android:visibility="gone" />
 
+    <TextView
+        android:id="@+id/pileSunTokens"
+        style="@style/style_cardview_cost"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:background="@drawable/suntokens"
+        android:textColor="@android:color/black"
+        android:textSize="8dp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
     </LinearLayout>
     
     <LinearLayout

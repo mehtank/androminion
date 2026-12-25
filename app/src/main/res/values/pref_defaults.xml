@@ -6,8 +6,13 @@
     
     <string name="pref_showactionbar_default">true</string>
     
-    <string name="pref_base_set_cards_default">Base2E</string>
-    <string name="pref_intrigue_cards_default">Intrigue2E</string>
+    <string name="pref_base_set_cards_default">BaseAll</string>
+    <string name="pref_intrigue_cards_default">IntrigueAll</string>
+    <string name="pref_seaside_cards_default">SeasideAll</string>
+    <string name="pref_prosperity_cards_default">ProsperityAll</string>
+    <string name="pref_cornucopia_cards_default">CornucopiaAll</string>
+    <string name="pref_hinterlands_cards_default">HinterlandsAll</string>
+    <string name="pref_guilds_cards_default">GuildsAll</string>
 
 	<string name="showimages_pref_default">Desc</string>
 	

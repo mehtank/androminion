@@ -118,6 +118,13 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 														// when we may receive
 														// messages.
 
+	private boolean isRemoteClient = false;
+	private int lastGamePort = 0;
+	private volatile boolean activityPaused = false;
+	private volatile boolean pendingReconnect = false;
+	private volatile boolean reconnecting = false;
+	private int reconnectGeneration = 0;
+
 	private boolean gotQuit = false;
 
 	public static final String DEFAULT_NAME = "You";
@@ -185,8 +192,6 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 
 		name = prefs.getString("name", DEFAULT_NAME);
 
-		startServer();
-
 		Bundle extras = getIntent().getExtras();
 		if (extras != null) {
 			host = extras.getString("host");
@@ -195,14 +200,21 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 				name = extras.getString("name");
 			}
 			if (host != null && port != 0) {
+				if ("localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host)) {
+					isRemoteClient = false;
+					startServer();
+				} else {
+					isRemoteClient = true;
+				}
 				handle(new Event(Event.EType.SETHOST).setString(host).setInteger(port));
 				// debug("Wants to connect to dom://" + host + ":" + port);
 				return;
 			}
 		}
 
+		startServer();
 		host = DEFAULT_HOST;
-		port = DEFAULT_PORT;
+		port = DominionServer.getConfiguredPort(this);
 
 		if (!prefs.getString("LastVersion", "None").equals(getString(R.string.version))) {
 			SharedPreferences.Editor edit = prefs.edit();
@@ -218,6 +230,17 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 		if (savedInstanceState == null) {
 			if (getIntent().hasExtra("command")) {
 				ArrayList<String> strs = getIntent().getStringArrayListExtra("command");
+				int humanCount = 0;
+				if (strs != null) {
+					for (String s : strs) {
+						if ("Human Player".equals(s)) humanCount++;
+					}
+				}
+				if (humanCount >= 2) {
+					String localIp = DominionServer.getLocalIpAddressStatic();
+					if (localIp == null) localIp = "localhost";
+					Toast.makeText(top, getString(R.string.server_waiting_players, localIp, port), Toast.LENGTH_LONG).show();
+				}
 				handle(new Event(Event.EType.STARTGAME).setObject(new EventObject(strs.toArray(new String[0]))));
 			} else if (getIntent().hasExtra("cards")) {
 				Intent i = new Intent(this, StartGameActivity.class);
@@ -232,6 +255,7 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 
 	@Override
 	protected void onPause() {
+		activityPaused = true;
 		super.onPause();
 		if (gameRunning)
 			gt.pauseGameTimer();
@@ -239,6 +263,7 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 
 	@Override
 	public void onResume() {
+		activityPaused = false;
 		super.onResume();
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(top);
 		ThemeSetter.setTheme(this, prefs.getBoolean("show_action_bar", "true".equals(getString(R.string.pref_showactionbar_default))));
@@ -253,7 +278,10 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 				insetsController.show(WindowInsetsCompat.Type.statusBars());
 			}
 		}
-		if (gameRunning) {
+		if ((pendingReconnect || (lastGamePort > 0 && !gotQuit && !gameRunning && comm == null)) && lastGamePort > 0 && !gotQuit) {
+			pendingReconnect = false;
+			attemptAutoReconnect();
+		} else if (gameRunning) {
 			Game.processUserPrefArgs(getUserPrefs().toArray(new String[0]));
 			gt.setGameScrollerVisibilityFromPrefs();
 			gt.resumeGameTimer();
@@ -352,10 +380,56 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 		stopService(new Intent(this, DominionServer.class));
 	}
 
+	private void clearReconnectState() {
+		reconnectGeneration++;
+		lastGamePort = 0;
+		pendingReconnect = false;
+		reconnecting = false;
+	}
+
+	private void ensureLocalServerAndRun(final int targetPort, final Runnable action) {
+		if (DominionServer.isServerRunning() && DominionServer.getRunningPort() == targetPort) {
+			action.run();
+			return;
+		}
+		startServer();
+		new Thread(new Runnable() {
+			@Override
+			public void run() {
+				long deadline = System.currentTimeMillis() + 3000;
+				while (System.currentTimeMillis() < deadline) {
+					if (DominionServer.isServerRunning() && DominionServer.getRunningPort() == targetPort) {
+						break;
+					}
+					try {
+						Thread.sleep(100);
+					} catch (InterruptedException ignored) {
+						break;
+					}
+				}
+				runOnUiThread(new Runnable() {
+					@Override
+					public void run() {
+						if (!isFinishing()) {
+							action.run();
+						}
+					}
+				});
+			}
+		}, "GameActivity-WaitServer").start();
+	}
+
 	public void quickstart() {
-		// startServer();
-		host = "localhost";
-		startGame(port);
+		clearReconnectState();
+		disconnect();
+		gotQuit = true;
+		isRemoteClient = false;
+		host = DEFAULT_HOST;
+		port = DominionServer.getConfiguredPort(this);
+		if (!DominionServer.isServerRunning() || DominionServer.getRunningPort() != port) {
+			startServer();
+		}
+		startNewGame(null);
 	}
 
 	@Override
@@ -397,6 +471,20 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 			}
 		} else if (id == R.id.startgame_menu) {
 			quickstart();
+			return true;
+		} else if (id == R.id.server_info_menu) {
+			String localIp = DominionServer.getLocalIpAddressStatic();
+			if (localIp == null) localIp = "localhost";
+			int srvPort = DominionServer.isServerRunning() ? DominionServer.getRunningPort() : DominionServer.getConfiguredPort(this);
+			int basePort = DominionServer.getConfiguredBasePort(this);
+			String status = DominionServer.isServerRunning()
+					? getString(R.string.server_status_running, localIp, srvPort)
+					: getString(R.string.server_status_stopped, srvPort);
+			String msg = status + "\n\n"
+					+ getString(R.string.server_local_ip) + " " + localIp + "\n"
+					+ getString(R.string.port) + " " + srvPort + "\n"
+					+ getString(R.string.server_base_port_label) + " " + basePort;
+			alert(getString(R.string.server_info_menu), msg);
 			return true;
 		} else if (id == R.id.rules_menu) {
 			gt.showRules();
@@ -444,8 +532,11 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 
 	@Override
 	public void onDestroy() {
+		clearReconnectState();
 		disconnect();
-		stopServer();
+		if (!isRemoteClient) {
+			stopServer();
+		}
 		super.onDestroy();
 		// System.exit(0);
 	}
@@ -508,9 +599,10 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 			// FROM RADIO --
 			// startup
 			case GAMESTATS:
+				clearReconnectState();
 				splash();
-				handshake(e);
 				disconnect();
+				handshake(e);
 				break;
 
 			case NEWGAME:
@@ -520,6 +612,7 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 				saveLastCards(ng.cards, ng.druidBoons);
 				gt.newGame(ng.cards, ng.players, ng.druidBoons, ng.wayOfTheMouseCard);
 				gameRunning = true;
+				invalidateOptionsMenu();
 
 				// for (int i=0; i < ng.cards.length - 1; i++) {
 				// for (int j=i+1; j < ng.cards.length; j++) {
@@ -621,8 +714,22 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 
 			case STARTGAME: // Sent from GameActivity to itself to connect to
 							// VDomServer
-				if (start(port))
+				clearReconnectState();
+				if (!isRemoteClient) {
+					host = DEFAULT_HOST;
+					port = DominionServer.getConfiguredPort(top);
+					final Event startEvent = e;
+					final int targetPort = port;
+					ensureLocalServerAndRun(targetPort, new Runnable() {
+						@Override
+						public void run() {
+							if (start(targetPort))
+								put(startEvent);
+						}
+					});
+				} else if (start(port)) {
 					put(e);
+				}
 				break;
 
 			// Whenever the user made a choice and sent this to GameTable (or
@@ -652,7 +759,10 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 
 			case QUIT: // Server quit us
 				gotQuit = true;
+				clearReconnectState();
 				disconnect();
+				invalidateOptionsMenu();
+				break;
 			case GETNAME:
 				break;
 			case GETSERVER:
@@ -687,6 +797,12 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 		private void setStatus(Event e) {
 			GameStatus gs = e.o.gs;
 			gt.setStatus(gs, e.o.os, e);
+			if (gs != null && gs.isFinal) {
+				gotQuit = true;
+				clearReconnectState();
+				gameRunning = false;
+				invalidateOptionsMenu();
+			}
 			String name = gt.getPlayerAdapter().getItem(gs.whoseTurn).name;
 			String subtitle = buildHintString(gs, e.s, e.b);
 			ActionBar bar = getSupportActionBar();
@@ -831,8 +947,65 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 	}
 
 	private void lostConnection() {
-		alert("Error!", "Connection lost... Use the menu to try to reconnect.");
 		disconnect();
+		if (gotQuit || isFinishing()) {
+			return;
+		}
+		if (lastGamePort > 0) {
+			if (activityPaused) {
+				pendingReconnect = true;
+				return;
+			}
+			attemptAutoReconnect();
+			return;
+		}
+		showReconnectDialog();
+	}
+
+	private void attemptAutoReconnect() {
+		if (reconnecting || gotQuit || isFinishing() || lastGamePort <= 0) {
+			return;
+		}
+		reconnecting = true;
+		final int gen = ++reconnectGeneration;
+		final int targetGamePort = lastGamePort;
+
+		new Thread(new Runnable() {
+			@Override
+			public void run() {
+				// Give RemotePlayer a brief moment to reopen its listener socket after disconnect
+				try {
+					Thread.sleep(600);
+				} catch (InterruptedException ignored) {}
+				runOnUiThread(new Runnable() {
+					@Override
+					public void run() {
+						reconnecting = false;
+						if (gen != reconnectGeneration || gotQuit || isFinishing() || gameRunning || comm != null || lastGamePort <= 0) {
+							return;
+						}
+						if (activityPaused) {
+							pendingReconnect = true;
+							return;
+						}
+						startGame(targetGamePort);
+					}
+				});
+			}
+		}, "GameActivity-AutoReconnect").start();
+	}
+
+	private void showReconnectDialog() {
+		if (isFinishing()) return;
+		new AlertDialog.Builder(this)
+				.setTitle(R.string.connection_failed)
+				.setMessage("Connection lost. Tap OK to reconnect.")
+				.setPositiveButton(android.R.string.ok, (dialog, which) -> {
+					dialog.dismiss();
+					attemptAutoReconnect();
+				})
+				.setNegativeButton(android.R.string.cancel, (dialog, which) -> dialog.dismiss())
+				.show();
 	}
 
 	private void put(Event e) {
@@ -845,7 +1018,8 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 
 		// maybe this will help?
 		if (comm == null) {
-			if (!connect(port)) {
+			int reconnectPort = (lastGamePort > 0) ? lastGamePort : port;
+			if (!connect(reconnectPort)) {
 				lostConnection();
 				return;
 			}
@@ -860,7 +1034,7 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 	@Override
 	public void sendErrorHandler(Exception e) {
 		// need to asynchronously tell the UI-thread to call lostConnection().
-		Message m = Message.obtain(mHandler, MESSAGE_EVENT);
+		Message m = Message.obtain(mHandler, MESSAGE_LOSTCONNECTION);
 		mHandler.sendMessage(m);
 	}
 
@@ -910,20 +1084,27 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 			// serverPort = DEFAULT_PORT;
 
 			readyForMessages = false; // HACK
-			put(new Event(EType.HELLO).setString(name));
-			Event e = comm.doWait(); // Wait for response within timeout
+			Event e;
+			try {
+				put(new Event(EType.HELLO).setString(name));
+				e = comm.doWait(); // Wait for response within timeout
+			} finally {
+				readyForMessages = true;
+			}
 
 			if (e == null) {
 				throw new IOException("No response received. Expected " + EType.GAMESTATS + " or " + EType.NEWGAME);
 			}
 
 			if (e.t == EType.GAMESTATS || e.t == EType.NEWGAME) {
+				if (e.t == EType.NEWGAME) {
+					lastGamePort = p;
+				}
 				Message m = Message.obtain(mHandler, MESSAGE_EVENT, e);
 				mHandler.handleMessage(m);
 			} else {
 				throw new IOException("Unknown response received. Event was " + e);
 			}
-			readyForMessages = true;
 			if (comm == null) { // This is the case when we connect to
 								// VDomServer
 				return;
@@ -933,7 +1114,12 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 			}
 
 		} catch (final IOException e) {
-			alert("Connection failed!", "Reported error was: " + e.getLocalizedMessage());
+			readyForMessages = true;
+			if (lastGamePort > 0 && !gotQuit) {
+				showReconnectDialog();
+			} else {
+				alert("Connection failed!", "Reported error was: " + e.getLocalizedMessage());
+			}
 		}
 	}
 
@@ -967,11 +1153,8 @@ public class GameActivity extends AppCompatActivity implements EventHandler {
 	}
 
 	protected void startNewGame(Event e) {
-		// if (!NOTOASTS) Toast.makeText(top, "Starting game...",
-		// Toast.LENGTH_SHORT).show();
-		// handle(new Event(Event.EType.STARTGAME)
-		// .setObject(new String[] { "Random", "Human Player",
-		// "Drew (AI)", "Earl (AI)" }));
+		clearReconnectState();
+		gotQuit = true;
 
 		Intent i = new Intent(this, StartGameActivity.class);
 		if (getIntent().hasExtra("cards")) {

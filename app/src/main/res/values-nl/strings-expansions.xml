@@ -1,10 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<string name="Base"></string>    
-	<string name="Intrigue">Intrige</string>    
-	<string name="Seaside">Hijs de zeilen!</string>    
-	<string name="Alchemy">De alchemisten</string>    
-	<string name="Prosperity">Welvaart</string>    
-	<string name="Cornucopia">Overvloed</string>    
-	<string name="Hinterlands">Het achterland</string>     
+	<string name="Base"></string>
+	<string name="Base2E">Basis 2E</string>
+	<string name="BaseSet">Basisspel</string>
+	<string name="Intrigue">Intrige</string>
+	<string name="Intrigue2E">Intrige 2E</string>
+	<string name="Seaside">Hijs de zeilen!</string>
+	<string name="Seaside2E">Hijs de zeilen! 2E</string>
+	<string name="Alchemy">De alchemisten</string>
+	<string name="Prosperity">Welvaart</string>
+	<string name="Prosperity2E">Welvaart 2E</string>
+	<string name="Cornucopia">Overvloed</string>
+	<string name="Cornucopia2E">Overvloed 2E</string>
+	<string name="Hinterlands">Het achterland</string>
+	<string name="Hinterlands2E">Het achterland 2E</string>
+	<string name="DarkAges">De donkere middeleeuwen</string>
+	<string name="Guilds">De gilden</string>
+	<string name="Guilds2E">De gilden 2E</string>
+	<string name="Adventures">Avonturen</string>
+	<string name="Empires">Keizerrijken</string>
+	<string name="Nocturne">Nocturne</string>
+	<string name="Renaissance">Renaissance</string>
+	<string name="Menagerie">Menagerie</string>
+	<string name="Allies">Bondgenoten</string>
+	<string name="Promo">Promo</string>
+	<string name="Plunder">Plundering</string>
+	<string name="RisingSun">Rijzende Zon</string>
 </resources>

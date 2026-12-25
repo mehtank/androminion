@@ -7,6 +7,21 @@
     <!-- Menu Activity -->
     <string name="start_game_menu">Start Game</string>
     <string name="join_game_menu">Join Game</string>
+    <string name="server_config_menu">Multiplayer Server</string>
+    <string name="server_info_menu">Server Info</string>
+    <string name="server_status_running">Running on %1$s:%2$d</string>
+    <string name="server_status_stopped">Stopped (configured port: %1$d)</string>
+    <string name="server_local_ip">Local IP (Wi-Fi/LAN):</string>
+    <string name="server_port_label">Server Port (1024–65535):</string>
+    <string name="server_base_port_label">Player Seat Base Port:</string>
+    <string name="server_enable_hosting">Allow Human Players (Slots 2–6)</string>
+    <string name="server_start_restart">Save &amp; Start Server</string>
+    <string name="server_stop">Stop Server</string>
+    <string name="server_invalid_port">Invalid port (must be 1024–65535)</string>
+    <string name="server_started_toast">Server active on %1$s:%2$d</string>
+    <string name="server_stopped_toast">Server stopped</string>
+    <string name="server_host_banner">LAN Host: %1$s:%2$d (Port %2$d)</string>
+    <string name="server_waiting_players">Multiplayer hosted on %1$s:%2$d — others can join via Join Game!</string>
     <string name="stats_menu">Statistics</string>
     <string name="settings_menu">Settings</string>
     <string name="about_menu">About</string>
@@ -127,7 +142,16 @@
     <string name="game_type_random">Random</string>
     <string name="game_type_preset">Preset</string>
     <string name="game_type_last">Last played</string>
+    <string name="game_type_custom">Select cards</string>
     <string name="game_type_specified">Specified cards</string>
+    <string name="custom_choose_cards">Choose cards…</string>
+    <string name="custom_clear_cards">Clear</string>
+    <string name="custom_fill_random">Fill remaining slots up to 10 randomly</string>
+    <string name="custom_search_hint">Search card…</string>
+    <string name="custom_selected_summary">Selected (%1$d/10 kingdom): %2$s</string>
+    <string name="custom_none_selected">No cards selected yet (tap Choose cards…)</string>
+    <string name="custom_max_kingdom_toast">Maximum 10 kingdom cards selected</string>
+    <string name="custom_dialog_title">Select cards (%1$d/10)</string>
     <string name="select_non_kingdom_cards">Non-Kingdom cards:</string>
     <string name="random_non_kingdom_default">Default</string>
     <string name="random_all_cards">All cards</string>
@@ -296,6 +320,7 @@
 	<string name="way_of_the_mouse_card_header">- Set-Aside Card -</string>
 	<string name="status_pirate_tokens">Pirate Ship Coin tokens: %1$s</string>
 	<string name="status_debt_tokens">Debt tokens: %1$s</string>
+	<string name="status_favor_tokens">Favors: %1$s</string>
 	<string name="status_victory_tokens">Victory tokens: %1$s</string>
 	<string name="card_more_info">More info</string>
 	
@@ -352,4 +377,6 @@
 	]]>
     </string>
 	
+	<string name="token_sun">Sun tokens</string>
+	<string name="token_sun_active">Active</string>
 </resources>

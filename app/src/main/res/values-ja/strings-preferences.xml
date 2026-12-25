@@ -11,17 +11,17 @@
     </string-array>
     <string name="userlang_pref_title">言語</string>
     <string name="userlang_pref" tools:ignore="MissingTranslation">userlang</string>
-    <string-array name="userlang_names" tools:ignore="MissingTranslation">
-        <item>システムのデフォルト</item>
-        <item>英語</item>
-        <item>ドイツ語</item>
-        <item>スペイン語</item>
-        <item>フランス語</item>
-        <item>中国語</item>
-        <item>日本語</item>
-        <item>オランダ語</item>
-        <item>ロシア語</item>
-    </string-array>
+	<string-array name="userlang_names" tools:ignore="MissingTranslation">
+		<item>🌐 システムのデフォルト</item>
+		<item>🇬🇧 英語 (English)</item>
+		<item>🇩🇪 ドイツ語 (Deutsch)</item>
+		<item>🇪🇸 スペイン語 (Español)</item>
+		<item>🇫🇷 フランス語 (Français)</item>
+		<item>🇨🇳 中国語 (中文)</item>
+		<item>🇯🇵 日本語</item>
+		<item>🇳🇱 オランダ語 (Nederlands)</item>
+		<item>🇷🇺 ロシア語 (Русский)</item>
+	</string-array>
     <string name="quick_play_pref_title">クイックプレイ</string>
     <string name="quick_play_pref_summary">多くのカードのインタラクションを自動で行う</string>
     <string name="action_chains_pref_title">アクションの連鎖</string>

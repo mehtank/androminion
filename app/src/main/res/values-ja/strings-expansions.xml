@@ -1,10 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<string name="Base"></string>    
-	<string name="Intrigue">陰謀</string>    
-	<string name="Seaside">海辺</string>    
-	<string name="Alchemy">錬金術</string>    
-	<string name="Prosperity">繁栄</string>    
-	<string name="Cornucopia">収穫祭</string>    
-	<string name="Hinterlands">異郷</string>    
+	<string name="Base"></string>
+	<string name="Base2E">基本 第2版</string>
+	<string name="BaseSet">基本セット</string>
+	<string name="Intrigue">陰謀</string>
+	<string name="Intrigue2E">陰謀 第2版</string>
+	<string name="Seaside">海辺</string>
+	<string name="Seaside2E">海辺 第2版</string>
+	<string name="Alchemy">錬金術</string>
+	<string name="Prosperity">繁栄</string>
+	<string name="Prosperity2E">繁栄 第2版</string>
+	<string name="Cornucopia">収穫祭</string>
+	<string name="Cornucopia2E">収穫祭 第2版</string>
+	<string name="Hinterlands">異郷</string>
+	<string name="Hinterlands2E">異郷 第2版</string>
+	<string name="DarkAges">暗黒時代</string>
+	<string name="Guilds">ギルド</string>
+	<string name="Guilds2E">ギルド 第2版</string>
+	<string name="Adventures">冒険</string>
+	<string name="Empires">帝国</string>
+	<string name="Nocturne">夜想曲</string>
+	<string name="Renaissance">ルネサンス</string>
+	<string name="Menagerie">移動動物園</string>
+	<string name="Allies">同盟</string>
+	<string name="Promo">プロモ</string>
+	<string name="Plunder">略奪</string>
+	<string name="RisingSun">旭日</string>
 </resources>

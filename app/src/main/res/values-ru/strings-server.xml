@@ -251,4 +251,6 @@
   <string name="cards">Карты</string>
   <string name="take_normal">Возьмите обычно:</string>
 
+        <string name="card_to_return">вернуть в стопку [%1$s]</string>
+        <string name="card_to_bottomdeck">положить под низ колоды [%1$s]</string>
 </resources>

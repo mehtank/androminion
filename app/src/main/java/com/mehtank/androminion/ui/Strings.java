@@ -63,12 +63,36 @@ import com.vdom.core.Player.TournamentOption;
 import com.vdom.core.Player.TransportOption;
 import com.vdom.core.Player.TreasurerOption;
 import com.vdom.core.Player.TrustySteedOption;
+import com.vdom.core.Player.CrystalBallOption;
+import com.vdom.core.Player.InvestmentOption;
+import com.vdom.core.Player.WeaverOption;
+import com.vdom.core.Player.CourserOption;
 import com.vdom.core.Player.WatchTowerOption;
 import com.vdom.core.Player.WildHuntOption;
 import com.vdom.core.PlayerSupplyToken;
 import com.vdom.core.Player.CourtierOption;
 import com.vdom.core.Player.LurkerOption;
 import com.vdom.core.Player.FoolsGoldOption;
+import com.vdom.core.Player.BaubleOption;
+import com.vdom.core.Player.BrokerOption;
+import com.vdom.core.Player.InnkeeperOption;
+import com.vdom.core.Player.ModifyOption;
+import com.vdom.core.Player.TownOption;
+import com.vdom.core.Player.SpecialistOption;
+import com.vdom.core.Player.HillFortOption;
+import com.vdom.core.Player.StrongholdOption;
+import com.vdom.core.Player.TownCrierOption;
+import com.vdom.core.Player.BlacksmithOption;
+import com.vdom.core.Player.BandOfNomadsOption;
+import com.vdom.core.Player.CabinBoyOption;
+import com.vdom.core.Player.GondolaOption;
+import com.vdom.core.Player.AmphoraOption;
+import com.vdom.core.Player.QuartermasterOption;
+import com.vdom.core.Player.OrbOption;
+import com.vdom.core.Player.ScroungeOption;
+import com.vdom.core.Player.FatedOption;
+import com.vdom.core.Player.KitsuneOption;
+import com.vdom.core.Player.SicknessOption;
 import com.vdom.core.Type;
 
 public class Strings {
@@ -598,12 +622,18 @@ public class Strings {
         	statusText += format(R.string.VillagersObtained, extras[3]);
         } else if (event.gameEventType == GameEvent.EventType.VillagerSpend) {
         	statusText += format(R.string.VillagersSpend, extras[3]);
+        } else if (event.gameEventType == GameEvent.EventType.FavorsObtained) {
+            statusText += format(R.string.FavorsObtained, extras[3]);
+        } else if (event.gameEventType == GameEvent.EventType.FavorsSpend) {
+            statusText += format(R.string.FavorsSpend, extras[3]);
         } else if (event.gameEventType == GameEvent.EventType.SinisterPlotAdd) {
         	statusText += format(R.string.SinisterPlotAdd, extras[3]);
         } else if (event.gameEventType == GameEvent.EventType.SinisterPlotRemove) {
         	statusText += format(R.string.SinisterPlotRemove, extras[3]);
         } else if (event.gameEventType == GameEvent.EventType.UsedWay) {
             statusText += getString(R.string.UsedWay);
+        } else if (event.gameEventType == GameEvent.EventType.SunTokenRemoved) {
+            statusText += format(R.string.SunTokenRemoved, extras[3]);
         } else if (event.gameEventType != null) {
             statusText += event.gameEventType.toString();
         }
@@ -620,6 +650,8 @@ public class Strings {
                 && event.gameEventType != GameEvent.EventType.TakeState
                 && event.gameEventType != GameEvent.EventType.ReturnState
                 && event.gameEventType != GameEvent.EventType.VillagersTokensObtained
+                && event.gameEventType != GameEvent.EventType.FavorsObtained
+                && event.gameEventType != GameEvent.EventType.FavorsSpend
                 && event.gameEventType != GameEvent.EventType.GuildsTokenObtained
                 && event.gameEventType != GameEvent.EventType.GuildsTokenSpend
                 && event.gameEventType != GameEvent.EventType.SinisterPlotAdd
@@ -660,22 +692,7 @@ public class Strings {
             else if (c.getVictoryPoints() < 0)
                 ret = Strings.format(R.string.vp_single, "" + c.getVictoryPoints()) + "\n" + ret;
         }
-        if (c.is(Type.Treasure)) {
-        	if (c.getAddBuys() > 1) ret = Strings.format(R.string.card_buys_multiple, "" + c.getAddBuys()) + "\n" + ret;
-            else if (c.getAddBuys() > 0) ret = Strings.format(R.string.card_buy_single, "" + c.getAddBuys()) + "\n" + ret;
-        	int value = c.getAddGold();
-        	if (value == 1)
-        		ret = Strings.format(R.string.card_coin_single, value) + "\n" + ret;
-        	else if (value > 1)
-        		ret = Strings.format(R.string.card_coin_multiple, value) + "\n" + ret;
-        	if (c.getAddVictoryTokens() > 1) ret = Strings.format(R.string.card_victory_tokens_multiple, "" + c.getAddVictoryTokens()) + "\n" + ret;
-            else if (c.getAddVictoryTokens() > 0) ret = Strings.format(R.string.card_victory_token_single, "" + c.getAddVictoryTokens()) + "\n" + ret;
-        	if (c.getAddCoffers() > 1) ret = Strings.format(R.string.card_coffers_multiple, "" + c.getAddCoffers()) + "\n" + ret;
-            else if (c.getAddCoffers() > 0) ret = Strings.format(R.string.card_coffers_single, "" + c.getAddCoffers()) + "\n" + ret;
-        	if (c.getAddVillagers() > 1) ret = Strings.format(R.string.card_villagers_multiple, "" + c.getAddVillagers()) + "\n" + ret;
-            else if (c.getAddVillagers() > 0) ret = Strings.format(R.string.card_villager_single, "" + c.getAddVillagers()) + "\n" + ret;
-        }
-        if (c.is(Type.Action) || c.is(Type.Night) || c.is(Type.Boon) || c.is(Type.Way)) {
+        if (c.is(Type.Action) || c.is(Type.Treasure) || c.is(Type.Night) || c.is(Type.Boon) || c.is(Type.Way)) {
             if (c.is(Type.Duration)) {
                 if (c.getAddGoldNextTurn() > 1) ret = Strings.format(R.string.coin_next_turn_multiple, "" + c.getAddGoldNextTurn()) + "\n" + ret;
                 else if (c.getAddGoldNextTurn() > 0) ret = Strings.format(R.string.coin_next_turn_single, "" + c.getAddGoldNextTurn()) + "\n" + ret;
@@ -692,6 +709,8 @@ public class Strings {
             else if (c.getAddCoffers() > 0) ret = Strings.format(R.string.card_coffers_single, "" + c.getAddCoffers()) + "\n" + ret;
         	if (c.getAddVillagers() > 1) ret = Strings.format(R.string.card_villagers_multiple, "" + c.getAddVillagers()) + "\n" + ret;
             else if (c.getAddVillagers() > 0) ret = Strings.format(R.string.card_villager_single, "" + c.getAddVillagers()) + "\n" + ret;
+            if (c.getAddFavors() > 1) ret = Strings.format(R.string.card_favors_multiple, "" + c.getAddFavors()) + "\n" + ret;
+            else if (c.getAddFavors() > 0) ret = Strings.format(R.string.card_favor_single, "" + c.getAddFavors()) + "\n" + ret;
             if (c.getAddGold() > 1) ret = Strings.format(R.string.card_coin_multiple, "" + c.getAddGold()) + "\n" + ret;
             else if (c.getAddGold() > 0) ret = Strings.format(R.string.card_coin_single, "" + c.getAddGold()) + "\n" + ret;
             if (c.getAddBuys() > 1) ret = Strings.format(R.string.card_buys_multiple, "" + c.getAddBuys()) + "\n" + ret;
@@ -929,6 +948,8 @@ public class Strings {
 			return 1;
 		} else if (cardName.equals(getCardName(Cards.sleigh))) {
 			return 1;
+		} else if (cardName.equals(getCardName(Cards.crystalBall))) {
+			return 1;
 		}
         return 0;
     }
@@ -967,7 +988,11 @@ public class Strings {
 			return getString(R.string.extra_turns_query);
 		}
         String cardName = getCardName(card);
-        if (cardName.equals(getCardName(Cards.advisor))) {
+        if (cardName.equals(getCardName(Cards.crystalBall))) {
+            return format(R.string.card_revealed, cardName, getCardName((Card)extras[0]));
+        } else if (cardName.equals(getCardName(Cards.joust))) {
+            return getString(R.string.select_reward);
+        } else if (cardName.equals(getCardName(Cards.advisor))) {
             return getActionString(ActionType.OPPONENTDISCARD, card, (String) extras[0]);
         } else if (cardName.equals(getCardName(Cards.secretPassage))) {
             return format(R.string.secretPassage_query, getCardName((Card)extras[0]));
@@ -1321,6 +1346,10 @@ public class Strings {
                 return getCardName(Cards.walledVillage);
             } else if (option == PutBackOption.BorderGuard) {
                 return getCardName(Cards.borderGuard);
+            } else if (option == PutBackOption.MerchantCamp) {
+                return getCardName(Cards.merchantCamp);
+            } else if (option == PutBackOption.Tent) {
+                return getCardName(Cards.tent);
             }
         } else if (option instanceof CourtierOption) {
             if (option == CourtierOption.AddAction) {
@@ -1382,6 +1411,110 @@ public class Strings {
             } else if (option == TransportOption.TopdeckActionFromExile) {
                 return getString(R.string.transport_topdeckActionFromExile);
             }
+        } else if (option instanceof CrystalBallOption) {
+            if (option == CrystalBallOption.Trash) {
+                return getString(R.string.trash);
+            } else if (option == CrystalBallOption.Discard) {
+                return getString(R.string.discard);
+            } else if (option == CrystalBallOption.Play) {
+                return getString(R.string.reaction_play);
+            } else if (option == CrystalBallOption.PutBack) {
+                return getString(R.string.doctor_overpay_option_three);
+            }
+        } else if (option instanceof InvestmentOption) {
+            if (option == InvestmentOption.AddCoin) {
+                return getString(R.string.investment_option_coin);
+            } else if (option == InvestmentOption.TrashForVP) {
+                return getString(R.string.investment_option_vp);
+            }
+        } else if (option instanceof WeaverOption) {
+            if (option == WeaverOption.GainTwoSilvers) {
+                return getString(R.string.weaver_option_silvers);
+            } else if (option == WeaverOption.GainCard) {
+                return getString(R.string.weaver_option_card);
+            }
+        } else if (option instanceof CourserOption) {
+            if (option == CourserOption.AddCards) {
+                return getString(R.string.courser_option_cards);
+            } else if (option == CourserOption.AddActions) {
+                return getString(R.string.courser_option_actions);
+            } else if (option == CourserOption.AddCoins) {
+                return getString(R.string.courser_option_coins);
+            } else if (option == CourserOption.GainSilvers) {
+                return getString(R.string.courser_option_silvers);
+            }
+        } else if (option instanceof BaubleOption) {
+            if (option == BaubleOption.AddBuy) return getString(R.string.allies_opt_add_buy);
+            else if (option == BaubleOption.AddGold) return getString(R.string.allies_opt_add_coin);
+            else if (option == BaubleOption.AddFavor) return getString(R.string.allies_opt_add_favor);
+            else if (option == BaubleOption.Topdeck) return getString(R.string.allies_opt_bauble_topdeck);
+        } else if (option instanceof BrokerOption) {
+            if (option == BrokerOption.AddCards) return getString(R.string.allies_opt_broker_cards);
+            else if (option == BrokerOption.AddActions) return getString(R.string.allies_opt_broker_actions);
+            else if (option == BrokerOption.AddGold) return getString(R.string.allies_opt_broker_coins);
+            else if (option == BrokerOption.AddFavors) return getString(R.string.allies_opt_broker_favors);
+        } else if (option instanceof InnkeeperOption) {
+            if (option == InnkeeperOption.DrawOne) return getString(R.string.allies_opt_innkeeper_1);
+            else if (option == InnkeeperOption.DrawThreeDiscardThree) return getString(R.string.allies_opt_innkeeper_3);
+            else if (option == InnkeeperOption.DrawFiveDiscardSix) return getString(R.string.allies_opt_innkeeper_5);
+        } else if (option instanceof ModifyOption) {
+            if (option == ModifyOption.DrawAndAction) return getString(R.string.allies_opt_card_action);
+            else if (option == ModifyOption.GainCard) return getString(R.string.allies_opt_modify_gain);
+        } else if (option instanceof TownOption) {
+            if (option == TownOption.DrawAndActions) return getString(R.string.allies_opt_town_actions);
+            else if (option == TownOption.BuyAndGold) return getString(R.string.allies_opt_town_buy);
+        } else if (option instanceof SpecialistOption) {
+            if (option == SpecialistOption.PlayAgain) return getString(R.string.allies_opt_specialist_play);
+            else if (option == SpecialistOption.GainCopy) return getString(R.string.allies_opt_specialist_gain);
+        } else if (option instanceof HillFortOption) {
+            if (option == HillFortOption.ToHand) return getString(R.string.allies_opt_hillfort_hand);
+            else if (option == HillFortOption.DrawAndAction) return getString(R.string.allies_opt_card_action);
+        } else if (option instanceof StrongholdOption) {
+            if (option == StrongholdOption.AddGold) return getString(R.string.allies_opt_stronghold_coins);
+            else if (option == StrongholdOption.NextTurnCards) return getString(R.string.allies_opt_stronghold_cards);
+        } else if (option instanceof TownCrierOption) {
+            if (option == TownCrierOption.AddGold) return getString(R.string.allies_opt_towncrier_coins);
+            else if (option == TownCrierOption.GainSilver) return getString(R.string.allies_opt_towncrier_silver);
+            else if (option == TownCrierOption.DrawAndAction) return getString(R.string.allies_opt_card_action);
+        } else if (option instanceof BlacksmithOption) {
+            if (option == BlacksmithOption.DrawToSix) return getString(R.string.allies_opt_blacksmith_six);
+            else if (option == BlacksmithOption.DrawTwo) return getString(R.string.allies_opt_blacksmith_two);
+            else if (option == BlacksmithOption.DrawAndAction) return getString(R.string.allies_opt_card_action);
+        } else if (option instanceof BandOfNomadsOption) {
+            if (option == BandOfNomadsOption.None) return getString(R.string.pass);
+            else if (option == BandOfNomadsOption.AddCard) return getString(R.string.allies_opt_add_card);
+            else if (option == BandOfNomadsOption.AddAction) return getString(R.string.allies_opt_add_action);
+            else if (option == BandOfNomadsOption.AddBuy) return getString(R.string.allies_opt_add_buy);
+        } else if (option instanceof CabinBoyOption) {
+            if (option == CabinBoyOption.AddGold) return getString(R.string.plunder_opt_add_2_coins);
+            else if (option == CabinBoyOption.TrashForDuration) return getString(R.string.plunder_opt_cabinboy_trash);
+        } else if (option instanceof GondolaOption) {
+            if (option == GondolaOption.Now) return getString(R.string.plunder_opt_now);
+            else if (option == GondolaOption.NextTurn) return getString(R.string.plunder_opt_next_turn);
+        } else if (option instanceof AmphoraOption) {
+            if (option == AmphoraOption.Now) return getString(R.string.plunder_opt_now);
+            else if (option == AmphoraOption.NextTurn) return getString(R.string.plunder_opt_next_turn);
+        } else if (option instanceof QuartermasterOption) {
+            if (option == QuartermasterOption.GainAndSetAside) return getString(R.string.plunder_opt_quartermaster_gain);
+            else if (option == QuartermasterOption.TakeToHand) return getString(R.string.plunder_opt_quartermaster_take);
+        } else if (option instanceof OrbOption) {
+            if (option == OrbOption.PlayFromDiscard) return getString(R.string.plunder_opt_orb_play);
+            else if (option == OrbOption.BuyAndGold) return getString(R.string.plunder_opt_orb_coins);
+        } else if (option instanceof ScroungeOption) {
+            if (option == ScroungeOption.TrashCard) return getString(R.string.plunder_opt_scrounge_trash);
+            else if (option == ScroungeOption.GainEstate) return getString(R.string.plunder_opt_scrounge_estate);
+        } else if (option instanceof FatedOption) {
+            if (option == FatedOption.Top) return getString(R.string.plunder_opt_fated_top);
+            else if (option == FatedOption.Bottom) return getString(R.string.plunder_opt_fated_bottom);
+            else if (option == FatedOption.Shuffle) return getString(R.string.plunder_opt_fated_shuffle);
+        } else if (option instanceof KitsuneOption) {
+            if (option == KitsuneOption.AddActions) return getString(R.string.rs_opt_kitsune_actions);
+            else if (option == KitsuneOption.AddGold) return getString(R.string.plunder_opt_add_2_coins);
+            else if (option == KitsuneOption.CurseAttack) return getString(R.string.rs_opt_kitsune_curse);
+            else if (option == KitsuneOption.GainSilver) return getString(R.string.allies_opt_towncrier_silver);
+        } else if (option instanceof SicknessOption) {
+            if (option == SicknessOption.GainCurseOnDeck) return getString(R.string.rs_opt_sickness_curse);
+            else if (option == SicknessOption.DiscardThree) return getString(R.string.rs_opt_sickness_discard);
         } else if (option instanceof Card && ((Card)option).is(Type.Boon)) {
             return format(R.string.boon_name_and_desc, getCardName((Card) option), getBoonShortText((Card) option));
         } else if (option instanceof Card && ((Card)option).is(Type.Way)) {
@@ -1393,7 +1526,7 @@ public class Strings {
         } else if (option instanceof Integer) {
             return "" + option;
         }
-        throw new RuntimeException("I got passed an option object that I don't understand!: " + option.toString());
+        return String.valueOf(option);
     }
 
     /**
@@ -1675,8 +1808,18 @@ public class Strings {
             strings[2] = getString(R.string.barge_next_turn);
         } else if (cardName.equals(getCardName(Cards.blackCat)) || 
         		cardName.equals(getCardName(Cards.falconer)) ||
-        		cardName.equals(getCardName(Cards.sheepdog))) {
+        		cardName.equals(getCardName(Cards.sheepdog)) ||
+        		cardName.equals(getCardName(Cards.pirate)) ||
+        		cardName.equals(getCardName(Cards.clerk)) ||
+        		cardName.equals(getCardName(Cards.trail)) ||
+        		cardName.equals(getCardName(Cards.weaver))) {
         	strings[1] = getString(R.string.reaction_play);
+            strings[2] = getString(R.string.pass);
+        } else if (cardName.equals(getCardName(Cards.sailor))) {
+            strings[1] = format(R.string.gamble_play_card, getCardName((Card)extras[0]));
+            strings[2] = getString(R.string.pass);
+        } else if (cardName.equals(getCardName(Cards.joust))) {
+            strings[1] = getString(R.string.joust_set_aside_province);
             strings[2] = getString(R.string.pass);
         } else if (cardName.equals(getCardName(Cards.desperation))) {
         	strings[1] = getString(R.string.gain_curse);
@@ -1712,12 +1855,91 @@ public class Strings {
         } else if (cardName.equals(getCardName(Cards.avanto))) {
             strings[1] = getString(R.string.avanto_play_sauna);
             strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.bauble) || cardResponsible.equals(Cards.trappersLodge)) {
+            strings[0] = (extras != null && extras.length > 1 && extras[1] instanceof Card)
+                    ? getCardName(cardResponsible) + " (" + getCardName((Card) extras[1]) + ")"
+                    : getCardName(cardResponsible);
+            strings[1] = getString(R.string.allies_bool_topdeck);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.capitalCity)) {
+            boolean isPay = (extras != null && extras.length > 1 && "pay".equals(extras[1]));
+            strings[1] = getString(isPay ? R.string.allies_bool_capital_pay : R.string.allies_bool_capital_discard);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.acolyte)) {
+            strings[1] = getString(R.string.allies_bool_acolyte_trash);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.virtualAugurs) || cardResponsible.equals(Cards.virtualForts)
+                || cardResponsible.equals(Cards.virtualOdysseys) || cardResponsible.equals(Cards.virtualTownsfolk)
+                || cardResponsible.equals(Cards.virtualWizards)) {
+            strings[1] = format(R.string.allies_bool_rotate, getCardName(cardResponsible));
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.circleOfWitches)) {
+            strings[1] = getString(R.string.allies_bool_circle_of_witches);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.cityState)) {
+            strings[0] = (extras != null && extras.length > 1 && extras[1] instanceof Card)
+                    ? getCardName(cardResponsible) + " (" + getCardName((Card) extras[1]) + ")"
+                    : getCardName(cardResponsible);
+            strings[1] = getString(R.string.allies_bool_city_state);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.desertGuides)) {
+            strings[1] = getString(R.string.allies_bool_desert_guides);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.fellowshipOfScribes)) {
+            strings[1] = getString(R.string.allies_bool_fellowship);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.forestDwellers)) {
+            strings[1] = getString(R.string.allies_bool_forest_dwellers);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.gangOfPickpockets)) {
+            strings[1] = getString(R.string.allies_bool_pickpockets);
+            strings[2] = getString(R.string.discard);
+        } else if (cardResponsible.equals(Cards.islandFolk)) {
+            strings[1] = getString(R.string.allies_bool_island_folk);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.mountainFolk)) {
+            strings[1] = getString(R.string.allies_bool_mountain_folk);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.mapmaker) || cardResponsible.equals(Cards.stowaway)) {
+            strings[1] = getString(R.string.plunder_bool_play);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.miningRoad) || cardResponsible.equals(Cards.spellScroll)) {
+            strings[0] = (extras != null && extras.length > 1 && extras[1] instanceof Card)
+                    ? getCardName(cardResponsible) + " (" + getCardName((Card) extras[1]) + ")"
+                    : getCardName(cardResponsible);
+            strings[1] = getString(R.string.plunder_bool_play);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.trickster)) {
+            strings[0] = (extras != null && extras.length > 1 && extras[1] instanceof Card)
+                    ? getCardName(cardResponsible) + " (" + getCardName((Card) extras[1]) + ")"
+                    : getCardName(cardResponsible);
+            strings[1] = getString(R.string.plunder_bool_set_aside);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.insignia)) {
+            strings[0] = (extras != null && extras.length > 1 && extras[1] instanceof Card)
+                    ? getCardName(cardResponsible) + " (" + getCardName((Card) extras[1]) + ")"
+                    : getCardName(cardResponsible);
+            strings[1] = getString(R.string.allies_bool_topdeck);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.friendly)) {
+            strings[1] = getString(R.string.plunder_bool_friendly);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.shy)) {
+            strings[1] = getString(R.string.plunder_bool_shy);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.goldMine)) {
+            strings[1] = getString(R.string.rs_bool_goldmine);
+            strings[2] = getString(R.string.pass);
+        } else if (cardResponsible.equals(Cards.snakeWitch)) {
+            strings[1] = getString(R.string.rs_bool_snakewitch);
+            strings[2] = getString(R.string.pass);
         }
         if (strings[1] != null) {
             return strings;
         }
-        throw new RuntimeException("I got passed a card that I don't know how to create a boolean "
-                                   + "option for!: " + cardName);
+        strings[1] = getString(R.string.accept);
+        strings[2] = getString(R.string.pass);
+        return strings;
     }
 
     public static String combineCardNames(Object[] cards) {
@@ -2030,6 +2252,22 @@ public class Strings {
 	}
 	
 	public static String getActionString(SelectCardOptions sco) {
+        if (sco.actionType == null) {
+            if (sco.pickType == PickType.KEEP) {
+                return Strings.format(R.string.cards_to_keep, getCardName(sco.cardResponsible));
+            } else if (sco.pickType == PickType.TRASH) {
+                return Strings.format(R.string.card_to_trash, getCardName(sco.cardResponsible));
+            } else if (sco.pickType == PickType.DISCARD) {
+                return Strings.format(R.string.card_to_discard, getCardName(sco.cardResponsible));
+            } else if (sco.pickType == PickType.PLAY) {
+                return Strings.format(R.string.card_to_play, getCardName(sco.cardResponsible));
+            } else if (sco.pickType == PickType.GIVE) {
+                return Strings.format(R.string.card_to_return, getCardName(sco.cardResponsible));
+            } else if (sco.pickType == PickType.EXILE) {
+                return Strings.format(R.string.card_to_exile, getCardName(sco.cardResponsible));
+            }
+            return getCardName(sco.cardResponsible);
+        }
         return getActionString(sco.actionType, sco.cardResponsible);
     }
 
@@ -2043,9 +2281,8 @@ public class Strings {
         // remove one of them (probably ActionType).  The only tricky thing is that ActionType
         // distinguishes between DISCARDFORCARD and DISCARDFORCOIN, while PickType doesn't.  But
         // this isn't necessary for the multiplayer stuff, so I'll leave it for later.
-        if( action == null )
-        {
-            return "WRONG TEXT" + Strings.format(R.string.card_to_discard, getCardName(cardResponsible));
+        if (action == null) {
+            return getCardName(cardResponsible);
         }
         switch (action) {
             case DISCARD: return Strings.format(R.string.card_to_discard, getCardName(cardResponsible));
@@ -2230,8 +2467,107 @@ public class Strings {
             /*Promo*/
             getCardName(Cards.dismantle),
             getCardName(Cards.sauna),
+            getCardName(Cards.marchland),
             /*Promo Events*/
-            getCardName(Cards.summon)
+            getCardName(Cards.summon),
+            /*2E Updates*/
+            getCardName(Cards.blockade),
+            getCardName(Cards.pirate),
+            getCardName(Cards.sailor),
+            getCardName(Cards.anvil),
+            getCardName(Cards.clerk),
+            getCardName(Cards.investment),
+            getCardName(Cards.warChest),
+            getCardName(Cards.souk),
+            getCardName(Cards.weaver),
+            getCardName(Cards.wheelwright),
+            getCardName(Cards.witchsHut),
+            getCardName(Cards.farmhands),
+            getCardName(Cards.ferryman),
+            getCardName(Cards.shop),
+            getCardName(Cards.infirmary),
+            /*Allies*/
+            getCardName(Cards.broker),
+            getCardName(Cards.carpenter),
+            getCardName(Cards.modify),
+            getCardName(Cards.royalGalley),
+            getCardName(Cards.contract),
+            getCardName(Cards.importer),
+            getCardName(Cards.specialist),
+            getCardName(Cards.swap),
+            getCardName(Cards.acolyte),
+            getCardName(Cards.battlePlan),
+            getCardName(Cards.archer),
+            getCardName(Cards.hillFort),
+            getCardName(Cards.oldMap),
+            getCardName(Cards.elder),
+            getCardName(Cards.student),
+            getCardName(Cards.conjurer),
+            getCardName(Cards.caveDwellers),
+            getCardName(Cards.coastalHaven),
+            getCardName(Cards.craftersGuild),
+            getCardName(Cards.marketTowns),
+            getCardName(Cards.peacefulCult),
+            getCardName(Cards.woodworkersGuild),
+            /*Plunder*/
+            getCardName(Cards.cabinBoy),
+            getCardName(Cards.cage),
+            getCardName(Cards.crucible),
+            getCardName(Cards.cutthroat),
+            getCardName(Cards.enlarge),
+            getCardName(Cards.figurine),
+            getCardName(Cards.firstMate),
+            getCardName(Cards.frigate),
+            getCardName(Cards.gondola),
+            getCardName(Cards.grotto),
+            getCardName(Cards.kingsCache),
+            getCardName(Cards.maroon),
+            getCardName(Cards.pickaxe),
+            getCardName(Cards.pilgrim),
+            getCardName(Cards.quartermaster),
+            getCardName(Cards.rope),
+            getCardName(Cards.secludedShrine),
+            getCardName(Cards.shaman),
+            getCardName(Cards.silverMine),
+            getCardName(Cards.siren),
+            getCardName(Cards.hammer),
+            getCardName(Cards.prizeGoat),
+            getCardName(Cards.puzzleBox),
+            getCardName(Cards.spellScroll),
+            getCardName(Cards.staff),
+            getCardName(Cards.sword),
+            getCardName(Cards.inspiring),
+            getCardName(Cards.pious),
+            getCardName(Cards.foray),
+            getCardName(Cards.invasion),
+            getCardName(Cards.maelstrom),
+            getCardName(Cards.peril),
+            getCardName(Cards.scrounge),
+            /*Rising Sun*/
+            getCardName(Cards.alley),
+            getCardName(Cards.change),
+            getCardName(Cards.craftsman),
+            getCardName(Cards.mountainShrine),
+            getCardName(Cards.ninja),
+            getCardName(Cards.riceBroker),
+            getCardName(Cards.riverShrine),
+            getCardName(Cards.rusticVillage),
+            getCardName(Cards.samurai),
+            getCardName(Cards.tanuki),
+            getCardName(Cards.growth),
+            getCardName(Cards.kindEmperor),
+            getCardName(Cards.sickness),
+            getCardName(Cards.amass),
+            getCardName(Cards.asceticism),
+            getCardName(Cards.credit),
+            getCardName(Cards.gather),
+            getCardName(Cards.kintsugi),
+            getCardName(Cards.practice),
+            getCardName(Cards.capitalCity),
+            getCardName(Cards.sycophant),
+            getCardName(Cards.innkeeper),
+            getCardName(Cards.marquis),
+            getCardName(Cards.seaTrade)
             
         ));
         actionStringMap = new HashMap<String, String>();
@@ -2259,6 +2595,8 @@ public class Strings {
         actionStringMap.put(getCardName(Cards.margrave), getString(R.string.margrave_part));
         actionStringMap.put(getCardName(Cards.mastermind), getString(R.string.kings_court_part));
         actionStringMap.put(getCardName(Cards.militia), getString(R.string.militia_part));
+        actionStringMap.put(getCardName(Cards.footpad), getString(R.string.militia_part));
+        actionStringMap.put(getCardName(Cards.skirmisher), getString(R.string.militia_part));
         actionStringMap.put(getCardName(Cards.mint), getString(R.string.mint_part));
         actionStringMap.put(getCardName(Cards.overlord), getString(R.string.part_play));
         actionStringMap.put(getCardName(Cards.saboteur), getString(R.string.saboteur_part));
@@ -2269,6 +2607,8 @@ public class Strings {
         actionStringMap.put(getCardName(Cards.throneRoom), getString(R.string.throne_room_part));
         actionStringMap.put(getCardName(Cards.disciple), getString(R.string.throne_room_part));
         actionStringMap.put(getCardName(Cards.crown), getString(R.string.throne_room_part));
+        actionStringMap.put(getCardName(Cards.tiara), getString(R.string.throne_room_part));
+        actionStringMap.put(getCardName(Cards.coronet), getString(R.string.throne_room_part));
         actionStringMap.put(getCardName(Cards.tournament), getString(R.string.select_prize));
         actionStringMap.put(getCardName(Cards.training), getString(R.string.part_move_token_plus_one_coin));
         actionStringMap.put(getCardName(Cards.university), getString(R.string.university_part));
@@ -2297,7 +2637,13 @@ public class Strings {
         // Here we just have special cases, where there is more than one possible string for a
         // particular card, and the difference isn't captured in the action type, or we need to
         // include some dynamic information from the select card options in the string.
-        if (cardName.equals(getCardName(Cards.mine))) {
+        if (cardName.equals(getCardName(Cards.berserker))) {
+            if (sco.actionType == ActionType.GAIN) {
+                return getActionString(sco);
+            } else {
+                return getString(R.string.militia_part);
+            }
+        } else if (cardName.equals(getCardName(Cards.mine))) {
             if (sco.pickType == PickType.UPGRADE) {
                 return getString(R.string.mine_part);
             } else {
@@ -2418,9 +2764,15 @@ public class Strings {
             } else {
             	return getString(R.string.church_part);
             }
+        } else if (cardName.equals(getCardName(Cards.sibyl))) {
+            if (sco.actionType == ActionType.TOPDECK) {
+                return getActionString(sco);
+            } else {
+                return Strings.format(R.string.card_to_bottomdeck, cardName);
+            }
         }
         
-        throw new RuntimeException("Found a card in getActionCardText that I don't know how to handle yet: " + cardName);
+        return getActionString(sco);
     }
 
     /**
@@ -2516,7 +2868,7 @@ public class Strings {
 
         
         for(Card card : totals.keySet()) {
-            if(card.is(Type.Landmark)) {
+            if(card.is(Type.Landmark) || card.is(Type.Ally)) {
             	sb.append('\t')
                 .append(getCardName(card))
                 .append(": ")

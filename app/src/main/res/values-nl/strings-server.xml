@@ -251,4 +251,6 @@
   <string name="cards">Kaarten</string>
   <string name="take_normal">Pak normaal</string>
 
+	<string name="card_to_return">retourneren naar de stapel [%1$s]</string>
+	<string name="card_to_bottomdeck">leggen onderop de trekstapel [%1$s]</string>
 </resources>

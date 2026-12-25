@@ -626,4 +626,6 @@
   <string name="innovation_set_aside_to_play">Mettre de côté %1$s et jouer maintnant</string>
 
   <string name="card_played_as_card">%1$s (carte jouée comme %2$s)</string>
+	<string name="card_to_return">remettre sur sa pile [%1$s]</string>
+	<string name="card_to_bottomdeck">mettre sous le deck [%1$s]</string>
 </resources>

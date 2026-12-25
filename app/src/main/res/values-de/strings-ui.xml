@@ -6,7 +6,22 @@
 	
 	<!-- Menu Activity -->
 	<string name="start_game_menu">Spiel starten</string>
-	<string name="join_game_menu">Multiplayer: Mit Server verbinden</string>
+	<string name="join_game_menu">Multiplayer: Spiel beitreten</string>
+	<string name="server_config_menu">Multiplayer-Server</string>
+	<string name="server_info_menu">Server-Info</string>
+	<string name="server_status_running">Aktiv auf %1$s:%2$d</string>
+	<string name="server_status_stopped">Gestoppt (konfigurierter Port: %1$d)</string>
+	<string name="server_local_ip">Lokale IP (WLAN/LAN):</string>
+	<string name="server_port_label">Server-Port (1024–65535):</string>
+	<string name="server_base_port_label">Basis-Port für Mitspieler:</string>
+	<string name="server_enable_hosting">Menschliche Mitspieler (Plätze 2–6) erlauben</string>
+	<string name="server_start_restart">Speichern &amp; Server starten</string>
+	<string name="server_stop">Server stoppen</string>
+	<string name="server_invalid_port">Ungültiger Port (1024–65535)</string>
+	<string name="server_started_toast">Server aktiv auf %1$s:%2$d</string>
+	<string name="server_stopped_toast">Server gestoppt</string>
+	<string name="server_host_banner">LAN-Host: %1$s:%2$d (Port %2$d)</string>
+	<string name="server_waiting_players">Multiplayer-Host auf %1$s:%2$d — Mitspieler können jetzt beitreten!</string>
 	<string name="stats_menu">Statistiken</string>
 	<string name="settings_menu">Einstellungen</string>
 	<string name="about_menu">Über</string>
@@ -125,7 +140,16 @@
 	<string name="game_type_random">Zufällig</string>
 	<string name="game_type_preset">Vorgefertigte</string>
 	<string name="game_type_last">Zuletzt gespielt</string>
+	<string name="game_type_custom">Karten auswählen</string>
 	<string name="game_type_specified">Ausgewählte Karten</string>
+	<string name="custom_choose_cards">Karten auswählen…</string>
+	<string name="custom_clear_cards">Leeren</string>
+	<string name="custom_fill_random">Restliche Plätze bis 10 zufällig auffüllen</string>
+	<string name="custom_search_hint">Karte suchen…</string>
+	<string name="custom_selected_summary">Ausgewählt (%1$d/10 Königreich): %2$s</string>
+	<string name="custom_none_selected">Noch keine Karten gewählt (auf „Karten auswählen…“ tippen)</string>
+	<string name="custom_max_kingdom_toast">Maximal 10 Königreichkarten auswählbar</string>
+	<string name="custom_dialog_title">Karten auswählen (%1$d/10)</string>
 	<string name="select_non_kingdom_cards">Zusatzkarten:</string>
 	<string name="random_non_kingdom_default">Vorgabe</string>
 	<string name="random_all_cards">Alle Karten</string>
@@ -277,7 +301,10 @@
 	<string name="status_villager_tokens">Dorfbewohner: %1$s</string>
 	<string name="status_pirate_tokens">Piratenschiff Marken: %1$s</string>
 	<string name="status_debt_tokens">Schuldenmarker: %1$s</string>
+	<string name="status_favor_tokens">Gefallen: %1$s</string>
 	<string name="status_victory_tokens">Punktemarker: %1$s</string>
 	<string name="card_more_info">Mehr Info</string>
 
+	<string name="token_sun">Sonnenmarker</string>
+	<string name="token_sun_active">Aktiv</string>
 </resources>
