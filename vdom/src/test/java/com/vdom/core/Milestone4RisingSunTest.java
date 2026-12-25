@@ -275,4 +275,96 @@ public class Milestone4RisingSunTest {
             p1.controlPlayer = origCtrl;
         }
     }
+
+    @Test
+    public void testRiceBrokerDrawScenarios() throws Exception {
+        Game game = createTestGame(2,
+                "RiceBroker", "Village", "Smithy", "Market", "Moat",
+                "Alley", "Fishmonger", "Crown", "Festival", "Mine",
+                "prophecy+GreatLeader");
+        Player p1 = Game.players[0];
+        Player origCtrl = p1.controlPlayer;
+
+        // Track CardAddedToHand events (mirrors what the UI game log shows)
+        final int[] addedEvents = { 0 };
+        com.vdom.api.GameEventListener counter = new com.vdom.api.GameEventListener() {
+            @Override
+            public void gameEvent(com.vdom.api.GameEvent event) {
+                if (event.getType() == com.vdom.api.GameEvent.EventType.CardAddedToHand && event.getPlayer() == p1) {
+                    addedEvents[0]++;
+                }
+            }
+        };
+        game.listeners.add(counter);
+
+        try {
+            // Scenario 1: Trashing an Action with 3 in deck + 4 in discard (including a Shadow card) -> must draw all 5
+            p1.hand.clear();
+            p1.deck.clear();
+            p1.discard.clear();
+            for (int i = 0; i < 3; i++) p1.deck.add(Cards.copper.instantiate());
+            for (int i = 0; i < 3; i++) p1.discard.add(Cards.silver.instantiate());
+            p1.discard.add(Cards.fishmonger.instantiate());
+            Card rb1 = Cards.riceBroker.instantiate();
+            Card act1 = Cards.village.instantiate();
+            p1.hand.add(rb1);
+            p1.hand.add(act1);
+            p1.controlPlayer = new com.vdom.players.VDomPlayerSarah() {
+                @Override
+                public Card riceBroker_cardToTrash(MoveContext context) {
+                    return Cards.village;
+                }
+            };
+            addedEvents[0] = 0;
+            rb1.play(game, new MoveContext(game, p1), true);
+            assertEquals("Should draw 5 cards across deck+discard reshuffle", 5, p1.hand.size());
+            assertEquals("Game log should record 5 CardAddedToHand events", 5, addedEvents[0]);
+
+            // Scenario 2: Trashing an Action when only 3 cards remain in deck + discard -> draws all 3 and stops
+            p1.hand.clear();
+            p1.deck.clear();
+            p1.discard.clear();
+            p1.deck.add(Cards.copper.instantiate());
+            p1.discard.add(Cards.silver.instantiate());
+            p1.discard.add(Cards.gold.instantiate());
+            Card rb2 = Cards.riceBroker.instantiate();
+            Card act2 = Cards.alley.instantiate();
+            p1.hand.add(rb2);
+            p1.hand.add(act2);
+            p1.controlPlayer = new com.vdom.players.VDomPlayerSarah() {
+                @Override
+                public Card riceBroker_cardToTrash(MoveContext context) {
+                    return Cards.alley;
+                }
+            };
+            addedEvents[0] = 0;
+            rb2.play(game, new MoveContext(game, p1), true);
+            assertEquals("With only 3 cards in deck+discard, should draw 3", 3, p1.hand.size());
+            assertEquals("Game log should record 3 CardAddedToHand events", 3, addedEvents[0]);
+
+            // Scenario 3: Trashing an Action-Treasure (Crown) -> draws 2 + 5 = 7 cards
+            p1.hand.clear();
+            p1.deck.clear();
+            p1.discard.clear();
+            for (int i = 0; i < 8; i++) p1.deck.add(Cards.copper.instantiate());
+            Card rb3 = Cards.riceBroker.instantiate();
+            Card crown = Cards.crown.instantiate();
+            p1.hand.add(rb3);
+            p1.hand.add(crown);
+            p1.controlPlayer = new com.vdom.players.VDomPlayerSarah() {
+                @Override
+                public Card riceBroker_cardToTrash(MoveContext context) {
+                    return Cards.crown;
+                }
+            };
+            addedEvents[0] = 0;
+            rb3.play(game, new MoveContext(game, p1), true);
+            assertEquals("Trashing Action-Treasure should draw 7 cards", 7, p1.hand.size());
+            assertEquals("Game log should record 7 CardAddedToHand events", 7, addedEvents[0]);
+        } finally {
+            p1.controlPlayer = origCtrl;
+            game.listeners.remove(counter);
+        }
+    }
 }
+
